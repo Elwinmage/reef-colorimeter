@@ -2,6 +2,20 @@
 
 ## 0.4.0 - not released
 
+- Firmware: builds again with ESPHome 2026.12, whose Home Assistant action
+  answer is registered after sending, with whether the action left (the CI
+  failed on every image); 2026.11 keeps the former call.
+- Documentation in the ReefTech format: README with badges and the shared
+  "Related projects" block, in eight languages (`doc/<language>/README.<language>.md`);
+  the guide moves from `docs/` to `doc/` and is translated into German,
+  Spanish, Italian, Dutch, Polish and Portuguese (`doc/<language>/guide.<language>.md`);
+  pictures in `doc/img`, the video in `doc/video` (French and English captions),
+  shown in the README and the guides; project icon `icon.png`.
+- Video: a Home Assistant part after the three readings (2 minutes in all):
+  the results go over Wi-Fi to reeftank with their trend, then a ReefDose head
+  (answered with OK twice on the device) and a Reefdoser EVO channel (answered
+  from the card) take the dose they propose. Card, pump and values are drawn
+  for the video, with the made-up figures of the test device.
 - **Trend and proposed dose.** A value recorded in Home Assistant comes back
   with how it compares with the one before and with the dose each dosing pump
   in assisted dosing proposes from it (ReefDose of the redsea integration,

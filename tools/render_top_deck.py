@@ -1,7 +1,7 @@
 """Pictures of the model for the documentation: the top deck
-(docs/img/top-deck-*.png), the sled switch (docs/img/sled-switch.png), the
-board holder (docs/img/board-holder*.png) and the power modules on the lid
-(docs/img/power-*.png).
+(doc/img/top-deck-*.png), the sled switch (doc/img/sled-switch.png), the
+board holder (doc/img/board-holder*.png) and the power modules on the lid
+(doc/img/power-*.png).
 
     freecadcmd tools/render_top_deck.py        writes the meshes of the parts
     python3 tools/render_top_deck.py           draws the pictures (numpy, pillow)
@@ -217,7 +217,7 @@ def label(picture, at, number, offset):
     d.text((tx, ty), str(number), font=font, fill=(200, 40, 40), anchor="mm")
 
 
-outdir = os.environ.get("RENDER_OUT", os.path.join(ROOT, "docs", "img"))
+outdir = os.environ.get("RENDER_OUT", os.path.join(ROOT, "doc", "img"))
 os.makedirs(outdir, exist_ok=True)
 
 DECK = ["Hat", "BoardHolder", "BatteryTray", "TopDeck", "TopPanel"]

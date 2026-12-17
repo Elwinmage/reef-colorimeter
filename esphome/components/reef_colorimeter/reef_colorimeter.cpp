@@ -10,6 +10,8 @@
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
+#include "esphome/core/macros.h"
+#include "esphome/core/version.h"
 
 #ifdef USE_API
 #include "esphome/components/api/api_server.h"
@@ -844,21 +846,37 @@ bool ReefColorimeter::call_ha_(const std::string &service, const std::map<std::s
     kv.value = ProgmemStringRef(StringRef(it.second));  // the map lives until the request is sent
   }
 #ifdef USE_API_HOMEASSISTANT_ACTION_RESPONSES_JSON
+  uint32_t id = 0;
   if (answer) {
-    const uint32_t id = ++this->ha_call_id_;
+    id = ++this->ha_call_id_;
     req.call_id = id;
     req.wants_response = true;
-    // Called from the main loop when Home Assistant answers; an answer that
-    // never comes is given up by advice_timeouts_()
-    api::global_api_server->register_action_response_callback(id, [answer, id](const api::ActionResponse &r) {
-      answer(id, r.is_success(), r.get_error_message().str(), r.get_json());
-    });
     if (call_id != nullptr)
       *call_id = id;
   }
+  // Called from the main loop when Home Assistant answers; an answer that
+  // never comes is given up by advice_timeouts_()
+  auto on_answer = [answer, id](const api::ActionResponse &r) {
+    answer(id, r.is_success(), r.get_error_message().str(), r.get_json());
+  };
+#endif
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 12, 0)
+  // Since 2026.12 the callback is registered after sending, with whether the
+  // action left: one that did not is answered as failed on the next loop
+  const bool sent = api::global_api_server->send_homeassistant_action(req);
+#ifdef USE_API_HOMEASSISTANT_ACTION_RESPONSES_JSON
+  if (answer)
+    api::global_api_server->register_action_response_callback(id, sent, std::move(on_answer));
+#endif
+  return sent;
+#else
+#ifdef USE_API_HOMEASSISTANT_ACTION_RESPONSES_JSON
+  if (answer)
+    api::global_api_server->register_action_response_callback(id, std::move(on_answer));
 #endif
   api::global_api_server->send_homeassistant_action(req);
   return true;
+#endif
 #else
   return false;
 #endif

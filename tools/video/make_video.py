@@ -6,7 +6,11 @@
 
 Exploded view, assembly step by step, a full turn, the calibration plates
 (Red Sea then Colombo, with made-up colour cards), then three vials read one
-after the other. One encoded file per scene, joined at the end.
+after the other. Then Home Assistant: the results go over Wi-Fi to reeftank
+with their trend, and two dosing pumps in assisted dosing propose a dose (a
+ReefDose head, answered with the buttons of the device; a Reefdoser EVO
+channel, answered from the card). One encoded file per scene, joined at the
+end.
 
     python3 tools/video/make_video.py --stills 2 30.5 58   only these moments, as PNG, to look at
     python3 tools/video/make_video.py --lang en            English captions
@@ -147,7 +151,7 @@ def build_scene(p, meshes):
     s.add("key_caps", np.concatenate(caps), (232, 232, 226), "panel")
     led = cylinder(p["led_x"], p["ctl_cy"] + p["led_pitch"], top - 2, top + p["ctl_t"] + 2.6, 2.5)
     s.add("led_off", led, (214, 214, 214), "led_off")
-    for name, colour in (("blue", (70, 130, 255)), ("green", (60, 220, 110)), ("yellow", (255, 208, 50))):
+    for name, colour in (("blue", (70, 130, 255)), ("green", (60, 220, 110)), ("yellow", (255, 208, 50)), ("violet", (176, 96, 255))):
         s.add("led_" + name, led, colour, "led_" + name, LIGHT)
     lap = p["ctl_lap"] / 2
     screws = [cylinder(x, y, top + p["ctl_t"], top + p["ctl_t"] + 1.8, 2.8, n=24)
@@ -203,10 +207,20 @@ CO_END = RS_END + 9.0                 # 51.1
 I_END = CO_END + 10.0                 # 61.1
 NO3_END = I_END + 8.0                 # 69.1
 NO2_END = NO3_END + 8.0               # 77.1
-END = NO2_END + 5.5                   # 82.6
+CLOSE_END = NO2_END + 3.2             # 80.3   last vial out, sled closed
+WIFI_END = CLOSE_END + 10.5           # 90.8   results to Home Assistant
+RSD_END = WIFI_END + 12.5             # 103.3  ReefDose: answered on the device
+AMD_END = RSD_END + 11.5              # 114.8  Reefdoser EVO: answered on the card
+END = AMD_END + 5.5                   # 120.3
 SCENES = [("title", 0, TITLE), ("assembly", TITLE, ASSEMBLED), ("turn", ASSEMBLED, TURN_END), ("redsea", TURN_END, RS_END),
           ("colombo", RS_END, CO_END), ("iodine", CO_END, I_END), ("nitrate", I_END, NO3_END), ("nitrite", NO3_END, NO2_END),
-          ("end", NO2_END, END)]
+          ("close", NO2_END, CLOSE_END), ("wifi", CLOSE_END, WIFI_END), ("dose_redsea", WIFI_END, RSD_END),
+          ("dose_aquamedic", RSD_END, AMD_END), ("end", AMD_END, END)]
+# Home Assistant part, in seconds from the start of its scene: when the device
+# asks (LED violet, blinking) and when the pump has taken the dose (LED green)
+RSD_ASK, RSD_DONE = 1.8, 8.6
+AMD_ASK, AMD_DONE = 1.6, 7.2
+HA_SHIFT = 170.0  # how far right of the device the camera looks in the Home Assistant part (mm)
 OUT = -128.0      # sled pulled out
 ABOVE = 150.0     # where plates and vials come from
 # Exploded view: the gap under each level of the stack. A level comes down
@@ -241,7 +255,7 @@ def state(t):
     put("board", z=levels["hat"] + 34 * (1.0 - smooth((t - TITLE - 3 * STEP - 0.2) / 1.4)))
     put("battery", z=levels["electronics"])
     stack = levels["screws"]
-    for name in ("led_off", "led_blue", "led_green", "led_yellow", "screen_on"):
+    for name in ("led_off", "led_blue", "led_green", "led_yellow", "led_violet", "screen_on"):
         put(name, z=g["panel"][2], alpha=0.0)
 
     # --- the sled, and what is on it
@@ -315,6 +329,13 @@ def state(t):
         vials["no2"] = (ramp(t, a + 0.1, a + 1.2, 0, ABOVE), 1.0 - smooth((t - a - 0.7) / 0.5))
         sled = ramp(t, a + 1.5, a + 2.8, OUT, 0)
 
+    # Home Assistant: a dose proposed is a question (violet, blinking) until it is answered
+    for a, ask, done in ((WIFI_END, RSD_ASK, RSD_DONE), (RSD_END, AMD_ASK, AMD_DONE)):
+        if a + ask <= t < a + done - 2.2:
+            led = "violet" if int((t - a - ask) * 3) % 2 == 0 else "off"
+        elif a + done <= t < a + done + 3.0:
+            led = "green"
+
     put("sled", y=sled, alpha=ghost)
     g["hood"] = (0, 0, 0, ghost)
     put("plate_vial", y=sled, z=plate_vial[0], alpha=plate_vial[1])
@@ -340,8 +361,16 @@ def state(t):
     k = smooth((t - TURN_END) / 1.3) - smooth((t - NO2_END - 1.2) / 1.6)
     az += k * 24
     el += k * 15
-    dist += k * -40
+    dist += k * 60
     target += k * np.array([-10.0, -70.0, 2.0])
+    # Home Assistant part: the device moves to the left third, the right of the
+    # picture is for the card and the pump
+    k = smooth((t - CLOSE_END + 0.6) / 1.6) - smooth((t - AMD_END - 0.3) / 1.6)
+    az += k * -10
+    el += k * 12
+    dist += k * 60
+    a = math.radians(az)
+    target += k * (HA_SHIFT * np.array([-math.sin(a), math.cos(a), 0.0]) + np.array([0.0, 0.0, 45.0]))
     e, a = math.radians(el), math.radians(az)
     eye = target + dist * np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)])
     return g, eye, target
@@ -371,6 +400,12 @@ TEXT = {
         "i": ["Mesure : la plaque à fiole revient", "La fiole d'iode dans son logement", "Lecture : la couleur est comparée à la carte"],
         "no3": ["Fiole suivante : nitrate", "Lecture"],
         "no2": ["Puis le nitrite", "Lecture"],
+        "close": "Trois tests lus",
+        "wifi": ["En Wi-Fi, chaque résultat part vers Home Assistant", "Enregistré dans reeftank, avec sa tendance"],
+        "rsd": ["Dosage assisté : la ReefDose propose 2,1 → 2,5 mL/j", "OK, puis OK encore sur le boîtier",
+                "La pompe a pris la nouvelle dose"],
+        "amd": ["Même chose avec un Reefdoser EVO d'Aqua Medic", "Ou la réponse depuis la carte : Appliquer",
+                "Sans votre accord, aucune pompe n'est réglée"],
         "end": "Plans, firmware et guide : github.com/Elwinmage/reef-colorimeter",
         "measuring": "Mesure",
     },
@@ -385,6 +420,12 @@ TEXT = {
         "i": ["Measurement: the vial plate is back", "The iodine vial in its seat", "Reading: the colour is compared with the card"],
         "no3": ["Next vial: nitrate", "Reading"],
         "no2": ["Then nitrite", "Reading"],
+        "close": "Three tests read",
+        "wifi": ["Over Wi-Fi, every result goes to Home Assistant", "Recorded in reeftank, with its trend"],
+        "rsd": ["Assisted dosing: the ReefDose proposes 2.1 → 2.5 mL/d", "OK, then OK again on the device",
+                "The pump has taken the new dose"],
+        "amd": ["The same with an Aqua Medic Reefdoser EVO", "Or the answer from the card: Apply",
+                "Without your yes, no pump is changed"],
         "end": "CAD, firmware and guide: github.com/Elwinmage/reef-colorimeter",
         "measuring": "Measuring",
     },
@@ -407,7 +448,14 @@ def captions(lang):
     out += [(a + 0.2, a + 2.6, tx["i"][0]), (a + 2.8, a + 5.5, tx["i"][1]), (a + 5.7, a + 9.8, tx["i"][2])]
     for key, a in (("no3", I_END), ("no2", NO3_END)):
         out += [(a + 0.2, a + 3.9, tx[key][0]), (a + 4.0, a + 7.8, tx[key][1])]
-    out.append((NO2_END + 1.0, END - 0.2, tx["end"]))
+    out.append((NO2_END + 1.4, CLOSE_END - 0.1, tx["close"]))
+    a = CLOSE_END
+    out += [(a + 0.6, a + 5.4, tx["wifi"][0]), (a + 5.6, a + 10.3, tx["wifi"][1])]
+    a = WIFI_END
+    out += [(a + 0.2, a + 4.0, tx["rsd"][0]), (a + 4.2, a + 8.4, tx["rsd"][1]), (a + 8.6, a + 12.3, tx["rsd"][2])]
+    a = RSD_END
+    out += [(a + 0.2, a + 3.8, tx["amd"][0]), (a + 4.0, a + 7.6, tx["amd"][1]), (a + 7.8, a + 11.3, tx["amd"][2])]
+    out.append((AMD_END + 1.2, END - 0.2, tx["end"]))
     return out
 
 
@@ -420,18 +468,25 @@ def screens(lang):
         label = RESULTS[key][0].split()[0]
         out.append((start, mid, screen_picture(label, "...", TEXT[lang]["measuring"], f"screen_{key}_0_{lang}.png")))
         out.append((mid, end + 1.6, screen_picture(*RESULTS[key], f"screen_{key}_1.png")))
-    return out
+    out = [at(a, b, path, 36, 36, fade=False) for a, b, path in out]
+    return out + ha_overlays(lang)
 
 
-def screen_picture(header, big, line, name):
-    """The 0.96 inch screen, three times its size, as the firmware draws it."""
+def screen_picture(header, big, line, name, footer="", alert=False, scale=3):
+    """The 0.96 inch screen, `scale` times its size, as the firmware draws it."""
     small, large = ImageFont.truetype(str(FONT), 10), ImageFont.truetype(str(FONT), 22)
     im = Image.new("L", (128, 64), 0)
     d = ImageDraw.Draw(im)
     d.fontmode = "1"
     d.text((0, 0), header, font=small, fill=255)
     d.text((64 - large.getlength(big) / 2, 12), big, font=large, fill=255)
-    d.text((64 - small.getlength(line) / 2, 40), line, font=small, fill=255)
+    d.text((64 - small.getlength(line) / 2, 40) if not footer else (64 - small.getlength(line) / 2, 37), line, font=small, fill=255)
+    if footer:
+        if alert:
+            d.rectangle([0, 52, 128, 64], fill=255)
+        d.text((64 - small.getlength(footer) / 2, 53), footer, font=small, fill=0 if alert else 255)
+    if scale != 3:
+        return ha_screen(im, scale, name)
     im = im.resize((384, 192), Image.NEAREST)
     lit = Image.composite(Image.new("RGB", im.size, (120, 220, 255)), Image.new("RGB", im.size, (8, 10, 14)), im)
     frame = Image.new("RGB", (384 + 28, 192 + 28), (30, 32, 38))
@@ -439,6 +494,220 @@ def screen_picture(header, big, line, name):
     path = WORK / name
     frame.save(path)
     return path
+
+
+# ------------------------------------------------------------------ Home Assistant part
+
+# Where things are in the picture while the device stands on the left third
+HA_SCREEN = (24, 20)            # the small screen, drawn larger, with a line to the device
+SCREEN_ON_DEVICE = (258, 248)   # where the screen of the device is in the picture
+HA_CARD = (608, 22)             # the Home Assistant card
+HA_PUMP = (838, 372)            # the dosing pump
+WIFI_FROM = (470, 205)          # where the packets leave the device
+REGULAR = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+
+
+def font(size, bold=True):
+    return ImageFont.truetype(str(FONT if bold or not REGULAR.exists() else REGULAR), size)
+
+
+def ha_screen(im, scale, name):
+    """The small screen, `scale` times its size, framed, with a thin line down to the device."""
+    w, h = 128 * scale + 20, 64 * scale + 20
+    lit = Image.composite(Image.new("RGB", (128 * scale, 64 * scale), (120, 220, 255)),
+                          Image.new("RGB", (128 * scale, 64 * scale), (8, 10, 14)), im.resize((128 * scale, 64 * scale), Image.NEAREST))
+    tx, ty = SCREEN_ON_DEVICE[0] - HA_SCREEN[0], SCREEN_ON_DEVICE[1] - HA_SCREEN[1]
+    pic = Image.new("RGBA", (max(w, tx + 8), max(h, ty + 8)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    d.line([(w * 0.62, h), (tx, ty)], fill=(30, 32, 38, 200), width=3)
+    d.ellipse([tx - 5, ty - 5, tx + 5, ty + 5], fill=(30, 32, 38, 220))
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 8, fill=(30, 32, 38, 255))
+    pic.paste(lit, (10, 10))
+    path = WORK / name
+    pic.save(path)
+    return path
+
+
+def rounded_panel(w, h):
+    pic = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    d.rounded_rectangle([3, 5, w - 1, h - 1], 16, fill=(0, 0, 0, 40))
+    d.rounded_rectangle([0, 0, w - 4, h - 6], 16, fill=(28, 28, 30, 246), outline=(70, 72, 80, 255), width=1)
+    return pic, d
+
+
+HA_TEXT = {
+    "fr": {"card": "Home Assistant · reeftank", "tank": "Mon récif · tests d'eau",
+           "rows": [("Iode", "0,06 ppm", "▼ 0,01  (0,07)"), ("Nitrate", "5,0 ppm", "▼ 1,0  (6,0)"), ("Nitrite", "0,05 ppm", "=  (0,05)")],
+           "assist": "Dosage assisté", "apply": "Appliquer", "later": "Pas maintenant", "done": "✓ Dose réglée sur la pompe",
+           "head": "tête", "channel": "canal", "unit": "mL/j", "waiting": "en attente de votre réponse"},
+    "en": {"card": "Home Assistant · reeftank", "tank": "My reef · water tests",
+           "rows": [("Iodine", "0.06 ppm", "▼ 0.01  (0.07)"), ("Nitrate", "5.0 ppm", "▼ 1.0  (6.0)"), ("Nitrite", "0.05 ppm", "=  (0.05)")],
+           "assist": "Assisted dosing", "apply": "Apply", "later": "Not now", "done": "✓ Dose set on the pump",
+           "head": "head", "channel": "channel", "unit": "mL/d", "waiting": "waiting for your answer"},
+}
+DECIMAL = {"fr": lambda v: v.replace(".", ","), "en": lambda v: v}
+# The two pumps: (row of the card, device, its head or channel, dose now, dose proposed)
+PUMPS = {"rsd": (0, "ReefDose 4", "head", 1, "2.1", "2.5"), "amd": (1, "Reefdoser EVO 5", "channel", 2, "20.0", "22.0")}
+
+
+def ha_card(lang, rows, pump=None, state="", name="card"):
+    """The card: the tests recorded (first `rows` lines), and the dose a pump proposes.
+
+    state: "" (the question), "press" (Apply pressed), "done" (set on the pump)."""
+    tx, dec = HA_TEXT[lang], DECIMAL[lang]
+    pic, d = rounded_panel(644, 300 if pump else 236)
+    d.text((22, 16), tx["card"], font=font(22), fill=(240, 240, 240))
+    d.text((22, 46), tx["tank"], font=font(17, False), fill=(160, 164, 172))
+    shown = [i for i in range(3) if i < rows] if pump is None else [PUMPS[pump][0]]
+    for k, i in enumerate(shown):
+        label, value, trend = tx["rows"][i]
+        y = 84 + k * 46
+        d.rounded_rectangle([18, y - 6, 620, y + 36], 10, fill=(40, 41, 45))
+        d.text((32, y + 2), label, font=font(20, False), fill=(225, 225, 225))
+        d.text((210, y), value, font=font(23), fill=(255, 255, 255))
+        d.text((390, y + 3), trend, font=font(19), fill=(160, 164, 172) if trend.startswith("=") else (255, 166, 64))
+    if pump:
+        _, device, kind, n, now, new = PUMPS[pump]
+        y = 140
+        d.text((22, y), tx["assist"] + " · " + device + " · " + tx[kind] + " " + str(n), font=font(18, False), fill=(160, 164, 172))
+        d.text((22, y + 30), f"{dec(now)} → {dec(new)} {tx['unit']}", font=font(30), fill=(255, 255, 255))
+        if state == "done":
+            d.text((22, y + 86), tx["done"], font=font(21), fill=(90, 210, 120))
+        else:
+            ax, bx = 22, 22 + font(19).getlength(tx["apply"]) + 60
+            fill = (120, 190, 255) if state == "press" else (3, 169, 244)
+            d.rounded_rectangle([ax, y + 80, bx - 18, y + 122], 10, fill=fill)
+            d.text((ax + 21, y + 89), tx["apply"], font=font(19), fill=(255, 255, 255))
+            d.rounded_rectangle([bx, y + 80, bx + font(19).getlength(tx["later"]) + 42, y + 122], 10, outline=(110, 112, 120), width=2)
+            d.text((bx + 21, y + 89), tx["later"], font=font(19), fill=(200, 200, 205))
+            if state == "press":
+                # a pointer on the button
+                px, py = ax + 70, y + 108
+                d.polygon([(px, py), (px, py + 30), (px + 8, py + 23), (px + 14, py + 36), (px + 19, py + 33), (px + 13, py + 21), (px + 23, py + 21)],
+                          fill=(255, 255, 255), outline=(20, 20, 20))
+            else:
+                d.text((bx + font(19).getlength(tx["later"]) + 60, y + 92), tx["waiting"], font=font(15, False), fill=(130, 134, 142))
+    path = WORK / f"{name}_{lang}.png"
+    pic.save(path)
+    return path
+
+
+def ha_pump(lang, pump, value, done=False):
+    """The dosing pump, as a tile: the dose it runs now."""
+    tx, dec = HA_TEXT[lang], DECIMAL[lang]
+    _, device, kind, n, _, _ = PUMPS[pump]
+    pic, d = rounded_panel(414, 150)
+    d.rounded_rectangle([20, 22, 92, 120], 12, fill=(64, 66, 74))
+    for i in range(4 if pump == "rsd" else 5):
+        x = 30 + i * (52 / (3 if pump == "rsd" else 4))
+        d.ellipse([x - 5, 40, x + 5, 50], fill=(3, 169, 244) if i == n - 1 else (120, 122, 130))
+    d.rectangle([34, 70, 78, 108], fill=(44, 46, 52))
+    d.text((112, 20), device, font=font(20), fill=(240, 240, 240))
+    d.text((112, 48), f"{tx[kind]} {n}", font=font(16, False), fill=(160, 164, 172))
+    d.text((112, 76), f"{dec(value)} {tx['unit']}", font=font(30), fill=(90, 210, 120) if done else (255, 255, 255))
+    path = WORK / f"pump_{pump}_{value}_{lang}.png"
+    pic.save(path)
+    return path
+
+
+def packet(text, name):
+    """A small label that travels over Wi-Fi."""
+    f = font(17)
+    w = int(f.getlength(text)) + 56
+    pic = Image.new("RGBA", (w, 34), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    d.rounded_rectangle([0, 0, w - 1, 33], 17, fill=(3, 169, 244, 240))
+    for r in (5, 10, 15):     # a small Wi-Fi sign
+        d.arc([22 - r, 22 - r, 22 + r, 22 + r], 225, 315, fill=(255, 255, 255), width=2)
+    d.ellipse([20, 20, 24, 24], fill=(255, 255, 255))
+    d.text((42, 7), text, font=f, fill=(255, 255, 255))
+    path = WORK / f"packet_{name}.png"
+    pic.save(path)
+    return path
+
+
+def wifi_sign():
+    pic = Image.new("RGBA", (70, 56), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    for r in (12, 24, 36):
+        d.arc([35 - r, 50 - r, 35 + r, 50 + r], 225, 315, fill=(3, 169, 244, 255), width=6)
+    d.ellipse([30, 45, 40, 55], fill=(3, 169, 244, 255))
+    path = WORK / "wifi.png"
+    pic.save(path)
+    return path
+
+
+def at(a, b, path, x, y, fade=True, blink=None):
+    return {"a": a, "b": b, "path": path, "x": x, "y": y, "fade": fade, "blink": blink}
+
+
+def travel(a, d, path, x0, y0, x1, y1):
+    """A picture that goes from (x0, y0) to (x1, y1) in d seconds, from a."""
+    p = f"clip((t-{a:.3f})/{d:.3f},0,1)"
+    ease = f"({p})*({p})*(3-2*({p}))"
+    return {"a": a, "b": a + d + 0.15, "path": path, "x": f"{x0}+({x1 - x0})*{ease}", "y": f"{y0}+({y1 - y0})*{ease}",
+            "fade": True, "blink": None}
+
+
+def ha_overlays(lang):
+    """The pictures of the Home Assistant part: screen, card, pump, Wi-Fi."""
+    tx, out = HA_TEXT[lang], []
+    sc = lambda *a, **k: screen_picture(*a, scale=2, **k)
+    card_xy, pump_xy = HA_CARD, HA_PUMP
+    to_card = (HA_CARD[0] + 14, HA_CARD[1] + 110)
+    card_to_pump = (HA_PUMP[0] + 150, HA_CARD[1] + 250)
+    pump_in = (HA_PUMP[0] + 150, HA_PUMP[1] + 10)
+    wifi = wifi_sign()
+    # 1. the three results leave the device and land in reeftank
+    a = CLOSE_END
+    out.append(at(a + 1.0, a + 10.5, sc("NO2 ok", "0.05", "ppm sent", f"ha_s_no2_{lang}.png"), *HA_SCREEN))
+    out.append(at(a + 1.0, a + 5.0, wifi, WIFI_FROM[0] - 20, WIFI_FROM[1] - 90, fade=False, blink=(0.6, 0.38)))
+    for i, (txt, key) in enumerate((("I 0.06 ppm", "i"), ("NO3 5.0 ppm", "no3"), ("NO2 0.05 ppm", "no2"))):
+        out.append(travel(a + 1.6 + i * 0.9, 1.3, packet(txt, key), WIFI_FROM[0], WIFI_FROM[1], *to_card))
+    bounds = [a + 1.0, a + 2.9, a + 3.8, a + 4.7, a + 10.5]
+    for rows in range(4):
+        out.append(at(bounds[rows], bounds[rows + 1], ha_card(lang, rows, name=f"card_rows{rows}"), *card_xy,
+                      fade=(rows in (0, 3))))
+    # 2. ReefDose: the proposal comes back to the device, OK twice, the pump takes it
+    for pump, a, ask, done, scr in (("rsd", WIFI_END, RSD_ASK, RSD_DONE, (("I ok sent", "0.06", "ppm -0.01 (0.07)", "OK: dose 2.1>2.5"),
+                                                                       ("ReefDose 4 #1", "2.5", "2.1 > 2.5 mL/d", "OK = apply"),
+                                                                       ("ReefDose 4 #1", "2.5", "mL/d applied", ""))),
+                                    ("amd", RSD_END, AMD_ASK, AMD_DONE, (("NO3 ok sent", "5.0", "ppm -1.0 (6.0)", "OK: dose 20>22"),
+                                                                         None,
+                                                                         ("EVO 5 #2", "22.0", "mL/d applied", "")))):
+        _, device, kind, n, now, new = PUMPS[pump]
+        question = ha_card(lang, 0, pump, "", name=f"card_{pump}_ask")
+        pressed = ha_card(lang, 0, pump, "press", name=f"card_{pump}_press")
+        settled = ha_card(lang, 0, pump, "done", name=f"card_{pump}_done")
+        sent = done - 2.2                  # the answer leaves: device or card
+        out.append(at(a + 0.2, a + sent + (0.0 if pump == "rsd" else 0.0), question, *card_xy, fade=False) if pump == "amd"
+                   else at(a + 0.2, a + done, question, *card_xy, fade=False))
+        if pump == "amd":
+            out.append(at(a + sent, a + done, pressed, *card_xy, fade=False))
+        out.append(at(a + done, a + (12.5 if pump == "rsd" else 11.5), settled, *card_xy, fade=False))
+        out.append(at(a + 0.2, a + done, ha_pump(lang, pump, now), *pump_xy))
+        out.append(at(a + done, a + (12.5 if pump == "rsd" else 11.5), ha_pump(lang, pump, new, done=True), *pump_xy, fade=False))
+        # the proposal comes back to the device
+        out.append(travel(a + 0.5, 1.2, packet(f"{now} → {new}", f"{pump}_ask"), *to_card, *WIFI_FROM))
+        first, second, last = scr
+        if pump == "rsd":
+            out.append(at(a + 0.0, a + ask, sc("NO2 ok", "0.05", "ppm sent", f"ha_s_no2_{lang}.png"), *HA_SCREEN, fade=False))
+            out.append(at(a + ask, a + 4.2, sc(*first[:3], f"ha_s_{pump}_1.png", footer=first[3], alert=True), *HA_SCREEN, fade=False))
+            out.append(at(a + 4.2, a + sent, sc(*second[:3], f"ha_s_{pump}_2.png", footer=second[3], alert=True), *HA_SCREEN, fade=False))
+            out.append(at(a + sent, a + done, sc(*second[:3], f"ha_s_{pump}_3.png", footer="...", alert=False), *HA_SCREEN, fade=False))
+            # the yes goes from the device to Home Assistant, then to the pump
+            out.append(travel(a + sent, 1.0, packet("OK", f"{pump}_yes"), *WIFI_FROM, *to_card))
+            out.append(travel(a + sent + 1.1, 1.0, packet(f"{new} {tx['unit']}", f"{pump}_set_{lang}"), *card_to_pump, *pump_in))
+            out.append(at(a + done, a + 12.5, sc(*last[:3], f"ha_s_{pump}_4.png"), *HA_SCREEN, fade=False))
+        else:
+            out.append(at(a + 0.0, a + ask, sc(*first[:3], f"ha_s_{pump}_0.png", footer=first[3], alert=True), *HA_SCREEN, fade=False))
+            out.append(at(a + ask, a + done, sc(*first[:3], f"ha_s_{pump}_1.png", footer=first[3], alert=True), *HA_SCREEN, fade=False))
+            out.append(travel(a + sent + 0.2, 1.0, packet(f"{new} {tx['unit']}", f"{pump}_set_{lang}"), *card_to_pump, *pump_in))
+            out.append(travel(a + sent + 1.0, 1.1, packet(new + " ✓", f"{pump}_told"), *to_card, *WIFI_FROM))
+            out.append(at(a + done, a + 11.5, sc(*last[:3], f"ha_s_{pump}_4.png"), *HA_SCREEN, fade=True))
+    # what travels is drawn over the card and the pump
+    return [o for o in out if not isinstance(o["x"], str)] + [o for o in out if isinstance(o["x"], str)]
 
 
 # ------------------------------------------------------------------ rendering
@@ -461,6 +730,7 @@ def render_scene(exe, scene_file, scene, name, t0, t1, texts):
     frames = WORK / f"frames_{name}.bin"
     write_frames(scene, [t0 + i / FPS for i in range(n)], frames)
     inputs, chain, ends = [], [], []
+    n_in = 0
     if len(texts) > 1:
         chain.append(f"[0:v]split={len(texts)}" + "".join(f"[v{k}]" for k in range(len(texts))))
     for k, (lang, (lines, pictures)) in enumerate(texts.items()):
@@ -473,10 +743,27 @@ def render_scene(exe, scene_file, scene, name, t0, t1, texts):
             chain.append(f"[{last}]drawtext=fontfile={FONT}:textfile={textfile}:fontsize=30:fontcolor=white:alpha='{fade}':"
                          f"box=1:boxcolor=black@0.55:boxborderw=14:x=(w-text_w)/2:y=h-78:enable='between(t,{a:.3f},{b:.3f})'[c{k}_{i}]")
             last = f"c{k}_{i}"
-        for i, (a, b, picture) in enumerate(p for p in pictures if p[0] < t1 and p[1] > t0):
-            inputs += ["-i", str(picture)]
-            a, b = max(a, t0) - t0, min(b, t1) - t0
-            chain.append(f"[{last}][{len(inputs) // 2}:v]overlay=x=36:y=36:enable='between(t,{a:.3f},{b:.3f})'[s{k}_{i}]")
+        for i, ov in enumerate(o for o in pictures if o["a"] < t1 and o["b"] > t0):
+            fade_in, fade_out = ov["fade"] and ov["a"] >= t0, ov["fade"] and ov["b"] <= t1
+            a, b = max(ov["a"], t0) - t0, min(ov["b"], t1) - t0
+            n_in += 1
+            if fade_in or fade_out:
+                # looped, so that its opacity can change over time
+                inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{t1 - t0:.3f}", "-i", str(ov["path"])]
+                fades = ([f"fade=t=in:st={a:.3f}:d=0.3:alpha=1"] if fade_in else []) + \
+                        ([f"fade=t=out:st={b - 0.3:.3f}:d=0.3:alpha=1"] if fade_out else [])
+                chain.append(f"[{n_in}:v]format=rgba,{','.join(fades)}[p{k}_{i}]")
+                src = f"p{k}_{i}"
+            else:
+                inputs += ["-i", str(ov["path"])]
+                src = f"{n_in}:v"
+            # time in an expression is the time of the scene: the travels are given in video time
+            x = str(ov["x"]).replace("(t-", f"(t+{t0:.3f}-") if isinstance(ov["x"], str) else ov["x"]
+            y = str(ov["y"]).replace("(t-", f"(t+{t0:.3f}-") if isinstance(ov["y"], str) else ov["y"]
+            enable = f"between(t,{a:.3f},{b:.3f})"
+            if ov["blink"]:
+                enable += f"*lt(mod(t-{a:.3f},{ov['blink'][0]}),{ov['blink'][1]})"
+            chain.append(f"[{last}][{src}]overlay=x='{x}':y='{y}':eval=frame:enable='{enable}'[s{k}_{i}]")
             last = f"s{k}_{i}"
         ends.append((lang, last))
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"] + inputs

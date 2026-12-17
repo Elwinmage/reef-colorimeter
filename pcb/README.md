@@ -15,7 +15,7 @@ on the board in their outlines and joined by short wires.
 > not drawn. Route the board in EasyEDA (Route > Auto Router) or in KiCad
 > before ordering it. No board has been made or tried.
 
-![Top of the board, parts placed, not routed](../docs/img/power-board-pcb.png)
+![Top of the board, parts placed, not routed](../doc/img/power-board-pcb.png)
 
 ## Files
 

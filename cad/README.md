@@ -22,7 +22,7 @@ camera since the calibration.
 
 The model is fully parametric and built with FreeCAD (headless script + editable
 `.FCStd` file). The firmware that reads the pictures is in `esphome/`, see the
-[guide](../docs/en/guide.md); the parts to buy, with their references, are listed
+[guide](../doc/en/guide.md); the parts to buy, with their references, are listed
 in its §3.10.
 
 > Status: v0.5, **not printed or optically validated yet**. Geometry, fits, sled
@@ -47,11 +47,11 @@ cad/
   exports/step/                  STEP, one per part (assembled orientation) + assembly.step
   exports/stl/panels/            the sixteen control panels (each screen, 0 to 3 buttons)
   exports/power-board/           the parts that differ with the power board of pcb/ (deck_power = 2)
-docs/img/sections_default.png    cross-sections, closed and with the sled pulled out
-docs/img/joints_default.png      close-up of the three sliding joints
-docs/img/top-deck-*.png          the top deck, assembled, exploded and seen from inside
-docs/img/sled-switch.png         the sled switch: reed pocket, wire groove, magnet pocket
-docs/img/board-holder*.png       the board holder: alone, with the board and its clamp, and cut along the board
+doc/img/sections_default.png    cross-sections, closed and with the sled pulled out
+doc/img/joints_default.png      close-up of the three sliding joints
+doc/img/top-deck-*.png          the top deck, assembled, exploded and seen from inside
+doc/img/sled-switch.png         the sled switch: reed pocket, wire groove, magnet pocket
+doc/img/board-holder*.png       the board holder: alone, with the board and its clamp, and cut along the board
 ```
 
 ## Parts
@@ -130,7 +130,7 @@ faces (checked by script, see *Validation*).
 
 ### Sled switch
 
-![Sled switch](../docs/img/sled-switch.png)
+![Sled switch](../doc/img/sled-switch.png)
 
 *Seen from behind and from below. 1: the reed switch in its pocket. 2: the
 groove of its wires. 3: the magnet under the sled floor.*
@@ -198,8 +198,8 @@ the pictograms are applied when the script runs.
 
 ## Top deck: screen, buttons, sound, battery
 
-![Top deck, exploded](../docs/img/top-deck-exploded.png)
-![Top deck, top removed](../docs/img/top-deck-inside.png)
+![Top deck, exploded](../doc/img/top-deck-exploded.png)
+![Top deck, top removed](../doc/img/top-deck-inside.png)
 
 The top deck is optional: without it the board simply lies in its holder on
 the lid. With it the device works alone (see the guide): it carries the
@@ -232,7 +232,7 @@ battery.
 
 ### Power and light on the lid
 
-![Power on the lid, seen from above](../docs/img/power-layout.png)
+![Power on the lid, seen from above](../doc/img/power-layout.png)
 
 *Deck removed. 1 USB-C panel socket, 2 charger, 3 battery, 4 step-up, 5 relay,
 6 cable duct, 7 hole of the LED wires, 8 camera board. Orange: battery side;
@@ -274,7 +274,7 @@ are written to `exports/power-board/` with:
 CHAMBER_OUT=/tmp/power CHAMBER_PARAMS="deck_power=2" freecadcmd cad/generate_chamber.py
 ```
 
-![The power board on its socle](../docs/img/power-board-socle.png)
+![The power board on its socle](../doc/img/power-board-socle.png)
 
 What the deck carries is chosen with eight options, read **when the script is
 run** like `sled_switch` (they add or remove features, a recompute is not
@@ -368,13 +368,13 @@ Recommended finishing (not modelled):
 
 ## Camera board and its holder
 
-![Board holder](../docs/img/board-holder.png)
+![Board holder](../doc/img/board-holder.png)
 
 *Left, the holder on the lid; right, the board in place. 1 hooks of the antenna
 end, 2 pocket and seat of the camera, 3 faces the shield and the USB sockets rest
 on, 4 front stops, 5 back stops, 6 posts of the clamp, 7 locating pins, 8 clamp.*
 
-![Board holder, cut along the board](../docs/img/board-holder-section.png)
+![Board holder, cut along the board](../doc/img/board-holder-section.png)
 
 *Cut along the board, antenna end on the left. 1 hook, 2 camera on its seat,
 3 lens in the hole of the lid, 4 shield of the module on its face, 5 USB socket on

@@ -10,7 +10,7 @@ fonts/                         font of the small screen
 voice/                         spoken sentences for the voice-fr and voice-en packages
 ```
 
-Installation and use: the [guide](../docs/en/guide.md).
+Installation and use: the [guide](../doc/en/guide.md).
 
 ## The component
 

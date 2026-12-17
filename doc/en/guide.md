@@ -1,3 +1,7 @@
+[← Back to the main page](../../README.md)
+
+<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="3%"/> [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="3%"/>](../fr/guide.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="3%"/>](../de/guide.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="3%"/>](../es/guide.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="3%"/>](../it/guide.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="3%"/>](../nl/guide.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="3%"/>](../pl/guide.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="3%"/>](../pt/guide.pt.md)
+
 # Reef colorimeter: building, setting up and using it
 
 The colorimeter reads colorimetric water tests (nitrate, nitrite, iodine...)
@@ -8,6 +12,10 @@ the kit, photographed once.
 > **Status.** The firmware compiles for both boards and its logic is tested on
 > a computer with a simulated chamber, but **nothing has run on a real board
 > yet**, and no part has been printed. See *Known limits*.
+
+[![Building and using the colorimeter, 2 minutes](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+
+**Video (2 min):** the chamber assembled part by part, three vials read, then Home Assistant and assisted dosing. Also with [French captions](../video/reef-colorimeter-fr.mp4).
 
 ## 1. Three ways to use it
 
@@ -852,6 +860,6 @@ python3 tools/mock_device.py         # pretend device: the page on http://127.0.
 python3 test/page/test_page.py       # the page in a browser (Playwright)
 python3 test/page/test_card.py       # the Lovelace card, same
 esphome compile esphome/builds/freenove-oled096.yaml
-python3 tools/video/make_video.py --lang fr en   # the assembly video, one file per language (after freecadcmd tools/video/export_meshes.py)
+python3 tools/video/make_video.py --lang fr en   # the assembly and use video (with Home Assistant and assisted dosing), one file per language (after freecadcmd tools/video/export_meshes.py)
 freecadcmd cad/generate_chamber.py && freecadcmd cad/validate_chamber.py
 ```

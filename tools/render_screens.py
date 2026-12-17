@@ -4,7 +4,7 @@
 Same texts, font and positions as ReefColorimeter::draw(); ESPHome draws the
 glyphs a little differently, the layout is the same.
 
-    python3 tools/render_screens.py        -> docs/img/screen-096.png, screen-091.png
+    python3 tools/render_screens.py        -> doc/img/screen-096.png, screen-091.png
 """
 from pathlib import Path
 
@@ -73,7 +73,7 @@ def sheet(w, h, name):
         im = screen(w, h, *args).resize((w * scale, h * scale), Image.NEAREST)
         lit = Image.new("RGB", im.size, (120, 220, 255))
         out.paste(Image.composite(lit, Image.new("RGB", im.size, (8, 10, 14)), im), (x, y + label_h))
-    path = ROOT / "docs" / "img" / name
+    path = ROOT / "doc" / "img" / name
     out.save(path)
     print("wrote", path)
 

@@ -1,3 +1,7 @@
+[← Retour à la page principale](README.fr.md)
+
+[<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="3%"/>](../en/guide.md) <img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="3%"/> [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="3%"/>](../de/guide.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="3%"/>](../es/guide.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="3%"/>](../it/guide.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="3%"/>](../nl/guide.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="3%"/>](../pl/guide.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="3%"/>](../pt/guide.pt.md)
+
 # Colorimètre récifal : guide de montage, de configuration et d'utilisation
 
 Le colorimètre lit les tests d'eau colorimétriques (nitrate, nitrite, iode...)
@@ -9,6 +13,10 @@ nuancier du kit, photographié une fois pour toutes.
 > calculs sont testés sur ordinateur avec une chambre simulée, mais **rien n'a
 > encore tourné sur une vraie carte**, et aucune pièce n'a été imprimée. Les
 > premiers essais réels diront ce qu'il faut ajuster (voir *Limites connues*).
+
+[![Montage et utilisation du colorimètre, 2 minutes](../img/video-fr.jpg)](../video/reef-colorimeter-fr.mp4)
+
+**Vidéo (2 min) :** la chambre montée pièce par pièce, trois fioles lues, puis Home Assistant et le dosage assisté. Existe aussi [sous-titrée en anglais](../video/reef-colorimeter-en.mp4).
 
 ## 1. Trois façons de s'en servir
 
@@ -938,6 +946,6 @@ python3 tools/mock_device.py         # faux boîtier : la page sur http://127.0.
 python3 test/page/test_page.py       # la page dans un navigateur (Playwright)
 python3 test/page/test_card.py       # la carte Lovelace, idem
 esphome compile esphome/builds/freenove-oled096.yaml
-python3 tools/video/make_video.py --lang fr en   # la vidéo de montage, un fichier par langue (après freecadcmd tools/video/export_meshes.py)
+python3 tools/video/make_video.py --lang fr en   # la vidéo de montage et d'utilisation (avec Home Assistant et le dosage assisté), un fichier par langue (après freecadcmd tools/video/export_meshes.py)
 freecadcmd cad/generate_chamber.py && freecadcmd cad/validate_chamber.py
 ```

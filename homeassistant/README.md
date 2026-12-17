@@ -5,4 +5,4 @@
   or copy it to `config/blueprints/automation/`.
 - The Lovelace card is in [`../lovelace`](../lovelace).
 
-See the guide: [English](../docs/en/guide.md), [français](../docs/fr/guide.md).
+See the guide: [English](../doc/en/guide.md), [français](../doc/fr/guide.fr.md).
