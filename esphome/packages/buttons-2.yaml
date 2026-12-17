@@ -1,0 +1,42 @@
+# Two buttons (to GND):
+#   A  short: next test            long: back
+#   B  short: measure / confirm    long: start / stop the reaction timer
+binary_sensor:
+  - platform: gpio
+    id: button_a
+    pin:
+      number: ${button_a_pin}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on_off: 15ms
+    on_click:
+      - min_length: 30ms
+        max_length: 600ms
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: next}
+      - min_length: 700ms
+        max_length: 10s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: back}
+  - platform: gpio
+    id: button_b
+    pin:
+      number: ${button_b_pin}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on_off: 15ms
+    on_click:
+      - min_length: 30ms
+        max_length: 600ms
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: ok}
+      - min_length: 700ms
+        max_length: 10s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: timer}

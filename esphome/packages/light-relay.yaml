@@ -1,0 +1,28 @@
+# Light of the chamber through a relay board (on/off only), in place of
+# light.yaml: switched on for every picture, kept on for a minute, then off.
+#
+# Wire light_pin to the signal input of the relay board (marked T, IN or S),
+# the board on 5 V and GND, the LED strip through its COM and NO contacts.
+# Most of these boards switch on when their input is high. If yours switches
+# on when its input is low, set light_relay_inverted to "true"; check then
+# that it really switches off with the pin high (3.3 V): some 5 V boards stay
+# on, and need a transistor between the pin and their input.
+substitutions:
+  light_relay_inverted: "false"
+
+output:
+  - platform: gpio
+    id: chamber_light_output
+    pin:
+      number: ${light_pin}
+      inverted: ${light_relay_inverted}
+
+light:
+  - platform: binary
+    id: chamber_light
+    name: Chamber light
+    output: chamber_light_output
+    restore_mode: ALWAYS_OFF
+
+reef_colorimeter:
+  light_id: chamber_light

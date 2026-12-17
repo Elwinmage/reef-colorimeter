@@ -1,0 +1,66 @@
+# Reef colorimeter - configuration to adapt to your build.
+#
+# Copy this file in your ESPHome folder (or adopt a device flashed with a
+# ready-made image: ESPHome writes it for you), keep the lines that match
+# what you wired, then install.
+substitutions:
+  name: reef-colorimeter
+  friendly_name: Reef colorimeter
+  # Aquarium of the reeftank integration that receives the values
+  aquarium: ""
+  # Pins: only when yours differ from the defaults of the board package
+  # button_a_pin: GPIO0
+  # sled_pin: GPIOxx        # the sled switch, when it is not on the pin of button C
+  # rgb_led_order: RGB      # state LED: RGB for a 5 mm through-hole LED (PL9823, APA106); GRB (default) for a WS2812
+
+packages:
+  reef_colorimeter:
+    url: https://github.com/Elwinmage/reef-colorimeter
+    ref: main
+    refresh: 1d
+    files:
+      - esphome/packages/source-github.yaml
+      - esphome/packages/core.yaml
+      - esphome/packages/light.yaml              # light through a MOSFET
+      # - esphome/packages/light-relay.yaml      # or through a relay board, in place of light.yaml
+
+      # --- the board: one of the two
+      - esphome/packages/board-freenove-s3-cam.yaml
+      # - esphome/packages/board-xiao-s3-sense.yaml
+
+      # --- screen: none, or one of these
+      - esphome/packages/screen-ssd1306-096.yaml    # 0.96" 128x64
+      # - esphome/packages/screen-ssd1306-091.yaml  # 0.91" 128x32
+      # - esphome/packages/screen-sh1106-130.yaml   # 1.3"  128x64
+
+      # --- buttons: none, or one of these
+      # - esphome/packages/buttons-1.yaml
+      # - esphome/packages/buttons-2.yaml
+      - esphome/packages/buttons-3.yaml
+      # - esphome/packages/encoder.yaml             # knob (EC11): its B contact is on the pin of button C too
+
+      # --- sound: none, the buzzer, or the speaker (voice from Home Assistant),
+      #     or the speaker with sentences kept in the firmware (no Home Assistant needed)
+      - esphome/packages/buzzer.yaml
+      # - esphome/packages/speaker.yaml
+      # - esphome/packages/voice-fr.yaml              # includes the speaker
+      # - esphome/packages/voice-en.yaml
+
+      # --- extras
+      - esphome/packages/led-rgb.yaml               # state LED (on the Freenove board: nothing to wire)
+      # - esphome/packages/battery.yaml             # battery level, sleeps when idle
+      # - esphome/packages/mqtt.yaml                # results on MQTT too
+      # - esphome/packages/sd-card-freenove.yaml    # memory card: photos of the calibrations and last measurements
+      # - esphome/packages/sd-card-xiao.yaml        #   (Freenove: not with the speaker; XIAO: uses D8-D10)
+      # - esphome/packages/sled-switch.yaml         # switch closed by the sled; it takes the pin of button C:
+      #                                             #   keep one or two buttons, or give it a free pin (sled_pin above)
+
+# Your network and the key of the Home Assistant API, as for any ESPHome device:
+#
+# wifi:
+#   ssid: !secret wifi_ssid
+#   password: !secret wifi_password
+#
+# api:
+#   encryption:
+#     key: !secret api_encryption_key

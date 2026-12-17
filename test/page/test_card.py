@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Drives the Lovelace card in a headless browser. Home Assistant is replaced
+by a stand-in (card_harness.html) that passes the actions of the card to the
+pretend device (tools/mock_device.py).
+
+    python3 test/page/test_card.py [directory for screenshots]
+"""
+
+import functools
+import http.server
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+DEVICE_PORT, PAGE_PORT = 8766, 8767
+DEVICE = f"http://127.0.0.1:{DEVICE_PORT}"
+shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+
+device = subprocess.Popen([sys.executable, str(ROOT / "tools" / "mock_device.py"), str(DEVICE_PORT)], stdout=subprocess.DEVNULL)
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+handler.log_message = lambda *a: None
+files = http.server.ThreadingHTTPServer(("127.0.0.1", PAGE_PORT), handler)
+threading.Thread(target=files.serve_forever, daemon=True).start()
+
+errors, checks = [], []
+
+
+def check(what, ok):
+    checks.append(bool(ok))
+    print(("ok   " if ok else "FAIL ") + what)
+
+
+try:
+    time.sleep(1.0)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        ctx = browser.new_context(viewport={"width": 460, "height": 640})
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+
+        def post(path, body=None):
+            return ctx.request.post(DEVICE + path, data=body or {})
+
+        url = f"http://127.0.0.1:{PAGE_PORT}/test/page/card_harness.html?device={DEVICE}"
+        pg.goto(url)
+        pg.wait_for_timeout(1200)
+        card = pg.locator("reef-colorimeter-card")
+        check("without calibrated test the card sends to the page of the device", "No calibrated test" in card.locator("ha-card").inner_text())
+
+        # Three tests calibrated on the device
+        for test in ("red-sea-nitrate", "red-sea-nitrite", "colombo-marine-iodine"):
+            post(f"/api/calibration/card?test={test}")
+            post(f"/api/calibration/swatches?test={test}", {"swatches": [{"value": 0, "areas": [{"x": 300, "y": 200, "w": 20, "h": 20}]}]})
+            post(f"/api/calibration/plate?test={test}")
+        pg.wait_for_timeout(3500)
+        check("three tests with their timers", card.locator("table.timers tr").count() == 3)
+
+        # Iodine then nitrate are prepared: two countdowns
+        card.locator("[data-start=colombo-marine-iodine]").click()
+        pg.wait_for_timeout(1500)
+        card.locator("[data-start=red-sea-nitrate]").click()
+        pg.wait_for_timeout(2500)
+        check("two countdowns", card.locator("[data-left]").count() == 2)
+        first = card.locator("[data-left=red-sea-nitrate]").inner_text()
+        pg.wait_for_timeout(2200)
+        check("the countdown moves", card.locator("[data-left=red-sea-nitrate]").inner_text() != first)
+
+        # Nitrate is ready first
+        post("/mock/finish?test=red-sea-nitrate")
+        pg.wait_for_timeout(3500)
+        check("nitrate is ready, with its own measure button", card.locator("tr.ready [data-measure=red-sea-nitrate]").count() == 1)
+        if shots:
+            shots.mkdir(parents=True, exist_ok=True)
+            card.screenshot(path=str(shots / "card-timers.png"))
+        card.locator("#go").click()
+        pg.wait_for_timeout(2500)
+        text = card.locator("ha-card").inner_text()
+        check("automatic measurement: nitrate, thanks to its timer", "NO3" in text and "timer" in text)
+        check("the nitrate timer is over, iodine still counts", card.locator("[data-left]").count() == 1)
+
+        # Same colour without any vial ready: the card asks
+        card.locator("#go").click()
+        pg.wait_for_timeout(2500)
+        check("the card asks which test", card.locator("[data-choose]").count() == 2)
+        if shots:
+            card.screenshot(path=str(shots / "card-choose.png"))
+        card.locator("[data-choose=red-sea-nitrite]").click()
+        pg.wait_for_timeout(2500)
+        check("the choice gives the result", "NO2" in card.locator("ha-card").inner_text() and card.locator("[data-choose]").count() == 0)
+        calls = pg.evaluate("window.calls.map(c => c[1])")
+        check("only actions of the device were called", all(c.startswith("reef_colorimeter_") for c in calls) and "reef_colorimeter_choose" in calls)
+
+        # Home Assistant connected, the aquarium set: the value comes back with
+        # what the dosing pump makes of it
+        post("/api/config", {"aquarium": "Reef 300"})
+        post("/mock/set", {"ha": True})
+        card.locator("#test").select_option("colombo-marine-iodine")
+        card.locator("#go").click()
+        pg.wait_for_timeout(2500)
+        text = card.locator("ha-card").inner_text()
+        check("first iodine value: the current dose is confirmed", "ReefDose 4" in text and "confirmed" in text and card.locator("[data-dose]").count() == 0)
+        card.locator("#go").click()
+        pg.wait_for_timeout(2500)
+        text = card.locator("ha-card").inner_text()
+        check("lower iodine: trend and proposed dose", "▼" in text and "falling" in text and "2.1" in text and "2.5" in text)
+        check("yes or no is asked", card.locator("[data-dose][data-apply='1']").count() == 1 and card.locator("[data-dose][data-apply='']").count() == 1)
+        if shots:
+            card.screenshot(path=str(shots / "card-dose.png"))
+        card.locator("[data-dose][data-apply='']").click()
+        pg.wait_for_timeout(1800)
+        text = card.locator("ha-card").inner_text()
+        check("no: left pending, can still be applied", "Left pending" in text and card.locator("[data-dose][data-apply='1']").count() == 1)
+        card.locator("[data-dose][data-apply='1']").click()
+        pg.wait_for_timeout(3500)
+        check("yes: applied on the pump", "Dose applied on the pump" in card.locator("ha-card").inner_text() and card.locator("[data-dose]").count() == 0)
+        answers = pg.evaluate("window.calls.filter(c => c[1] === 'reef_colorimeter_dose_answer').map(c => c[2])")
+        check("the answers went through the action of the device", [a["apply"] for a in answers] == [False, True]
+              and all(a["advice"].startswith("redsea:") for a in answers))
+        if shots:
+            card.screenshot(path=str(shots / "card-dose-applied.png"))
+
+        # A value waiting for Home Assistant, in French
+        post("/mock/set", {"queue": 2, "ha": True})
+        pg.goto(url + "&lang=fr")
+        pg.wait_for_timeout(1500)
+        card = pg.locator("reef-colorimeter-card")
+        check("French, waiting values and their button", "en attente" in card.locator("ha-card").inner_text() and card.locator("#send").count() == 1)
+        if shots:
+            card.screenshot(path=str(shots / "card-result-fr.png"))
+        browser.close()
+finally:
+    device.terminate()
+    files.shutdown()
+
+check("no JavaScript error", not errors)
+for e in errors:
+    print("   ", e)
+sys.exit(0 if all(checks) else 1)

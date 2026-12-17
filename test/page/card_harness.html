@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Runs the Lovelace card outside Home Assistant: a stand-in "hass" object
+     turns the actions of the card into requests to the pretend device
+     (tools/mock_device.py, port given by ?device=). Used by test_card.py. -->
+<meta charset="utf-8">
+<title>Card harness</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #e8eaed; margin: 0; padding: 16px; --primary-color: #0b6fb8;
+         --secondary-text-color: #666; --divider-color: #ddd; --card-background-color: #fff; --primary-text-color: #222; }
+  ha-card { display: block; background: #fff; border-radius: 12px; box-shadow: 0 1px 4px #0003; max-width: 420px; }
+</style>
+<div id="slot"></div>
+<script type="module">
+  const device = new URLSearchParams(location.search).get("device") || "http://127.0.0.1:8765";
+  const lang = new URLSearchParams(location.search).get("lang") || "en";
+  const post = (path, body) => fetch(device + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const routes = { measure: "/api/measure", timer_start: "/api/timer/start", timer_cancel: "/api/timer/cancel", choose: "/api/choose",
+                   discard: "/api/discard", send_waiting: "/api/queue/send", dose_answer: "/api/advice" };
+  window.calls = [];
+  const hass = {
+    language: lang,
+    states: {},
+    callWS: async (msg) => ({ response: await (await fetch(device + "/api/state")).json() }),
+    callService: async (domain, service, data) => {
+      const action = service.replace("reef_colorimeter_", "");
+      window.calls.push([domain, service, data]);
+      // The action of the firmware takes the proposal as "advice", the API of the device as "id"
+      await post(routes[action], action === "dose_answer" ? { id: data.advice, apply: data.apply } : data);
+    },
+  };
+  await import("../../lovelace/reef-colorimeter-card.js");
+  const card = document.createElement("reef-colorimeter-card");
+  card.setConfig({ device: "reef_colorimeter", url: device });
+  document.getElementById("slot").appendChild(card);
+  card.hass = hass;
+  window.card = card;
+</script>

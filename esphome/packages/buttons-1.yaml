@@ -1,0 +1,38 @@
+# One button (to GND):
+#   short press     next test
+#   double press    start / stop the reaction timer of the test shown
+#   long press      measure (or confirm the test when the device asks)
+#   hold 3 s        back (drop a question, dismiss a waiting vial, back to AUTO)
+binary_sensor:
+  - platform: gpio
+    id: button_a
+    pin:
+      number: ${button_a_pin}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on_off: 15ms
+    on_multi_click:
+      - timing:
+          - ON for at most 0.5s
+          - OFF for at most 0.35s
+          - ON for at most 0.5s
+          - OFF for at least 0.1s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: timer}
+      - timing:
+          - ON for at most 0.5s
+          - OFF for at least 0.36s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: next}
+      - timing:
+          - ON for 0.7s to 2.5s
+          - OFF for at least 0.05s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: ok}
+      - timing:
+          - ON for at least 3s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: back}

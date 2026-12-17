@@ -1,0 +1,29 @@
+# Configuration of a device flashed with the ready-made image "freenove-oled091":
+# Freenove ESP32-S3-WROOM CAM, 0.91" OLED (128x32), 3 buttons, buzzer, RGB LED, memory card.
+#
+# The ESPHome dashboard writes a file that includes this one when it adopts
+# the device. To change what is wired (another screen, fewer buttons, a
+# speaker, a battery...), start from esphome/reef-colorimeter.yaml instead.
+substitutions:
+  name: reef-colorimeter
+  friendly_name: Reef colorimeter
+  image: freenove-oled091
+  # Aquarium of the reeftank integration that receives the values
+  aquarium: ""
+
+packages:
+  reef_colorimeter:
+    url: https://github.com/Elwinmage/reef-colorimeter
+    ref: main
+    refresh: 1d
+    files:
+      - esphome/packages/source-github.yaml
+      - esphome/packages/core.yaml
+      - esphome/packages/board-freenove-s3-cam.yaml
+      - esphome/packages/light.yaml
+      - esphome/packages/screen-ssd1306-091.yaml
+      - esphome/packages/buttons-3.yaml
+      - esphome/packages/buzzer.yaml
+      - esphome/packages/led-rgb.yaml
+      - esphome/packages/sd-card-freenove.yaml
+      - esphome/packages/update.yaml

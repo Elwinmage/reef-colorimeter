@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "reef_colorimeter")(type "KiCad")(uri "${KIPRJMOD}/reef_colorimeter.kicad_sym")(options "")(descr "TP4056"))
+)

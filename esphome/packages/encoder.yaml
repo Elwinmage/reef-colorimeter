@@ -1,0 +1,66 @@
+# Rotary encoder with push button (EC11, KY-040), instead of the buttons:
+#   turn            next / previous test
+#   press           measure / confirm
+#   long press      start / stop the reaction timer
+#   hold 3 s        back
+#
+# Wiring: the middle pin of the three (C) to GND, the two others (A, B) to
+# encoder_a_pin and encoder_b_pin; the two pins of the other side are the
+# push button, one to GND, one to button_a_pin. No resistor: the pull-ups are
+# internal. On a KY-040 module: CLK = A, DT = B, SW = push button, GND, and
+# "+" to 3.3 V (never 5 V) or left alone.
+#
+# One click of the knob must be one test: encoder_resolution is the number
+# of steps counted for one full cycle of the two contacts.
+#   1   one cycle per click: the usual EC11 (20 clicks, 20 pulses a turn)
+#       and the KY-040
+#   2   half a cycle per click: the EC11 with 30 clicks and 15 pulses a turn
+# Turning the wrong way round: swap encoder_a_pin and encoder_b_pin.
+substitutions:
+  encoder_resolution: "1"
+
+sensor:
+  - platform: rotary_encoder
+    id: knob
+    pin_a:
+      number: ${encoder_a_pin}
+      mode:
+        input: true
+        pullup: true
+    pin_b:
+      number: ${encoder_b_pin}
+      mode:
+        input: true
+        pullup: true
+    resolution: ${encoder_resolution}
+    on_clockwise:
+      - reef_colorimeter.input: {id: colorimeter, input: next}
+    on_anticlockwise:
+      - reef_colorimeter.input: {id: colorimeter, input: previous}
+
+binary_sensor:
+  - platform: gpio
+    id: button_a
+    pin:
+      number: ${button_a_pin}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on_off: 15ms
+    on_multi_click:
+      - timing:
+          - ON for at most 0.6s
+          - OFF for at least 0.05s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: ok}
+      - timing:
+          - ON for 0.7s to 2.5s
+          - OFF for at least 0.05s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: timer}
+      - timing:
+          - ON for at least 3s
+        then:
+          - reef_colorimeter.input: {id: colorimeter, input: back}

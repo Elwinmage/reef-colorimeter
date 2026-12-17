@@ -1,0 +1,22 @@
+# Light of the chamber: switched on for every picture, kept on for a minute
+# (a warm LED has a stable colour), then off.
+#
+# Wire light_pin to the dimming or enable input of a constant-current LED
+# driver, or to a MOSFET. Keep the level at 100 % with a PWM driver: a dimmed
+# LED flickers and leaves bands on the pictures.
+output:
+  - platform: ledc
+    id: chamber_light_output
+    pin: ${light_pin}
+    frequency: 19531Hz
+
+light:
+  - platform: monochromatic
+    id: chamber_light
+    name: Chamber light
+    output: chamber_light_output
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+reef_colorimeter:
+  light_id: chamber_light

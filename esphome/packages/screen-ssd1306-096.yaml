@@ -1,0 +1,14 @@
+# 0.96" OLED, 128x64, SSD1306, I2C (4 pins: GND VCC SCL SDA)
+# Shows: the test selected, the value in large digits, the reaction timers.
+packages:
+  screen_common: !include screen-common.yaml
+
+display:
+  - platform: ssd1306_i2c
+    id: screen
+    model: SSD1306 128x64
+    i2c_id: bus_screen
+    address: ${screen_address}
+    update_interval: 500ms
+    lambda: |-
+      id(colorimeter).draw(it, id(font_small), id(font_big));

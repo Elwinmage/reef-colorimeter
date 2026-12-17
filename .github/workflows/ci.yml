@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-tests:
+    name: Host tests (colour reading, timers, buttons, simulated chamber)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y zlib1g-dev
+      - run: make -C test/host
+
+  page-tests:
+    name: Page and card in a browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright pillow && playwright install --with-deps chromium
+      - run: python3 test/page/test_page.py
+      - run: python3 test/page/test_card.py
+
+  firmware:
+    name: Firmware ${{ matrix.build }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [freenove-oled096, freenove-oled091, xiao-oled096, xiao-oled091, test-minimal, test-all-options]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "esphome>=2026.11,<2027"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/esphome
+          key: esphome-${{ matrix.build }}-${{ hashFiles('esphome/**') }}
+          restore-keys: esphome-${{ matrix.build }}-
+      - run: esphome compile esphome/builds/${{ matrix.build }}.yaml

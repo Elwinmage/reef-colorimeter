@@ -1,0 +1,14 @@
+# 0.91" OLED, 128x32, SSD1306, I2C (4 pins: GND VCC SCL SDA)
+# Half the height: the value or the test in large digits, two short lines beside.
+packages:
+  screen_common: !include screen-common.yaml
+
+display:
+  - platform: ssd1306_i2c
+    id: screen
+    model: SSD1306 128x32
+    i2c_id: bus_screen
+    address: ${screen_address}
+    update_interval: 500ms
+    lambda: |-
+      id(colorimeter).draw(it, id(font_small), id(font_big));

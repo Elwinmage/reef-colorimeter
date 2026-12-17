@@ -1,0 +1,11 @@
+# For the ready-made images of the releases: a device flashed from the web
+# installer gets its Wi-Fi over USB (Improv), a unique name, and can be
+# adopted by the ESPHome dashboard of Home Assistant.
+esphome:
+  name_add_mac_suffix: true
+
+improv_serial:
+
+dashboard_import:
+  package_import_url: github://Elwinmage/reef-colorimeter/esphome/adopt/${image}.yaml@main
+  import_full_config: false

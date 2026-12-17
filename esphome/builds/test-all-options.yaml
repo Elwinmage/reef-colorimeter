@@ -1,0 +1,25 @@
+# Not an image: the options that the ready-made images do not use, put
+# together so that the CI validates them (1.3" screen, rotary encoder,
+# speaker with its spoken sentences, battery, MQTT, sled switch, light
+# through a relay board).
+substitutions:
+  font_file: ../fonts/DejaVuSans-Bold.ttf
+  button_a_pin: GPIO1
+  # For this compile test only: on a real build GPIO0 is the boot pin, a switch
+  # closed at power-up would keep the board from starting
+  sled_pin: GPIO0
+  mqtt_broker: 192.168.1.2
+  voice_dir: ../voice/fr
+
+packages:
+  source: !include ../packages/source-local.yaml
+  core: !include ../packages/core.yaml
+  board: !include ../packages/board-freenove-s3-cam.yaml
+  light: !include ../packages/light-relay.yaml
+  screen: !include ../packages/screen-sh1106-130.yaml
+  encoder: !include ../packages/encoder.yaml
+  voice: !include ../packages/voice-fr.yaml
+  led: !include ../packages/led-rgb.yaml
+  battery: !include ../packages/battery.yaml
+  mqtt: !include ../packages/mqtt.yaml
+  sled: !include ../packages/sled-switch.yaml

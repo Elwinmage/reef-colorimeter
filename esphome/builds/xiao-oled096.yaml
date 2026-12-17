@@ -1,0 +1,17 @@
+# Ready-made image "xiao-oled096": Seeed XIAO ESP32S3 Sense, 0.96" OLED (128x64), 3 buttons, buzzer
+# Built by the release workflow; compile it yourself with
+#   esphome compile esphome/builds/xiao-oled096.yaml
+substitutions:
+  image: xiao-oled096
+  font_file: ../fonts/DejaVuSans-Bold.ttf
+
+packages:
+  source: !include ../packages/source-local.yaml
+  core: !include ../packages/core.yaml
+  board: !include ../packages/board-xiao-s3-sense.yaml
+  light: !include ../packages/light.yaml
+  screen: !include ../packages/screen-ssd1306-096.yaml
+  buttons: !include ../packages/buttons-3.yaml
+  buzzer: !include ../packages/buzzer.yaml
+  update: !include ../packages/update.yaml
+  factory: !include ../packages/factory.yaml

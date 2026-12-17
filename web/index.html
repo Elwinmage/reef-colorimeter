@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reef colorimeter</title>
+<style>
+:root { --bg:#f4f6f8; --card:#fff; --ink:#1d2630; --mute:#66717d; --line:#d9dee3; --acc:#0b72b9; --ok:#1e8a4c; --warn:#b97a0b; --err:#c0392b; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14181d; --card:#1d232a; --ink:#e7ecf1; --mute:#9aa6b2; --line:#323b45; --acc:#4aa3e0; } }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+header { display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; flex-wrap:wrap; }
+header h1 { font-size:17px; margin:0; }
+header .info { color:var(--mute); font-size:13px; }
+nav { display:flex; gap:4px; overflow-x:auto; padding:8px 10px; background:var(--card); border-bottom:1px solid var(--line); }
+nav button { border:0; background:none; color:var(--mute); padding:7px 12px; border-radius:8px; font:inherit; cursor:pointer; white-space:nowrap; }
+nav button.on { background:var(--acc); color:#fff; }
+main { max-width:980px; margin:0 auto; padding:12px; }
+section { display:none; } section.on { display:block; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+.card h2 { font-size:16px; margin:0 0 10px; }
+.card h3 { font-size:14px; margin:14px 0 6px; color:var(--mute); }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+label { display:flex; flex-direction:column; gap:3px; font-size:13px; color:var(--mute); min-width:150px; flex:1; }
+label.check { flex-direction:row; align-items:center; gap:8px; color:var(--ink); min-width:0; flex:0 0 auto; }
+input, select, textarea { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
+button.b { font:inherit; border:1px solid var(--acc); background:var(--acc); color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; }
+button.b.alt { background:none; color:var(--acc); }
+button.b.danger { border-color:var(--err); background:none; color:var(--err); }
+button.b:disabled { opacity:.5; cursor:wait; }
+.badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; color:#fff; background:var(--mute); }
+.badge.ok { background:var(--ok); } .badge.warning { background:var(--warn); } .badge.error { background:var(--err); }
+.big { font-size:40px; font-weight:700; line-height:1.1; }
+.mute { color:var(--mute); font-size:13px; }
+.chip { display:inline-block; width:22px; height:22px; border-radius:5px; border:1px solid var(--line); vertical-align:middle; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+td, th { padding:5px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+.canvaswrap { position:relative; width:100%; touch-action:none; }
+canvas { width:100%; display:block; border-radius:8px; background:#000; touch-action:none; }
+.msg { padding:8px 10px; border-radius:8px; margin:8px 0; font-size:14px; }
+.msg.err { background:#c0392b22; color:var(--err); } .msg.warn { background:#b97a0b22; color:var(--warn); } .msg.ok { background:#1e8a4c22; color:var(--ok); }
+pre { white-space:pre-wrap; word-break:break-all; font-size:12px; background:var(--bg); padding:8px; border-radius:8px; max-height:360px; overflow:auto; }
+.steps { counter-reset: step; } .step { border-left:3px solid var(--line); padding:4px 0 4px 12px; margin:10px 0; }
+.step.done { border-color:var(--ok); } .step h4 { margin:0 0 6px; font-size:14px; }
+.legend span { margin-right:12px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 <span id="devname">Reef colorimeter</span></h1>
+  <span class="info" id="hdr"></span>
+</header>
+<nav id="tabs">
+  <button data-tab="measure" class="on" data-i18n="tab_measure"></button>
+  <button data-tab="station" data-i18n="tab_station"></button>
+  <button data-tab="calib" data-i18n="tab_calib"></button>
+  <button data-tab="settings" data-i18n="tab_settings"></button>
+  <button data-tab="debug" data-i18n="tab_debug"></button>
+</nav>
+<main>
+
+<!-- ======================================================= MEASURE -->
+<section id="measure" class="on">
+  <div class="card">
+    <h2 data-i18n="measure_title"></h2>
+    <div class="row">
+      <label><span data-i18n="test"></span><select id="m_test"></select></label>
+      <label class="check"><input type="checkbox" id="m_send" checked> <span data-i18n="send_ha"></span></label>
+      <button class="b" id="m_go" data-i18n="measure_btn"></button>
+    </div>
+    <div id="m_msg"></div>
+    <div id="m_result" style="display:none">
+      <div class="row" style="align-items:flex-end; gap:16px">
+        <div><div class="big" id="m_value"></div><div class="mute" id="m_test_name"></div></div>
+        <div><span class="badge" id="m_status"></span> <span class="mute" id="m_sent"></span></div>
+      </div>
+      <div id="m_reasons"></div>
+      <table id="m_detail"></table>
+      <h3 data-i18n="photo"></h3>
+      <div class="canvaswrap"><canvas id="m_canvas"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="history"></h2>
+    <table id="m_history"></table>
+  </div>
+</section>
+
+<!-- ======================================================= STATION -->
+<section id="station">
+  <div class="card">
+    <h2 data-i18n="station_title"></h2>
+    <p class="mute" data-i18n="station_help"></p>
+    <div class="row">
+      <button class="b" id="s_snap" data-i18n="take_photo"></button>
+      <button class="b alt" id="s_add_patch" data-i18n="add_patch"></button>
+      <button class="b alt" id="s_del_patch" data-i18n="del_patch"></button>
+      <button class="b alt" id="s_light" data-i18n="light_on"></button>
+    </div>
+    <div class="legend mute"><span>🟢 <span data-i18n="lg_vial"></span></span><span>⬜ <span data-i18n="lg_white"></span></span><span>🟣 <span data-i18n="lg_patch"></span></span></div>
+    <div class="canvaswrap"><canvas id="s_canvas"></canvas></div>
+    <div class="row">
+      <label><span data-i18n="vial_inner"></span><input type="number" id="s_inner" min="0.2" max="0.95" step="0.05" value="0.6"></label>
+      <button class="b alt" id="s_expose" data-i18n="auto_expose"></button>
+      <button class="b" id="s_save" data-i18n="save_station"></button>
+    </div>
+    <div id="s_msg"></div>
+    <table id="s_samples"></table>
+    <pre id="s_log" style="display:none"></pre>
+  </div>
+</section>
+
+<!-- ======================================================= CALIBRATION -->
+<section id="calib">
+  <div class="card">
+    <h2 data-i18n="calib_title"></h2>
+    <table id="c_tests"></table>
+    <div class="row" style="margin-top:8px">
+      <button class="b alt" id="c_sync" data-i18n="catalog_sync"></button>
+      <span class="mute" id="c_catalog"></span>
+    </div>
+  </div>
+  <div class="card" id="c_work" style="display:none">
+    <h2 id="c_title"></h2>
+    <div id="c_msg"></div>
+    <div class="steps">
+      <div class="step" id="c_step1">
+        <h4 data-i18n="step1"></h4>
+        <p class="mute" data-i18n="step1_help"></p>
+        <button class="b" id="c_card" data-i18n="take_card"></button>
+      </div>
+      <div class="step" id="c_step2">
+        <h4 data-i18n="step2"></h4>
+        <p class="mute" data-i18n="step2_help"></p>
+        <div class="row">
+          <button class="b alt" id="c_rot" data-i18n="rotate"></button>
+          <button class="b alt" id="c_reset" data-i18n="reset_layout"></button>
+          <button class="b alt" id="c_add_patch" data-i18n="add_card_patch"></button>
+          <label class="check"><input type="checkbox" id="c_refine" checked> <span data-i18n="refine"></span></label>
+        </div>
+        <div class="canvaswrap"><canvas id="c_canvas"></canvas></div>
+        <div class="row"><button class="b" id="c_read" data-i18n="read_swatches"></button></div>
+        <table id="c_swatches"></table>
+      </div>
+      <div class="step" id="c_step3">
+        <h4 data-i18n="step3"></h4>
+        <p class="mute" data-i18n="step3_help"></p>
+        <button class="b" id="c_plate" data-i18n="take_plate"></button>
+      </div>
+      <div class="step" id="c_step4">
+        <h4 data-i18n="step4"></h4>
+        <p class="mute" data-i18n="step4_help"></p>
+        <div class="row">
+          <label><span data-i18n="known_value"></span><input type="number" id="c_point_value" step="any"></label>
+          <button class="b alt" id="c_point" data-i18n="add_point"></button>
+          <button class="b danger" id="c_points_clear" data-i18n="clear_points"></button>
+        </div>
+        <table id="c_points"></table>
+      </div>
+    </div>
+    <div class="row"><button class="b danger" id="c_delete" data-i18n="delete_cal"></button></div>
+  </div>
+</section>
+
+<!-- ======================================================= SETTINGS -->
+<section id="settings">
+  <div class="card">
+    <h2>Wi-Fi</h2>
+    <div class="row">
+      <label>SSID<input id="w_ssid" list="w_list"><datalist id="w_list"></datalist></label>
+      <label><span data-i18n="password"></span><input id="w_pass" type="password" autocomplete="new-password"></label>
+      <button class="b alt" id="w_scan" data-i18n="scan"></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Home Assistant</h2>
+    <p class="mute" data-i18n="ha_help"></p>
+    <div class="row">
+      <label>URL<input id="ha_url" placeholder="http://homeassistant.local:8123"></label>
+      <label><span data-i18n="aquarium"></span><input id="ha_aquarium"></label>
+    </div>
+    <div class="row">
+      <label><span data-i18n="token"></span><input id="ha_token" type="password" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="ha_auto_send"> <span data-i18n="ha_auto"></span></label>
+      <label class="check"><input type="checkbox" id="ha_send_warnings"> <span data-i18n="ha_warn"></span></label>
+      <label class="check"><input type="checkbox" id="ha_insecure_tls"> <span data-i18n="ha_insecure"></span></label>
+      <button class="b alt" id="ha_check" data-i18n="test_conn"></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="device"></h2>
+    <div class="row">
+      <label><span data-i18n="device_name"></span><input id="device_name"></label>
+      <label><span data-i18n="admin_password"></span><input id="admin_password" type="password" autocomplete="new-password"></label>
+    </div>
+    <h3 data-i18n="camera"></h3>
+    <div class="row">
+      <label><span data-i18n="frame_size"></span><select id="cam_frame_size"><option>VGA</option><option>SVGA</option><option>XGA</option><option>HD</option><option>SXGA</option><option>UXGA</option></select></label>
+      <label><span data-i18n="jpeg_quality"></span><input id="cam_jpeg_quality" type="number" min="4" max="63"></label>
+      <label><span data-i18n="frames"></span><input id="cam_frames" type="number" min="1" max="8"></label>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="cam_swap_rb"> <span data-i18n="swap_rb"></span></label>
+      <label class="check"><input type="checkbox" id="cam_vflip"> vflip</label>
+      <label class="check"><input type="checkbox" id="cam_hmirror"> hmirror</label>
+    </div>
+    <h3 data-i18n="light"></h3>
+    <div class="row">
+      <label>GPIO<input id="led_gpio" type="number" min="-1" max="48"></label>
+      <label><span data-i18n="level"></span><input id="led_level" type="number" min="0" max="255"></label>
+      <label><span data-i18n="warmup"></span><input id="led_warmup_ms" type="number" min="0"></label>
+      <label><span data-i18n="hold"></span><input id="led_hold_s" type="number" min="0"></label>
+      <label class="check"><input type="checkbox" id="led_active_high"> <span data-i18n="active_high"></span></label>
+    </div>
+    <h3 data-i18n="io"></h3>
+    <div class="row">
+      <label><span data-i18n="button_gpio"></span><input id="io_button_gpio" type="number" min="-1" max="48"></label>
+      <label><span data-i18n="display"></span><select id="io_display"><option value="none">—</option><option>ssd1306</option><option>sh1106</option></select></label>
+      <label>SDA<input id="io_i2c_sda" type="number" min="-1" max="48"></label>
+      <label>SCL<input id="io_i2c_scl" type="number" min="-1" max="48"></label>
+    </div>
+    <div class="row">
+      <label><span data-i18n="battery_gpio"></span><input id="io_battery_gpio" type="number" min="-1" max="48"></label>
+      <label><span data-i18n="divider"></span><input id="io_battery_divider" type="number" step="0.01"></label>
+      <label><span data-i18n="sleep_after"></span><input id="io_sleep_after_s" type="number" min="0"></label>
+    </div>
+    <h3 data-i18n="thresholds"></h3>
+    <div class="row">
+      <label><span data-i18n="th_drift_warn"></span><input id="th_drift_warn" type="number" step="0.1"></label>
+      <label><span data-i18n="th_drift_max"></span><input id="th_drift_max" type="number" step="0.1"></label>
+      <label><span data-i18n="th_fit_max"></span><input id="th_fit_max" type="number" step="0.1"></label>
+    </div>
+    <div class="row">
+      <label><span data-i18n="th_residual_warn"></span><input id="th_residual_warn" type="number" step="0.1"></label>
+      <label><span data-i18n="th_residual_max"></span><input id="th_residual_max" type="number" step="0.1"></label>
+      <label><span data-i18n="th_spread_warn"></span><input id="th_spread_warn" type="number" step="0.01"></label>
+      <label><span data-i18n="th_identify_margin"></span><input id="th_identify_margin" type="number" step="0.1"></label>
+    </div>
+    <div class="row"><label><span data-i18n="debug_keep"></span><input id="debug_keep" type="number" min="0" max="50"></label></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="updates"></h2>
+    <div class="mute" id="o_status"></div>
+    <div class="row">
+      <label><span data-i18n="manifest"></span><input id="ota_manifest_url"></label>
+      <label><span data-i18n="interval_h"></span><input id="ota_interval_h" type="number" min="1"></label>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="ota_auto_check"> <span data-i18n="auto_check"></span></label>
+      <label class="check"><input type="checkbox" id="ota_auto_install"> <span data-i18n="auto_install"></span></label>
+      <button class="b alt" id="o_check" data-i18n="check_now"></button>
+      <button class="b alt" id="o_install" data-i18n="install"></button>
+    </div>
+    <div class="row">
+      <input type="file" id="o_file" accept=".bin">
+      <button class="b alt" id="o_upload" data-i18n="upload"></button>
+    </div>
+    <h3 data-i18n="catalog"></h3>
+    <div class="row">
+      <label><span data-i18n="manifest"></span><input id="cat_manifest_url"></label>
+      <label><span data-i18n="interval_h"></span><input id="cat_interval_h" type="number" min="1"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button class="b" id="cfg_save" data-i18n="save"></button>
+      <button class="b danger" id="restart" data-i18n="restart"></button>
+    </div>
+    <div id="cfg_msg"></div>
+  </div>
+</section>
+
+<!-- ======================================================= DEBUG -->
+<section id="debug">
+  <div class="card">
+    <h2 data-i18n="debug_title"></h2>
+    <p class="mute" data-i18n="debug_help"></p>
+    <table id="d_list"></table>
+    <div class="row"><button class="b danger" id="d_clear" data-i18n="clear"></button></div>
+  </div>
+  <div class="card" id="d_view" style="display:none">
+    <h2 id="d_title"></h2>
+    <img id="d_photo" style="width:100%; border-radius:8px" alt="">
+    <pre id="d_json"></pre>
+  </div>
+  <div class="card">
+    <h2 data-i18n="status"></h2>
+    <pre id="d_status"></pre>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+// ------------------------------------------------------------------ i18n
+const T = {
+  fr: {
+    tab_measure:"Mesure", tab_station:"Poste", tab_calib:"Étalonnage", tab_settings:"Réglages", tab_debug:"Debug",
+    measure_title:"Mesurer une fiole", test:"Test", auto:"Automatique (reconnu par la couleur)", send_ha:"Envoyer à Home Assistant",
+    measure_btn:"Mesurer", photo:"Photo", history:"Dernières mesures", station_title:"Poste (plaque fiole)",
+    station_help:"Une fois pour toutes, plaque fiole en place et vide : placez le cercle vert sur le logement de la fiole, le rectangle blanc sur une zone blanche de la plaque, et un rectangle violet sur chaque pastille de référence collée sur la plaque (dans les coins de préférence). Réglez l'exposition puis enregistrez.",
+    take_photo:"Prendre une photo", add_patch:"Ajouter une pastille", del_patch:"Retirer la dernière pastille", light_on:"Allumer la lumière",
+    lg_vial:"fiole", lg_white:"zone blanche (exposition)", lg_patch:"pastilles de référence", vial_inner:"Part du rayon lue (0,2–0,95)",
+    auto_expose:"Régler l'exposition", save_station:"Enregistrer le poste", calib_title:"Tests du catalogue",
+    catalog_sync:"Mettre à jour le catalogue", step1:"1. Photo de la carte", step1_help:"Mettez la plaque d'étalonnage avec la carte du test dans sa poche, fermez la chambre.",
+    take_card:"Photographier la carte", step2:"2. Placer les pastilles de couleur",
+    step2_help:"Déplacez les coins du cadre jaune sur les coins de la carte (la rotation suit le sens de lecture du texte) : les zones de couleur se placent d'après le catalogue. Ajustez une zone en la déplaçant si besoin, ajoutez les pastilles de référence de la plaque d'étalonnage, puis lisez les couleurs.",
+    rotate:"Tourner de 90°", reset_layout:"Replacer d'après le catalogue", add_card_patch:"Ajouter une pastille de référence", refine:"Recentrer automatiquement",
+    read_swatches:"Lire les couleurs", step3:"3. Plaque fiole", step3_help:"Remettez la plaque fiole (sans fiole) : ses pastilles de référence sont mémorisées avec cet étalonnage.",
+    take_plate:"Valider avec la plaque fiole", step4:"4. Points fiole (facultatif)",
+    step4_help:"Une fiole de valeur connue (réactif dans de l'eau osmosée = 0, une solution étalon…) : à partir de deux points, l'échelle des fioles remplace celle de la carte.",
+    known_value:"Valeur connue", add_point:"Mesurer ce point", clear_points:"Effacer les points", delete_cal:"Supprimer l'étalonnage",
+    password:"Mot de passe", scan:"Rechercher", aquarium:"Aquarium (nom ou id reeftank)", token:"Jeton d'accès longue durée",
+    ha_help:"Chaque mesure est enregistrée avec l'action reeftank.water_test (intégration reeftank).",
+    ha_auto:"Envoyer automatiquement", ha_warn:"Envoyer aussi les mesures avec avertissement", ha_insecure:"HTTPS sans vérification (certificat auto-signé)",
+    test_conn:"Tester", device:"Appareil", device_name:"Nom", admin_password:"Mot de passe admin (vide = aucun)", camera:"Caméra",
+    frame_size:"Résolution", jpeg_quality:"Qualité JPEG (4 = meilleure)", frames:"Images moyennées", swap_rb:"Inverser rouge et bleu",
+    light:"Lumière", level:"Niveau (0–255)", warmup:"Préchauffage (ms)", hold:"Reste allumée (s)", active_high:"Active à l'état haut",
+    io:"Entrées / sorties", button_gpio:"GPIO du bouton", display:"Écran", battery_gpio:"GPIO batterie (ADC)", divider:"Rapport du pont",
+    sleep_after:"Veille après (s, 0 = jamais)", thresholds:"Seuils (CIEDE2000)", th_drift_warn:"Dérive : avertissement",
+    th_drift_max:"Dérive : maximum", th_fit_max:"Dérive non expliquée : max", th_residual_warn:"Hors carte : avertissement",
+    th_residual_max:"Hors carte : maximum", th_spread_warn:"Fiole non uniforme (écart relatif)", th_identify_margin:"Avance pour reconnaître le test",
+    debug_keep:"Mesures gardées en debug (photo + trace)", updates:"Mises à jour", manifest:"Manifeste", interval_h:"Intervalle (h)",
+    auto_check:"Vérifier automatiquement", auto_install:"Installer automatiquement", check_now:"Vérifier", install:"Installer",
+    upload:"Téléverser le .bin", catalog:"Catalogue", save:"Enregistrer", restart:"Redémarrer", debug_title:"Traces de debug",
+    debug_help:"Chaque mesure garde sa photo et le détail de la décision (couleurs lues, dérive, correction, candidats).",
+    clear:"Tout effacer", status:"État", saved:"Enregistré.", restart_needed:"Redémarrez pour appliquer les réglages caméra / entrées-sorties.",
+    value:"Valeur", colour:"Couleur", spread:"Écart", residual:"Écart à la carte", drift:"Dérive", seen:"vue", corrected:"corrigée",
+    candidates:"Candidats", calibrated:"étalonné", incomplete:"incomplet", not_calibrated:"non étalonné", choose:"Choisir",
+    no_photo:"Pas encore de photo.", need_station:"Configurez d'abord le poste.", sent_ok:"envoyé à HA", sent_no:"non envoyé",
+    min_step:"Plus petit écart entre deux pastilles", source:"Échelle", card:"carte", vial:"fioles", time:"Heure", status_col:"État",
+    confirm_delete:"Supprimer cet étalonnage ?", confirm_restart:"Redémarrer l'appareil ?", installing:"Installation en cours, l'appareil va redémarrer…",
+    to_redo:"Étalonnages à refaire (pastilles ou résolution changées) : ",
+    r_drift_high:"la lumière a dérivé depuis l'étalonnage (corrigé)", r_drift_too_high:"la lumière a trop changé : refaites l'étalonnage",
+    r_drift_unfit:"la dérive ne s'explique pas par un changement de lumière (pastille cachée ou abîmée ?)", r_no_patches:"aucune pastille de référence : dérive non corrigée",
+    r_off_chart:"couleur éloignée de la carte", r_far_off_chart:"couleur sans rapport avec la carte (mauvais test ? pas de réactif ?)",
+    r_below_range:"sous la première valeur de la carte", r_above_range:"au-dessus de la dernière valeur de la carte",
+    r_ambiguous:"deux zones de la carte conviennent", r_not_uniform:"couleur de la fiole non uniforme (bulle, réactif mal mélangé ?)",
+    r_bad_chart:"étalonnage inutilisable", r_test_uncertain:"test reconnu sans certitude : choisissez-le", r_exposure_changed:"exposition changée depuis l'étalonnage",
+    r_patches_missing:"certaines pastilles ne sont pas dans cet étalonnage"
+  },
+  en: {
+    tab_measure:"Measure", tab_station:"Station", tab_calib:"Calibration", tab_settings:"Settings", tab_debug:"Debug",
+    measure_title:"Measure a vial", test:"Test", auto:"Automatic (recognised by its colour)", send_ha:"Send to Home Assistant",
+    measure_btn:"Measure", photo:"Photo", history:"Last measurements", station_title:"Station (vial plate)",
+    station_help:"Once, with the vial plate in place and empty: put the green circle on the vial recess, the white rectangle on a white zone of the plate and a purple rectangle on each reference patch stuck on the plate (in the corners preferably). Set the exposure, then save.",
+    take_photo:"Take a photo", add_patch:"Add a patch", del_patch:"Remove the last patch", light_on:"Light on",
+    lg_vial:"vial", lg_white:"white zone (exposure)", lg_patch:"reference patches", vial_inner:"Part of the radius read (0.2–0.95)",
+    auto_expose:"Set the exposure", save_station:"Save the station", calib_title:"Catalog tests",
+    catalog_sync:"Update the catalog", step1:"1. Card photo", step1_help:"Put the calibration plate with the card of the test in its pocket, close the chamber.",
+    take_card:"Photograph the card", step2:"2. Place the colour swatches",
+    step2_help:"Drag the corners of the yellow frame onto the corners of the card (the rotation follows the reading direction of the text): the colour areas are placed from the catalog. Move an area if needed, add the reference patches of the calibration plate, then read the colours.",
+    rotate:"Rotate 90°", reset_layout:"Place from the catalog", add_card_patch:"Add a reference patch", refine:"Recentre automatically",
+    read_swatches:"Read the colours", step3:"3. Vial plate", step3_help:"Put the vial plate back (no vial): its reference patches are stored with this calibration.",
+    take_plate:"Confirm with the vial plate", step4:"4. Vial points (optional)",
+    step4_help:"A vial of known value (reagent in RO water = 0, a standard...): from two points on, the vial scale replaces the card scale.",
+    known_value:"Known value", add_point:"Measure this point", clear_points:"Clear the points", delete_cal:"Delete the calibration",
+    password:"Password", scan:"Scan", aquarium:"Aquarium (reeftank name or id)", token:"Long-lived access token",
+    ha_help:"Each measurement is recorded with the reeftank.water_test action (reeftank integration).",
+    ha_auto:"Send automatically", ha_warn:"Also send measurements with a warning", ha_insecure:"HTTPS without verification (self-signed certificate)",
+    test_conn:"Test", device:"Device", device_name:"Name", admin_password:"Admin password (empty = none)", camera:"Camera",
+    frame_size:"Resolution", jpeg_quality:"JPEG quality (4 = best)", frames:"Frames averaged", swap_rb:"Swap red and blue",
+    light:"Light", level:"Level (0–255)", warmup:"Warm-up (ms)", hold:"Stays on (s)", active_high:"Active high",
+    io:"Inputs / outputs", button_gpio:"Button GPIO", display:"Display", battery_gpio:"Battery GPIO (ADC)", divider:"Divider ratio",
+    sleep_after:"Sleep after (s, 0 = never)", thresholds:"Thresholds (CIEDE2000)", th_drift_warn:"Drift: warning",
+    th_drift_max:"Drift: maximum", th_fit_max:"Unexplained drift: max", th_residual_warn:"Off chart: warning",
+    th_residual_max:"Off chart: maximum", th_spread_warn:"Vial not uniform (relative spread)", th_identify_margin:"Lead to recognise the test",
+    debug_keep:"Measurements kept for debug (photo + trace)", updates:"Updates", manifest:"Manifest", interval_h:"Interval (h)",
+    auto_check:"Check automatically", auto_install:"Install automatically", check_now:"Check", install:"Install",
+    upload:"Upload the .bin", catalog:"Catalog", save:"Save", restart:"Restart", debug_title:"Debug traces",
+    debug_help:"Each measurement keeps its photo and the detail of the decision (colours read, drift, correction, candidates).",
+    clear:"Clear all", status:"Status", saved:"Saved.", restart_needed:"Restart to apply the camera / I/O settings.",
+    value:"Value", colour:"Colour", spread:"Spread", residual:"Distance to the chart", drift:"Drift", seen:"seen", corrected:"corrected",
+    candidates:"Candidates", calibrated:"calibrated", incomplete:"incomplete", not_calibrated:"not calibrated", choose:"Choose",
+    no_photo:"No photo yet.", need_station:"Set up the station first.", sent_ok:"sent to HA", sent_no:"not sent",
+    min_step:"Smallest step between two swatches", source:"Scale", card:"card", vial:"vials", time:"Time", status_col:"Status",
+    confirm_delete:"Delete this calibration?", confirm_restart:"Restart the device?", installing:"Installing, the device will restart...",
+    to_redo:"Calibrations to redo (patches or resolution changed): ",
+    r_drift_high:"the light drifted since the calibration (corrected)", r_drift_too_high:"the light changed too much: calibrate again",
+    r_drift_unfit:"the drift is not a light change (patch hidden or damaged?)", r_no_patches:"no reference patch: drift not corrected",
+    r_off_chart:"colour away from the chart", r_far_off_chart:"colour unrelated to the chart (wrong test? no reagent?)",
+    r_below_range:"below the first value of the chart", r_above_range:"above the last value of the chart",
+    r_ambiguous:"two parts of the chart fit", r_not_uniform:"vial colour not uniform (bubble, reagent not mixed?)",
+    r_bad_chart:"calibration unusable", r_test_uncertain:"test recognised without certainty: choose it", r_exposure_changed:"exposure changed since the calibration",
+    r_patches_missing:"some patches are not in this calibration"
+  }
+};
+const LANG = (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
+const t = k => (T[LANG][k] !== undefined ? T[LANG][k] : k);
+document.documentElement.lang = LANG;
+document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+
+// ------------------------------------------------------------------ helpers
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtTime = s => !s ? "" : (s > 1600000000 ? new Date(s * 1000).toLocaleString() : `+${s}s`);
+function msg(el, text, kind = "err") { $(el).innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; }
+async function api(path, opts = {}) {
+  const o = { method: opts.method || (opts.body !== undefined ? "POST" : "GET"), headers: {} };
+  if (opts.body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(opts.body); }
+  if (opts.form) { o.method = "POST"; o.body = opts.form; }
+  const r = await fetch(path, o);
+  const ct = r.headers.get("content-type") || "";
+  const data = ct.includes("json") ? await r.json() : await r.text();
+  if (!r.ok && r.status !== 202) throw new Error((data && data.error) || `HTTP ${r.status}`);
+  return data;
+}
+async function busy(btn, fn) {
+  btn.disabled = true;
+  try { return await fn(); } finally { btn.disabled = false; }
+}
+function loadImage(url) {
+  return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(); });
+}
+const chip = hex => `<span class="chip" style="background:${esc(hex)}"></span>`;
+
+// ------------------------------------------------------------------ canvas editor
+// Shapes in image pixels: {kind:"rect", x,y,w,h, color, label} | {kind:"circle", cx,cy,r, color, label}
+// | {kind:"quad", pts:[[x,y]x4], color}. Drag a shape to move it, its handle to resize it.
+class Editor {
+  constructor(canvas, onChange) {
+    this.c = canvas; this.ctx = canvas.getContext("2d"); this.img = null; this.shapes = []; this.onChange = onChange; this.drag = null;
+    canvas.addEventListener("pointerdown", e => this.down(e));
+    canvas.addEventListener("pointermove", e => this.move(e));
+    canvas.addEventListener("pointerup", e => this.up(e));
+    canvas.addEventListener("pointercancel", e => this.up(e));
+  }
+  setImage(img) { this.img = img; this.c.width = img.width; this.c.height = img.height; this.draw(); }
+  pos(e) { const r = this.c.getBoundingClientRect(); const s = this.c.width / r.width; return [(e.clientX - r.left) * s, (e.clientY - r.top) * s]; }
+  handle() { return Math.max(8, this.c.width / 70); }
+  hit(x, y) {
+    const h = this.handle();
+    for (let i = this.shapes.length - 1; i >= 0; i--) {
+      const s = this.shapes[i]; if (s.locked) continue;
+      if (s.kind === "quad") { for (let k = 0; k < 4; k++) if (Math.hypot(x - s.pts[k][0], y - s.pts[k][1]) < h * 1.5) return { s, part: k }; }
+      if (s.kind === "rect") {
+        if (Math.hypot(x - (s.x + s.w), y - (s.y + s.h)) < h * 1.3) return { s, part: "size" };
+        if (x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) return { s, part: "move" };
+      }
+      if (s.kind === "circle") {
+        const d = Math.hypot(x - s.cx, y - s.cy);
+        if (Math.abs(d - s.r) < h * 1.3 && x > s.cx) return { s, part: "size" };
+        if (d < s.r) return { s, part: "move" };
+      }
+    }
+    return null;
+  }
+  down(e) { if (!this.img) return; const [x, y] = this.pos(e); const h = this.hit(x, y); if (!h) return; this.drag = { ...h, x, y }; this.c.setPointerCapture(e.pointerId); e.preventDefault(); }
+  move(e) {
+    if (!this.drag) return; const [x, y] = this.pos(e); const dx = x - this.drag.x, dy = y - this.drag.y; this.drag.x = x; this.drag.y = y;
+    const s = this.drag.s, p = this.drag.part;
+    if (s.kind === "quad") { s.pts[p][0] += dx; s.pts[p][1] += dy; }
+    else if (s.kind === "rect") { if (p === "move") { s.x += dx; s.y += dy; } else { s.w = Math.max(4, s.w + dx); s.h = Math.max(4, s.h + dy); } }
+    else if (s.kind === "circle") { if (p === "move") { s.cx += dx; s.cy += dy; } else { s.r = Math.max(4, Math.hypot(x - s.cx, y - s.cy)); } }
+    s.moved = true; this.draw(); if (this.onChange) this.onChange(s, false);
+  }
+  up() { if (this.drag && this.onChange) this.onChange(this.drag.s, true); this.drag = null; }
+  draw() {
+    const g = this.ctx; if (!this.img) return; g.drawImage(this.img, 0, 0);
+    const lw = Math.max(2, this.c.width / 400), h = this.handle();
+    g.font = `${Math.round(h * 1.6)}px system-ui`; g.lineWidth = lw;
+    for (const s of this.shapes) {
+      g.strokeStyle = s.color || "#0f0"; g.fillStyle = s.color || "#0f0";
+      if (s.kind === "rect") {
+        g.strokeRect(s.x, s.y, s.w, s.h);
+        if (s.fill) { g.fillStyle = s.fill; g.fillRect(s.x + s.w + lw, s.y, h * 1.5, h * 1.5); g.fillStyle = s.color; }
+        if (!s.locked) g.fillRect(s.x + s.w - h / 2, s.y + s.h - h / 2, h, h);
+        if (s.label) g.fillText(s.label, s.x, s.y - lw * 2);
+      } else if (s.kind === "circle") {
+        g.beginPath(); g.arc(s.cx, s.cy, s.r, 0, Math.PI * 2); g.stroke();
+        if (s.inner) { g.setLineDash([lw * 3, lw * 3]); g.beginPath(); g.arc(s.cx, s.cy, s.r * s.inner, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
+        if (!s.locked) g.fillRect(s.cx + s.r - h / 2, s.cy - h / 2, h, h);
+        if (s.label) g.fillText(s.label, s.cx - s.r, s.cy - s.r - lw * 2);
+      } else if (s.kind === "quad") {
+        g.beginPath(); s.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+        s.pts.forEach((p, i) => { g.fillRect(p[0] - h / 2, p[1] - h / 2, h, h); });
+        g.fillText("↖", s.pts[0][0] + h, s.pts[0][1] + h * 2);
+      }
+    }
+  }
+}
+
+// ------------------------------------------------------------------ state
+let STATUS = null, TESTS = [], STATION = null;
+const meditor = new Editor($("m_canvas"));
+const seditor = new Editor($("s_canvas"), () => {});
+const ceditor = new Editor($("c_canvas"), onCardEdit);
+
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+  ({ measure: loadHistory, station: loadStation, calib: loadTests, settings: loadConfig, debug: loadDebug })[b.dataset.tab]();
+});
+
+async function loadStatus() {
+  try {
+    STATUS = await api("/api/status");
+    $("devname").textContent = STATUS.device_name;
+    const n = STATUS.network;
+    let h = `${STATUS.firmware} · ${n.connected ? n.ip + " (" + n.rssi + " dBm)" : (n.portal ? "AP " + n.ap_name : "—")} · ${STATUS.sensor}`;
+    if (STATUS.battery) h += ` · 🔋 ${STATUS.battery.percent}%`;
+    $("hdr").textContent = h;
+    $("d_status").textContent = JSON.stringify(STATUS, null, 2);
+  } catch (e) { $("hdr").textContent = e.message; }
+}
+
+// ------------------------------------------------------------------ measure
+async function fillTestSelect() {
+  const d = await api("/api/tests"); TESTS = d.tests;
+  const sel = $("m_test"); const keep = sel.value;
+  sel.innerHTML = `<option value="auto">${esc(t("auto"))}</option>` +
+    TESTS.filter(x => x.calibration && x.calibration.complete).map(x => `<option value="${esc(x.id)}">${esc(x.brand + " " + x.name)}</option>`).join("");
+  if (keep) sel.value = keep;
+}
+function reasonsHtml(list) {
+  return (list || []).map(r => `<div class="msg ${r === "drift_too_high" || r === "far_off_chart" || r === "drift_unfit" ? "err" : "warn"}">${esc(t("r_" + r))}</div>`).join("");
+}
+$("m_go").onclick = () => busy($("m_go"), async () => {
+  msg("m_msg", "");
+  try {
+    const r = await api(`/api/measure?test=${encodeURIComponent($("m_test").value)}&send=${$("m_send").checked ? 1 : 0}`, { method: "POST" });
+    showResult(r);
+    loadHistory();
+  } catch (e) { msg("m_msg", e.message); }
+});
+async function showResult(r) {
+  $("m_result").style.display = "";
+  $("m_value").textContent = `${(+r.value).toLocaleString(LANG, { maximumFractionDigits: 3 })} ${r.unit}`;
+  $("m_test_name").textContent = `${r.brand} ${r.name} · ${r.parameter.toUpperCase()} · ${t("source")} : ${t(r.scale_source)}`;
+  $("m_status").className = "badge " + r.status; $("m_status").textContent = r.status;
+  $("m_sent").textContent = r.sent && r.sent.done ? "✓ " + t("sent_ok") : `${t("sent_no")}${r.sent && r.sent.why ? " (" + r.sent.why + ")" : ""}`;
+  $("m_reasons").innerHTML = reasonsHtml(r.reasons);
+  const v = r.vial, d = r.drift, rd = r.reading;
+  let rows = `<tr><th>${t("colour")}</th><td>${chip(v.seen.hex)} ${t("seen")} ${chip(v.corrected.hex)} ${t("corrected")}</td></tr>
+    <tr><th>${t("residual")}</th><td>${rd.residual} · ${t("min_step")} ${rd.min_step}</td></tr>
+    <tr><th>${t("drift")}</th><td>${d.patches} · ${d.mean_before} → ${d.mean_after} (${d.model}) ${d.detail.map(p => chip(p.now) + chip(p.ref)).join(" ")}</td></tr>
+    <tr><th>${t("spread")}</th><td>${v.spread}</td></tr>`;
+  if (r.candidates.length > 1) rows += `<tr><th>${t("candidates")}</th><td>${r.candidates.map(c => `${esc(c.test)}: ${c.value} (${c.residual})`).join(" · ")}</td></tr>`;
+  $("m_detail").innerHTML = rows;
+  try {
+    const img = await loadImage("/api/photo/last"); meditor.setImage(img);
+    if (STATION && STATION.vial) {
+      meditor.shapes = [{ kind: "circle", ...STATION.vial, inner: STATION.vial.inner, color: "#2ecc71", locked: true }];
+      meditor.draw();
+    }
+  } catch (e) { /* no photo */ }
+}
+async function loadHistory() {
+  await loadStatus(); await fillTestSelect();
+  try { STATION = await api("/api/station"); } catch (e) { STATION = null; }
+  const d = await api("/api/results");
+  $("m_history").innerHTML = `<tr><th>${t("time")}</th><th>${t("test")}</th><th>${t("value")}</th><th>${t("status_col")}</th><th>HA</th></tr>` +
+    d.results.map(r => `<tr><td>${fmtTime(r.time)}</td><td>${esc(r.test)}</td><td>${esc(r.value)} ${esc(r.unit)}</td><td><span class="badge ${esc(r.status)}">${esc(r.status)}</span></td><td>${r.sent ? "✓" : ""}</td></tr>`).join("");
+}
+
+// ------------------------------------------------------------------ station
+let sShapes = null;
+function stationShapes(st, w, h) {
+  const vial = st && st.vial && st.vial.r > 0 ? st.vial : { cx: w / 2, cy: h / 2, r: Math.min(w, h) / 8 };
+  const white = st && st.white && st.white.w > 0 ? st.white : { x: w * 0.08, y: h * 0.08, w: w / 10, h: h / 10 };
+  const shapes = [
+    { kind: "circle", cx: vial.cx, cy: vial.cy, r: vial.r, inner: +$("s_inner").value, color: "#2ecc71", label: t("lg_vial"), role: "vial" },
+    { kind: "rect", ...white, color: "#ffffff", label: "W", role: "white" }];
+  (st && st.patches || []).forEach(p => shapes.push({ kind: "rect", ...p.roi, color: "#c06cff", label: p.name, role: "patch" }));
+  return shapes;
+}
+async function loadStation() {
+  await loadStatus();
+  try { STATION = await api("/api/station"); } catch (e) { STATION = null; }
+  if (STATION && STATION.vial) $("s_inner").value = STATION.vial.inner || 0.6;
+  try {
+    const img = await loadImage("/api/photo/last");
+    seditor.setImage(img);
+    if (!sShapes) sShapes = stationShapes(STATION, img.width, img.height);
+    seditor.shapes = sShapes; seditor.draw();
+  } catch (e) { msg("s_msg", t("no_photo"), "warn"); }
+}
+$("s_snap").onclick = () => busy($("s_snap"), async () => {
+  try { await api("/api/snapshot", { method: "POST" }); msg("s_msg", ""); await loadStation(); } catch (e) { msg("s_msg", e.message); }
+});
+$("s_light").onclick = () => api("/api/light?on=1", { method: "POST" });
+$("s_inner").onchange = () => { if (sShapes) { sShapes[0].inner = +$("s_inner").value; seditor.draw(); } };
+$("s_add_patch").onclick = () => {
+  if (!sShapes) return;
+  const n = sShapes.filter(s => s.role === "patch").length + 1, w = seditor.c.width, h = seditor.c.height;
+  const corners = [[0.06, 0.06], [0.84, 0.06], [0.06, 0.8], [0.84, 0.8]];
+  const c = corners[(n - 1) % 4];
+  sShapes.push({ kind: "rect", x: w * c[0], y: h * c[1], w: w / 12, h: w / 12, color: "#c06cff", label: "P" + n, role: "patch" });
+  seditor.draw();
+};
+$("s_del_patch").onclick = () => {
+  if (!sShapes) return;
+  const i = sShapes.map(s => s.role).lastIndexOf("patch"); if (i > 0) sShapes.splice(i, 1); seditor.draw();
+};
+function stationBody() {
+  const v = sShapes.find(s => s.role === "vial"), w = sShapes.find(s => s.role === "white");
+  return {
+    vial: { cx: v.cx, cy: v.cy, r: v.r, inner: +$("s_inner").value },
+    white: { x: w.x, y: w.y, w: w.w, h: w.h },
+    patches: sShapes.filter(s => s.role === "patch").map(s => ({ name: s.label, x: s.x, y: s.y, w: s.w, h: s.h })),
+    frame_w: seditor.c.width, frame_h: seditor.c.height
+  };
+}
+$("s_expose").onclick = () => busy($("s_expose"), async () => {
+  if (!sShapes) return;
+  try {
+    const r = await api("/api/station/expose", { body: { white: stationBody().white } });
+    $("s_log").style.display = ""; $("s_log").textContent = r.log;
+    msg("s_msg", `aec ${r.aec}, gain ${r.gain}` + (r.recalibrate ? " — " + t("r_exposure_changed") : ""), r.recalibrate ? "warn" : "ok");
+    await loadStation();
+  } catch (e) { msg("s_msg", e.message); }
+});
+$("s_save").onclick = () => busy($("s_save"), async () => {
+  if (!sShapes) return;
+  try {
+    const body = stationBody();
+    const r = await api("/api/station", { body });
+    const redo = r.calibrations_to_redo || [];
+    msg("s_msg", t("saved") + (redo.length ? " " + t("to_redo") + redo.join(", ") : ""), redo.length ? "warn" : "ok");
+    // Colours read on the current photo, to check the areas
+    const rois = [{ type: "circle", cx: body.vial.cx, cy: body.vial.cy, r: body.vial.r, inner: body.vial.inner }, { type: "rect", ...body.white }]
+      .concat(body.patches.map(p => ({ type: "rect", ...p })));
+    const s = await api("/api/sample", { body: { source: "last", rois } });
+    const names = [t("lg_vial"), "W"].concat(body.patches.map(p => p.name));
+    $("s_samples").innerHTML = s.samples.map((x, i) => `<tr><td>${esc(names[i])}</td><td>${x.ok ? chip(x.colour.hex) + " " + x.colour.hex : "—"}</td><td>${t("spread")} ${(+x.spread).toFixed(3)}</td><td>${x.rejected}/${x.rejected + x.count}</td></tr>`).join("");
+  } catch (e) { msg("s_msg", e.message); }
+});
+
+// ------------------------------------------------------------------ calibration
+let CUR = null, cardShapes = null, cardRotation = 0;
+async function loadTests() {
+  await loadStatus();
+  const d = await api("/api/tests"); TESTS = d.tests;
+  $("c_catalog").textContent = `${t("catalog")} ${d.catalog_version}`;
+  $("c_tests").innerHTML = TESTS.map(x => {
+    const c = x.calibration;
+    const st = c ? (c.complete ? `<span class="badge ok">${t("calibrated")}</span>` : `<span class="badge warning">${t("incomplete")}</span>`) : `<span class="badge">${t("not_calibrated")}</span>`;
+    const extra = c && c.complete ? ` <span class="mute">${t("min_step")} ${(+c.min_step).toFixed(1)} · ${t(c.scale_source)}</span>` : "";
+    return `<tr><td>${esc(x.brand)} ${esc(x.name)}<div class="mute">${esc(x.parameter.toUpperCase())} ${x.range.min}–${x.range.max} ${esc(x.unit)}${x.verified ? "" : " · ⚠"}</div></td><td>${st}${extra}</td><td><button class="b alt" data-test="${esc(x.id)}">${t("choose")}</button></td></tr>`;
+  }).join("");
+  $("c_tests").querySelectorAll("button").forEach(b => b.onclick = () => openTest(b.dataset.test));
+}
+async function openTest(id) {
+  CUR = TESTS.find(x => x.id === id); cardShapes = null;
+  // The pocket holds the card with its long side along the long side of the picture
+  cardRotation = CUR.card.height_mm > CUR.card.width_mm ? 1 : 0;
+  $("c_work").style.display = ""; $("c_title").textContent = `${CUR.brand} ${CUR.name}`;
+  msg("c_msg", ""); $("c_swatches").innerHTML = ""; $("c_points").innerHTML = "";
+  try { STATION = await api("/api/station"); } catch (e) { STATION = null; }
+  if (!STATION || !STATION.valid) msg("c_msg", t("need_station"), "warn");
+  let cal = null;
+  try { cal = await api(`/api/calibration?test=${encodeURIComponent(id)}`); } catch (e) { /* none yet */ }
+  ["c_step1", "c_step2", "c_step3", "c_step4"].forEach(s => $(s).classList.remove("done"));
+  if (cal && cal.has_card_photo) {
+    $("c_step1").classList.add("done");
+    if (cal.ui && cal.ui.rotation !== undefined) cardRotation = cal.ui.rotation;
+    await loadCardPhoto(cal);
+    if (cal.swatches && cal.swatches.length) { $("c_step2").classList.add("done"); showSwatches(cal); }
+    if (cal.complete) { $("c_step3").classList.add("done"); showPoints(cal); }
+  } else {
+    ceditor.img = null; ceditor.c.width = 0;
+  }
+  $("c_work").scrollIntoView({ behavior: "smooth" });
+}
+// Card frame in the picture: corners in reading order (top-left, top-right, bottom-right, bottom-left)
+function defaultQuad(w, h) {
+  // Scale from the vial recess seen by the station (vial base 30.6 mm), else 45 % of the width
+  let pxmm = STATION && STATION.vial && STATION.vial.r > 0 ? STATION.vial.r / 15.7 : 0;
+  let cw = CUR.card.width_mm, ch = CUR.card.height_mm;
+  if (cardRotation % 2) [cw, ch] = [ch, cw];
+  if (!pxmm) pxmm = (w * 0.45) / Math.max(cw, 1);
+  const x0 = w / 2 - cw * pxmm / 2, y0 = h / 2 - ch * pxmm / 2, x1 = x0 + cw * pxmm, y1 = y0 + ch * pxmm;
+  const box = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  // Rotation: the reading top-left corner moves clockwise
+  return [0, 1, 2, 3].map(i => box[(i + 4 - cardRotation) % 4].slice());
+}
+function bilinear(q, u, v) {
+  const top = [q[0][0] + (q[1][0] - q[0][0]) * u, q[0][1] + (q[1][1] - q[0][1]) * u];
+  const bot = [q[3][0] + (q[2][0] - q[3][0]) * u, q[3][1] + (q[2][1] - q[3][1]) * u];
+  return [top[0] + (bot[0] - top[0]) * v, top[1] + (bot[1] - top[1]) * v];
+}
+function areaRect(q, a) {
+  const pts = [[a.x - a.w / 2, a.y - a.h / 2], [a.x + a.w / 2, a.y - a.h / 2], [a.x + a.w / 2, a.y + a.h / 2], [a.x - a.w / 2, a.y + a.h / 2]].map(p => bilinear(q, p[0], p[1]));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+}
+function layoutSwatches(quad) {
+  const shapes = [{ kind: "quad", pts: quad, color: "#ffd60a", role: "card" }];
+  CUR.swatches.forEach((s, i) => s.areas.forEach((a, k) => shapes.push({ kind: "rect", ...areaRect(quad, a), color: "#00d0ff", label: String(s.value), role: "swatch", sw: i, area: k, src: a })));
+  return shapes;
+}
+function onCardEdit(shape, done) {
+  // An area moved by hand stays where it was put
+  if (shape.role === "swatch") { if (done) shape.manual = true; return; }
+  if (shape.role !== "card") return;
+  // The other areas follow the frame
+  const q = shape.pts;
+  cardShapes.forEach(s => { if (s.role === "swatch" && !s.manual) Object.assign(s, areaRect(q, s.src)); });
+  ceditor.draw();
+}
+async function loadCardPhoto(cal) {
+  const img = await loadImage(`/api/photo/card?test=${encodeURIComponent(CUR.id)}`);
+  ceditor.setImage(img);
+  if (cal && cal.ui && cal.ui.quad && cal.swatches && cal.swatches.length) {
+    cardShapes = [{ kind: "quad", pts: cal.ui.quad, color: "#ffd60a", role: "card" }];
+    cal.swatches.forEach((s, i) => s.areas.forEach((a, k) => {
+      const src = (CUR.swatches[i] && CUR.swatches[i].areas[k]) || { x: .5, y: .5, w: .05, h: .05 };
+      cardShapes.push({ kind: "rect", ...a, color: "#00d0ff", label: String(s.value), role: "swatch", sw: i, area: k, src, manual: true, fill: s.colour.hex });
+    }));
+    (cal.card_patches || []).forEach(p => cardShapes.push({ kind: "rect", ...p.roi, color: "#c06cff", label: p.name, role: "cpatch" }));
+  } else {
+    cardShapes = layoutSwatches(defaultQuad(img.width, img.height));
+  }
+  ceditor.shapes = cardShapes; ceditor.draw();
+}
+$("c_card").onclick = () => busy($("c_card"), async () => {
+  try { await api(`/api/calibration/card?test=${encodeURIComponent(CUR.id)}`, { method: "POST" }); $("c_step1").classList.add("done"); cardShapes = null; await loadCardPhoto(null); msg("c_msg", ""); }
+  catch (e) { msg("c_msg", e.message); }
+});
+$("c_rot").onclick = () => { if (!ceditor.img) return; cardRotation = (cardRotation + 1) % 4; cardShapes = layoutSwatches(defaultQuad(ceditor.c.width, ceditor.c.height)); ceditor.shapes = cardShapes; ceditor.draw(); };
+$("c_reset").onclick = () => {
+  if (!ceditor.img) return;
+  const quad = cardShapes ? cardShapes.find(s => s.role === "card").pts : defaultQuad(ceditor.c.width, ceditor.c.height);
+  const patches = cardShapes ? cardShapes.filter(s => s.role === "cpatch") : [];
+  cardShapes = layoutSwatches(quad).concat(patches); ceditor.shapes = cardShapes; ceditor.draw();
+};
+$("c_add_patch").onclick = () => {
+  if (!cardShapes) return;
+  const n = cardShapes.filter(s => s.role === "cpatch").length + 1, w = ceditor.c.width;
+  cardShapes.push({ kind: "rect", x: w * 0.05, y: w * 0.05 * n, w: w / 14, h: w / 14, color: "#c06cff", label: "C" + n, role: "cpatch" });
+  ceditor.draw();
+};
+function showSwatches(cal, extra) {
+  let html = `<tr><th>${t("value")}</th><th>${t("colour")}</th><th>Lab</th><th>${t("spread")}</th></tr>` +
+    cal.swatches.map(s => `<tr><td>${s.value}</td><td>${chip(s.colour.hex)} ${s.colour.hex}</td><td>${s.colour.lab.join(" / ")}</td><td>${(+s.spread).toFixed(3)}</td></tr>`).join("");
+  html += `<tr><td colspan="4">${t("min_step")} : <b>${(+cal.min_step).toFixed(2)}</b></td></tr>`;
+  $("c_swatches").innerHTML = html;
+  if (extra && extra.warning) msg("c_msg", extra.warning, "warn");
+}
+$("c_read").onclick = () => busy($("c_read"), async () => {
+  if (!cardShapes) return;
+  const quad = cardShapes.find(s => s.role === "card").pts;
+  const swatches = CUR.swatches.map((s, i) => ({ value: s.value, areas: cardShapes.filter(x => x.role === "swatch" && x.sw === i).map(x => ({ x: x.x, y: x.y, w: x.w, h: x.h })) }));
+  const card_patches = cardShapes.filter(s => s.role === "cpatch").map(s => ({ name: s.label, x: s.x, y: s.y, w: s.w, h: s.h }));
+  try {
+    const r = await api(`/api/calibration/swatches?test=${encodeURIComponent(CUR.id)}`, { body: { swatches, card_patches, refine: $("c_refine").checked, ui: { quad, rotation: cardRotation } } });
+    $("c_step2").classList.add("done"); $("c_step3").classList.remove("done");
+    showSwatches(r.calibration, r);
+    if (r.vial_points_dropped) msg("c_msg", t("clear_points") + " ✓", "warn");
+    // Show where the areas were read (after recentring)
+    await loadCardPhoto(r.calibration);
+  } catch (e) { msg("c_msg", e.message); }
+});
+$("c_plate").onclick = () => busy($("c_plate"), async () => {
+  try {
+    const r = await api(`/api/calibration/plate?test=${encodeURIComponent(CUR.id)}`, { method: "POST" });
+    $("c_step3").classList.add("done");
+    msg("c_msg", r.warning || t("saved"), r.warning ? "warn" : "ok");
+    showPoints(r.calibration);
+    const keep = CUR.id; await loadTests(); CUR = TESTS.find(x => x.id === keep);
+  } catch (e) { msg("c_msg", e.message); }
+});
+function showPoints(cal) {
+  const pts = cal.vial_points || [];
+  $("c_points").innerHTML = pts.length ? `<tr><th>${t("value")}</th><th>${t("colour")}</th></tr>` + pts.map(p => `<tr><td>${p.value}</td><td>${chip(rgbHex(p.rgb))}</td></tr>`).join("") : "";
+  if (pts.length) $("c_step4").classList.add("done");
+}
+function rgbHex(lin) {
+  const enc = c => { c = Math.max(0, Math.min(1, c)); return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; };
+  return "#" + lin.map(c => Math.round(enc(c) * 255).toString(16).padStart(2, "0")).join("");
+}
+$("c_point").onclick = () => busy($("c_point"), async () => {
+  const v = $("c_point_value").value; if (v === "") return;
+  try {
+    const r = await api(`/api/calibration/vial_point?test=${encodeURIComponent(CUR.id)}&value=${encodeURIComponent(v)}`, { method: "POST" });
+    showPoints(r.calibration);
+    msg("c_msg", `${t("card")} : ${r.card_reading} (${t("residual")} ${r.card_residual})`, "ok");
+  } catch (e) { msg("c_msg", e.message); }
+});
+$("c_points_clear").onclick = async () => {
+  try { await api(`/api/calibration/vial_points?test=${encodeURIComponent(CUR.id)}`, { method: "DELETE" }); $("c_points").innerHTML = ""; $("c_step4").classList.remove("done"); } catch (e) { msg("c_msg", e.message); }
+};
+$("c_delete").onclick = async () => {
+  if (!confirm(t("confirm_delete"))) return;
+  await api(`/api/calibration?test=${encodeURIComponent(CUR.id)}`, { method: "DELETE" });
+  $("c_work").style.display = "none"; loadTests();
+};
+$("c_sync").onclick = () => busy($("c_sync"), async () => {
+  try { const r = await api("/api/catalog/sync", { method: "POST" }); $("c_catalog").textContent = r.report; await loadTests(); }
+  catch (e) { $("c_catalog").textContent = e.message; }
+});
+
+// ------------------------------------------------------------------ settings
+const FIELDS = {
+  device_name: c => c.device_name, debug_keep: c => c.debug_keep,
+  ha_url: c => c.ha.url, ha_aquarium: c => c.ha.aquarium, ha_auto_send: c => c.ha.auto_send, ha_send_warnings: c => c.ha.send_warnings, ha_insecure_tls: c => c.ha.insecure_tls,
+  ota_manifest_url: c => c.ota.manifest_url, ota_auto_check: c => c.ota.auto_check, ota_auto_install: c => c.ota.auto_install, ota_interval_h: c => c.ota.interval_h,
+  cat_manifest_url: c => c.catalog.manifest_url, cat_interval_h: c => c.catalog.interval_h,
+  cam_frame_size: c => c.camera.frame_size, cam_jpeg_quality: c => c.camera.jpeg_quality, cam_frames: c => c.camera.frames, cam_swap_rb: c => c.camera.swap_rb, cam_vflip: c => c.camera.vflip, cam_hmirror: c => c.camera.hmirror,
+  led_gpio: c => c.led.gpio, led_active_high: c => c.led.active_high, led_level: c => c.led.level, led_warmup_ms: c => c.led.warmup_ms, led_hold_s: c => c.led.hold_s,
+  io_button_gpio: c => c.io.button_gpio, io_battery_gpio: c => c.io.battery_gpio, io_battery_divider: c => c.io.battery_divider, io_sleep_after_s: c => c.io.sleep_after_s, io_display: c => c.io.display, io_i2c_sda: c => c.io.i2c_sda, io_i2c_scl: c => c.io.i2c_scl,
+  th_drift_warn: c => c.thresholds.drift_warn, th_drift_max: c => c.thresholds.drift_max, th_fit_max: c => c.thresholds.fit_max, th_residual_warn: c => c.thresholds.residual_warn,
+  th_residual_max: c => c.thresholds.residual_max, th_spread_warn: c => c.thresholds.spread_warn, th_identify_margin: c => c.thresholds.identify_margin,
+  w_ssid: c => c.wifi.ssid
+};
+function setField(id, v) { const e = $(id); if (e.type === "checkbox") e.checked = !!v; else e.value = v == null ? "" : v; }
+function val(id) { const e = $(id); return e.type === "checkbox" ? e.checked : (e.type === "number" ? Number(e.value) : e.value); }
+async function loadConfig() {
+  await loadStatus();
+  const c = await api("/api/config");
+  for (const [id, get] of Object.entries(FIELDS)) setField(id, get(c));
+  $("w_pass").placeholder = c.wifi.password_set ? "••••••" : "";
+  $("ha_token").placeholder = c.ha.token_set ? "••••••" : "";
+  $("admin_password").placeholder = c.admin_password_set ? "••••••" : "";
+  ["w_pass", "ha_token", "admin_password"].forEach(id => $(id).value = "");
+  const o = STATUS.ota;
+  $("o_status").textContent = `${o.version} (${o.board}, ${o.partition || ""}) · ${o.state}${o.checked ? " · " + o.available : ""}${o.error ? " · " + o.error : ""}`;
+}
+$("cfg_save").onclick = () => busy($("cfg_save"), async () => {
+  const body = {
+    device_name: val("device_name"), debug_keep: val("debug_keep"), admin_password: $("admin_password").value,
+    wifi: { ssid: val("w_ssid"), password: $("w_pass").value },
+    ha: { url: val("ha_url"), aquarium: val("ha_aquarium"), token: $("ha_token").value, auto_send: val("ha_auto_send"), send_warnings: val("ha_send_warnings"), insecure_tls: val("ha_insecure_tls") },
+    ota: { manifest_url: val("ota_manifest_url"), auto_check: val("ota_auto_check"), auto_install: val("ota_auto_install"), interval_h: val("ota_interval_h") },
+    catalog: { manifest_url: val("cat_manifest_url"), interval_h: val("cat_interval_h") },
+    camera: { frame_size: val("cam_frame_size"), jpeg_quality: val("cam_jpeg_quality"), frames: val("cam_frames"), swap_rb: val("cam_swap_rb"), vflip: val("cam_vflip"), hmirror: val("cam_hmirror") },
+    led: { gpio: val("led_gpio"), active_high: val("led_active_high"), level: val("led_level"), warmup_ms: val("led_warmup_ms"), hold_s: val("led_hold_s") },
+    io: { button_gpio: val("io_button_gpio"), battery_gpio: val("io_battery_gpio"), battery_divider: val("io_battery_divider"), sleep_after_s: val("io_sleep_after_s"), display: val("io_display"), i2c_sda: val("io_i2c_sda"), i2c_scl: val("io_i2c_scl") },
+    thresholds: { drift_warn: val("th_drift_warn"), drift_max: val("th_drift_max"), fit_max: val("th_fit_max"), residual_warn: val("th_residual_warn"), residual_max: val("th_residual_max"), spread_warn: val("th_spread_warn"), identify_margin: val("th_identify_margin") }
+  };
+  try {
+    const r = await api("/api/config", { body });
+    msg("cfg_msg", t("saved") + (r.restart_needed ? " " + t("restart_needed") : ""), r.restart_needed ? "warn" : "ok");
+    await loadConfig();
+  } catch (e) { msg("cfg_msg", e.message); }
+});
+$("w_scan").onclick = () => busy($("w_scan"), async () => {
+  const list = await api("/api/wifi/scan");
+  $("w_list").innerHTML = list.map(n => `<option value="${esc(n.ssid)}">${n.rssi} dBm</option>`).join("");
+  $("w_ssid").focus();
+});
+$("ha_check").onclick = () => busy($("ha_check"), async () => {
+  try { const r = await api("/api/ha/check", { method: "POST" }); msg("cfg_msg", r.message, "ok"); } catch (e) { msg("cfg_msg", e.message); }
+});
+$("o_check").onclick = () => busy($("o_check"), async () => {
+  try { const r = await api("/api/ota/check", { method: "POST" }); msg("cfg_msg", `${r.current} → ${r.available}${r.newer ? " ★" : ""}`, "ok"); } catch (e) { msg("cfg_msg", e.message); }
+});
+$("o_install").onclick = () => busy($("o_install"), async () => {
+  try { await api("/api/ota/install", { method: "POST" }); msg("cfg_msg", t("installing"), "warn"); } catch (e) { msg("cfg_msg", e.message); }
+});
+$("o_upload").onclick = () => busy($("o_upload"), async () => {
+  const f = $("o_file").files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("firmware", f, f.name);
+  try { await api("/api/ota/upload", { form: fd }); msg("cfg_msg", t("installing"), "warn"); } catch (e) { msg("cfg_msg", e.message); }
+});
+$("restart").onclick = () => { if (confirm(t("confirm_restart"))) api("/api/restart", { method: "POST" }); };
+
+// ------------------------------------------------------------------ debug
+async function loadDebug() {
+  await loadStatus();
+  const d = await api("/api/debug");
+  $("d_list").innerHTML = d.entries.map(e => `<tr><td>#${e.seq}</td><td>${fmtTime(e.time)}</td><td>${esc(e.test)}</td><td>${esc(e.value)} ${esc(e.unit)}</td><td><span class="badge ${esc(e.status)}">${esc(e.status)}</span></td><td><button class="b alt" data-seq="${e.seq}">👁</button></td></tr>`).join("");
+  $("d_list").querySelectorAll("button").forEach(b => b.onclick = () => showDebug(b.dataset.seq));
+}
+async function showDebug(seq) {
+  $("d_view").style.display = ""; $("d_title").textContent = "#" + seq;
+  $("d_photo").src = `/api/debug/photo?seq=${seq}&t=${Date.now()}`;
+  const j = await api(`/api/debug/trace?seq=${seq}`);
+  $("d_json").textContent = JSON.stringify(j, null, 2);
+}
+$("d_clear").onclick = async () => { await api("/api/debug", { method: "DELETE" }); loadDebug(); };
+
+loadHistory();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+# Voice without Home Assistant (fr): at the end of a reaction timer the
+# device says which test is ready, with short sentences kept in the firmware
+# (about 151 kB). Needs the speaker (this package includes speaker.yaml).
+# Written by tools/make_voice.py; the clips are in esphome/voice/fr.
+substitutions:
+  # Where the clips are: a folder next to the YAML, or a link
+  voice_dir: https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/esphome/voice/fr
+
+packages:
+  speaker: !include speaker.yaml
+
+media_player:
+  - id: !extend voice
+    files:
+      - id: voice_other
+        file: ${voice_dir}/other.mp3
+      - id: voice_no3
+        file: ${voice_dir}/no3.mp3
+      - id: voice_no2
+        file: ${voice_dir}/no2.mp3
+      - id: voice_po4
+        file: ${voice_dir}/po4.mp3
+      - id: voice_i
+        file: ${voice_dir}/i.mp3
+      - id: voice_kh
+        file: ${voice_dir}/kh.mp3
+      - id: voice_ca
+        file: ${voice_dir}/ca.mp3
+      - id: voice_mg
+        file: ${voice_dir}/mg.mp3
+      - id: voice_nh4
+        file: ${voice_dir}/nh4.mp3
+      - id: voice_k
+        file: ${voice_dir}/k.mp3
+      - id: voice_sr
+        file: ${voice_dir}/sr.mp3
+      - id: voice_fe
+        file: ${voice_dir}/fe.mp3
+      - id: voice_si
+        file: ${voice_dir}/si.mp3
+      - id: voice_ph
+        file: ${voice_dir}/ph.mp3
+      - id: voice_cu
+        file: ${voice_dir}/cu.mp3
+
+script:
+  - id: say_ready
+    mode: restart
+    parameters:
+      label: string
+    then:
+      # after the melody
+      - delay: 2500ms
+      - lambda: |-
+          if (!id(colorimeter).sound_enabled()) return;
+          const audio::AudioFile *clip = id(voice_other);
+          if (label == "NO3") clip = id(voice_no3);
+          if (label == "NO2") clip = id(voice_no2);
+          if (label == "PO4") clip = id(voice_po4);
+          if (label == "I") clip = id(voice_i);
+          if (label == "KH") clip = id(voice_kh);
+          if (label == "CA") clip = id(voice_ca);
+          if (label == "MG") clip = id(voice_mg);
+          if (label == "NH4") clip = id(voice_nh4);
+          if (label == "K") clip = id(voice_k);
+          if (label == "SR") clip = id(voice_sr);
+          if (label == "FE") clip = id(voice_fe);
+          if (label == "SI") clip = id(voice_si);
+          if (label == "PH") clip = id(voice_ph);
+          if (label == "CU") clip = id(voice_cu);
+          id(voice).play_file(clip, true, false);
+
+reef_colorimeter:
+  on_timer_finished:
+    - then:
+        - script.execute:
+            id: say_ready
+            label: !lambda "return label;"
+  on_timer_reminder:
+    - then:
+        - script.execute:
+            id: say_ready
+            label: !lambda "return label;"

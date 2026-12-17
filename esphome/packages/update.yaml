@@ -1,0 +1,15 @@
+# Firmware updates from the GitHub releases of the project, offered in Home
+# Assistant as an update entity (for devices flashed with a ready-made image).
+substitutions:
+  # Name of the ready-made image: freenove-oled096, freenove-oled091, xiao-oled096, xiao-oled091
+  image: freenove-oled096
+
+http_request:
+
+ota:
+  - platform: http_request
+
+update:
+  - platform: http_request
+    name: Firmware
+    source: https://github.com/Elwinmage/reef-colorimeter/releases/latest/download/manifest-${image}.json

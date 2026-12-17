@@ -1,0 +1,13 @@
+# 1.3" OLED, 128x64, SH1106, I2C: same layout as the 0.96", easier to read
+packages:
+  screen_common: !include screen-common.yaml
+
+display:
+  - platform: ssd1306_i2c
+    id: screen
+    model: SH1106 128x64
+    i2c_id: bus_screen
+    address: ${screen_address}
+    update_interval: 500ms
+    lambda: |-
+      id(colorimeter).draw(it, id(font_small), id(font_big));

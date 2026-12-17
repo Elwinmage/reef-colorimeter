@@ -1,0 +1,19 @@
+# Ready-made image "freenove-oled096": Freenove ESP32-S3-WROOM CAM, 0.96" OLED (128x64), 3 buttons, buzzer, RGB LED, memory card
+# Built by the release workflow; compile it yourself with
+#   esphome compile esphome/builds/freenove-oled096.yaml
+substitutions:
+  image: freenove-oled096
+  font_file: ../fonts/DejaVuSans-Bold.ttf
+
+packages:
+  source: !include ../packages/source-local.yaml
+  core: !include ../packages/core.yaml
+  board: !include ../packages/board-freenove-s3-cam.yaml
+  light: !include ../packages/light.yaml
+  screen: !include ../packages/screen-ssd1306-096.yaml
+  buttons: !include ../packages/buttons-3.yaml
+  buzzer: !include ../packages/buzzer.yaml
+  led: !include ../packages/led-rgb.yaml
+  card: !include ../packages/sd-card-freenove.yaml
+  update: !include ../packages/update.yaml
+  factory: !include ../packages/factory.yaml

@@ -1,0 +1,58 @@
+# One RGB LED (WS2812 / NeoPixel) that tells the state from a distance:
+#   off             nothing to do
+#   blue            measuring
+#   yellow, pulsing a vial is ready to be read
+#   purple, pulsing which test is it? (the colour fits several)
+#   green / orange / red   result ok / warning / error
+#
+# The order of the colours depends on the LED: GRB for a WS2812 / WS2812B
+# (the one of the Freenove board, pixels on a small board, sticks, strips),
+# RGB for the 5 mm through-hole ones (PL9823, APA106). With the wrong order
+# red and green are swapped: "ok" would light up red.
+# With several LEDs in a row (a stick of 8), all show the same colour.
+substitutions:
+  rgb_led_brightness: "0.35"
+  rgb_led_order: GRB
+  rgb_led_count: "1"
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    name: Status LED
+    pin: ${rgb_led_pin}
+    num_leds: ${rgb_led_count}
+    chipset: WS2812
+    channel_colors: ${rgb_led_order}
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    entity_category: config
+    effects:
+      - pulse:
+          name: pulse
+          transition_length: 0.6s
+          update_interval: 0.6s
+          min_brightness: 5%
+          max_brightness: 60%
+
+reef_colorimeter:
+  on_state:
+    - then:
+        - lambda: |-
+            if (state == "idle") {
+              auto off = id(status_led).turn_off();
+              off.perform();
+              return;
+            }
+            float r = 0, g = 0, b = 0;
+            bool pulse = false;
+            if (state == "measuring") { b = 1; }
+            else if (state == "ready") { r = 1; g = 0.8; pulse = true; }
+            else if (state == "choose" || state == "confirm") { r = 0.7; b = 1; pulse = true; }
+            else if (state == "ok") { g = 1; }
+            else if (state == "warning") { r = 1; g = 0.45; }
+            else { r = 1; }
+            auto call = id(status_led).turn_on();
+            call.set_rgb(r, g, b);
+            call.set_brightness(${rgb_led_brightness});
+            call.set_effect(pulse ? "pulse" : "none");
+            call.perform();

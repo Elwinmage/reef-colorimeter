@@ -1,0 +1,22 @@
+# ESPHome
+esphome/builds/.esphome/
+esphome/.esphome/
+esphome/builds/_sandbox-*.yaml
+secrets.yaml
+
+# Host tests
+test/host/test_core
+test/host/test_engine
+test/host/third_party/
+
+# FreeCAD
+*.FCBak
+*.FCStd1
+cad/logos/
+
+# Python
+__pycache__/
+*.pyc
+
+# Assembly video (tools/video/make_video.py)
+reef-colorimeter-assembly*.mp4

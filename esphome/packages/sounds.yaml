@@ -1,0 +1,42 @@
+# What the device plays (included by buzzer.yaml and speaker.yaml).
+# The melodies are RTTTL: change them freely. Sounds can be switched off
+# from the page of the device.
+reef_colorimeter:
+  on_timer_finished:
+    - then:
+        - if:
+            condition:
+              lambda: "return id(colorimeter).sound_enabled();"
+            then:
+              - rtttl.play: "ready:d=16,o=6,b=160:c,e,g,8c7,p,c,e,g,8c7,p,c,e,g,4c7"
+  on_timer_reminder:
+    - then:
+        - if:
+            condition:
+              lambda: "return id(colorimeter).sound_enabled();"
+            then:
+              - rtttl.play: "again:d=16,o=6,b=160:g,8c7,p,g,8c7"
+  on_result:
+    - then:
+        - if:
+            condition:
+              lambda: "return id(colorimeter).sound_enabled();"
+            then:
+              - rtttl.play: !lambda |-
+                  if (status == "ok") return "ok:d=16,o=6,b=200:e,8g";
+                  if (status == "warning") return "warn:d=16,o=5,b=200:g,p,g";
+                  return "error:d=8,o=5,b=140:c,c";
+  on_choose:
+    - then:
+        - if:
+            condition:
+              lambda: "return id(colorimeter).sound_enabled();"
+            then:
+              - rtttl.play: "which:d=16,o=6,b=200:e,p,e,p,e"
+  on_error:
+    - then:
+        - if:
+            condition:
+              lambda: "return id(colorimeter).sound_enabled();"
+            then:
+              - rtttl.play: "error:d=8,o=5,b=140:c,c"

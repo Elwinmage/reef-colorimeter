@@ -1,0 +1,122 @@
+# Reef colorimeter - what every build has: network, Home Assistant API, the
+# component with its entities and actions.
+#
+# Works in the three ways at once:
+#  - alone: buttons and screen (packages buttons-*, screen-*);
+#  - portable: its own Wi-Fi hotspot and web page, no Home Assistant needed;
+#  - Home Assistant: entities, actions (Lovelace card), values recorded in reeftank.
+substitutions:
+  name: reef-colorimeter
+  friendly_name: Reef colorimeter
+  # Aquarium of the reeftank integration that receives the values (can be set from the page)
+  aquarium: ""
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.11.0
+  project:
+    name: elwinmage.reef-colorimeter
+    version: "0.4.0"
+
+logger:
+
+wifi:
+  # No known Wi-Fi: the device opens its own hotspot and serves its page there
+  ap:
+    ap_timeout: 20s
+  # Portable use: never restart because the Wi-Fi or Home Assistant is away
+  reboot_timeout: 0s
+
+captive_portal:
+
+api:
+  reboot_timeout: 0s
+  # Actions for the Lovelace card and for automations (esphome.<device>_<action>)
+  actions:
+    - action: measure
+      variables:
+        test: string
+      then:
+        - reef_colorimeter.measure:
+            id: colorimeter
+            test: !lambda "return std::string(test.c_str());"
+    - action: timer_start
+      variables:
+        test: string
+        seconds: int
+      then:
+        - reef_colorimeter.start_timer:
+            id: colorimeter
+            test: !lambda "return std::string(test.c_str());"
+            seconds: !lambda "return seconds > 0 ? seconds : 0;"
+    - action: timer_cancel
+      variables:
+        test: string
+      then:
+        - reef_colorimeter.cancel_timer:
+            id: colorimeter
+            test: !lambda "return std::string(test.c_str());"
+    - action: choose
+      variables:
+        test: string
+      then:
+        - reef_colorimeter.choose:
+            id: colorimeter
+            test: !lambda "return std::string(test.c_str());"
+    - action: discard
+      then:
+        - reef_colorimeter.discard: colorimeter
+    - action: send_waiting
+      then:
+        - reef_colorimeter.send_queue: colorimeter
+    # Yes (apply: true) or no to a dose a pump proposes from the last value
+    - action: dose_answer
+      variables:
+        advice: string
+        apply: bool
+      then:
+        - reef_colorimeter.answer_dose:
+            id: colorimeter
+            advice: !lambda "return std::string(advice.c_str());"
+            apply: !lambda "return apply;"
+    # Everything the card shows, in one answer
+    - action: get_state
+      then:
+        - api.respond:
+            data: !lambda "id(colorimeter).state_to_json(root);"
+
+ota:
+  - platform: esphome
+
+# Date of the measurements. Without network the phone gives the time when the page is opened.
+time:
+  - platform: sntp
+    id: clock_sntp
+
+reef_colorimeter:
+  id: colorimeter
+  camera_id: cam
+  aquarium: ${aquarium}
+  value:
+    name: Last value
+  result:
+    name: Last result
+  status:
+    name: Status
+  timers:
+    name: Reaction timers
+  queue:
+    name: Values waiting for Home Assistant
+
+button:
+  - platform: template
+    name: Measure
+    icon: mdi:test-tube
+    on_press:
+      - reef_colorimeter.measure:
+          id: colorimeter
+          test: auto
+  - platform: restart
+    name: Restart
+    entity_category: diagnostic

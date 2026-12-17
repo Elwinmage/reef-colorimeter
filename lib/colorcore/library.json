@@ -1,0 +1,7 @@
+{
+  "name": "colorcore",
+  "version": "0.1.0",
+  "description": "Colour reading core of the reef colorimeter (no Arduino dependency, tested on a computer)",
+  "frameworks": "*",
+  "platforms": "*"
+}

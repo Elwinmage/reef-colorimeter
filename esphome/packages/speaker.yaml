@@ -1,0 +1,35 @@
+# Small speaker on an I2S amplifier (MAX98357A: 3 wires + power), instead of
+# the buzzer. The device becomes a media player of Home Assistant: any
+# text-to-speech can talk through it ("iodine is ready to be read"), see
+# docs. The melodies of sounds.yaml are played on the same speaker.
+packages:
+  sounds: !include sounds.yaml
+
+i2s_audio:
+  - id: i2s_bus
+    i2s_lrclk_pin: ${i2s_lrclk_pin}
+    i2s_bclk_pin: ${i2s_bclk_pin}
+
+speaker:
+  - platform: i2s_audio
+    id: voice_speaker
+    i2s_audio_id: i2s_bus
+    dac_type: external
+    i2s_dout_pin: ${i2s_dout_pin}
+    channel: mono
+    sample_rate: 16000
+
+media_player:
+  - platform: speaker
+    id: voice
+    name: Voice
+    announcement_pipeline:
+      speaker: voice_speaker
+      format: WAV
+      sample_rate: 16000
+      num_channels: 1
+
+rtttl:
+  id: beeper
+  speaker: voice_speaker
+  gain: 60%

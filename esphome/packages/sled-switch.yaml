@@ -1,0 +1,24 @@
+# Sled switch: a reed switch on the hood and a small magnet on the sled (or a
+# micro switch), between sled_pin and GND, closed when the sled is pushed in.
+#  - no measurement while the sled is open;
+#  - closing the sled on a vial whose reaction timer has ended starts the
+#    measurement by itself ("auto_measure" in the settings of the page: never,
+#    when a vial is ready, or each time the sled closes).
+binary_sensor:
+  - platform: gpio
+    id: sled_closed
+    name: Sled closed
+    icon: mdi:tray-arrow-down
+    pin:
+      number: ${sled_pin}
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      # the vial has to settle before the picture
+      - delayed_on: 800ms
+      - delayed_off: 100ms
+
+reef_colorimeter:
+  sled_id: sled_closed

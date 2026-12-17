@@ -1,0 +1,30 @@
+# Lovelace card
+
+`reef-colorimeter-card.js`: reaction timers, measurement, choice between tests
+of the same colour and last result of a reef colorimeter, in a Home Assistant
+dashboard. One file, no build step. With the reeftank integration and a dosing
+pump in assisted dosing, the result comes with its trend and the dose the pump
+proposes: *Apply* sets it on the pump, *Not now* leaves it pending.
+
+1. Copy `reef-colorimeter-card.js` to `config/www/`.
+2. Settings > Dashboards > Resources: add `/local/reef-colorimeter-card.js`
+   (JavaScript module).
+3. Add the card:
+
+```yaml
+type: custom:reef-colorimeter-card
+device: reef_colorimeter                 # name of the ESPHome device, with underscores
+entity: sensor.reef_colorimeter_status   # optional: refreshes the card at once
+url: http://192.168.1.50                 # optional: link to the page of the device
+title: Colorimeter                       # optional
+```
+
+The card only calls the actions that the firmware registers in Home Assistant
+(`esphome.<device>_get_state`, `_measure`, `_timer_start`, `_timer_cancel`,
+`_choose`, `_discard`, `_send_waiting`, `_dose_answer`): it works wherever Home
+Assistant does. Card and firmware go together: this card needs the 0.4.0
+firmware for the doses.
+It is in English or French, after the language of Home Assistant.
+
+To work on it without a device: `python3 test/page/test_card.py` runs it in a
+browser against the pretend device of `tools/mock_device.py`.

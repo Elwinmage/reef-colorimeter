@@ -1,0 +1,12 @@
+# Memory card in the slot of the XIAO ESP32S3 Sense expansion board (FAT32).
+# Kept on it: the photos of every calibration and the last measurements of
+# each test with their photo. The device works the same without a card.
+# The slot uses D8, D9, D10 and GPIO21: not with the speaker package, and the
+# battery sense has to move to another pin (battery_pin).
+reef_colorimeter:
+  sd_card:
+    type: spi
+    clk_pin: GPIO7
+    miso_pin: GPIO8
+    mosi_pin: GPIO9
+    cs_pin: GPIO21

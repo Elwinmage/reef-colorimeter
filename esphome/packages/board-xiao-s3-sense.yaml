@@ -1,0 +1,54 @@
+# Seeed Studio XIAO ESP32S3 Sense (OV2640 or OV3660, 8 MB flash, 8 MB PSRAM)
+#
+# Pins of the two headers, with the use this project gives them by default
+# (change any of them with a substitution). Few pins: the buzzer and the
+# speaker share one, pick one of the two; the memory card of the expansion
+# board uses D8, D9 and D10, in place of the speaker and of the battery sense.
+substitutions:
+  light_pin: GPIO1        # D0  chamber LED driver (PWM or on/off)
+  button_a_pin: GPIO2     # D1
+  button_b_pin: GPIO3     # D2
+  button_c_pin: GPIO4     # D3
+  sled_pin: GPIO4         # sled switch: shares the pin of button C, use two buttons with it
+  encoder_a_pin: GPIO3
+  encoder_b_pin: GPIO4
+  i2c_sda: GPIO5          # D4  screen
+  i2c_scl: GPIO6          # D5
+  buzzer_pin: GPIO43      # D6
+  rgb_led_pin: GPIO44     # D7  external WS2812
+  battery_pin: GPIO9      # D10 through a divider
+  i2s_bclk_pin: GPIO7     # D8
+  i2s_lrclk_pin: GPIO8    # D9
+  i2s_dout_pin: GPIO43    # D6
+
+esp32:
+  board: seeed_xiao_esp32s3
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+i2c:
+  - id: bus_camera
+    sda: GPIO40
+    scl: GPIO39
+
+esp32_camera:
+  id: cam
+  name: Chamber
+  i2c_id: bus_camera
+  external_clock:
+    pin: GPIO10
+    frequency: 20MHz
+  data_pins: [GPIO15, GPIO17, GPIO18, GPIO16, GPIO14, GPIO12, GPIO11, GPIO48]
+  vsync_pin: GPIO38
+  href_pin: GPIO47
+  pixel_clock_pin: GPIO13
+  resolution: 800x600
+  jpeg_quality: 10
+  max_framerate: 10 fps
+  idle_framerate: 0 fps

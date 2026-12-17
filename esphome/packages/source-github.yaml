@@ -1,0 +1,9 @@
+# The component, taken from GitHub (normal installation)
+external_components:
+  - source:
+      type: git
+      url: https://github.com/Elwinmage/reef-colorimeter
+      ref: main
+      path: esphome/components
+    components: [reef_colorimeter]
+    refresh: 1d

@@ -1,0 +1,57 @@
+blueprint:
+  name: Reef colorimeter - say when a vial is ready
+  description: >
+    Says out loud which test is ready to be read ("Iodine is ready for the
+    measurement") when a reaction timer of the reef colorimeter ends, and again
+    at each reminder. Works with any text-to-speech of Home Assistant and any
+    media player: the speaker of the colorimeter itself (package speaker.yaml),
+    a smart speaker in the room, a phone.
+  domain: automation
+  input:
+    device_name:
+      name: Colorimeter
+      description: Name of the ESPHome device, as in its YAML (for instance reef-colorimeter). Empty = any colorimeter.
+      default: ""
+    tts_entity:
+      name: Text-to-speech
+      selector:
+        entity:
+          domain: tts
+    speaker:
+      name: Speaker
+      selector:
+        entity:
+          domain: media_player
+    message:
+      name: Sentence
+      description: "{{ label }} is the short name of the test (NO3), {{ name }} its full name."
+      default: "{{ name }} is ready for the measurement"
+    reminders:
+      name: Also at each reminder
+      default: true
+      selector:
+        boolean:
+
+mode: queued
+
+trigger:
+  - platform: event
+    event_type: esphome.reef_colorimeter_timer
+
+variables:
+  wanted: !input device_name
+  with_reminders: !input reminders
+  label: "{{ trigger.event.data.label }}"
+  name: "{{ trigger.event.data.name }}"
+
+condition:
+  - "{{ wanted == '' or trigger.event.data.device == wanted }}"
+  - "{{ trigger.event.data.event == 'finished' or (with_reminders and trigger.event.data.event == 'reminder') }}"
+
+action:
+  - service: tts.speak
+    target:
+      entity_id: !input tts_entity
+    data:
+      media_player_entity_id: !input speaker
+      message: !input message

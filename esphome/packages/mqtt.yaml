@@ -1,0 +1,52 @@
+# Optional: results and timers also published on MQTT (for anything that is
+# not Home Assistant, or beside it).
+#   <name>/measurement   {"test","parameter","value","unit","status"}
+#   <name>/timer         {"event":"started|finished|reminder","test","label"}
+substitutions:
+  mqtt_broker: ""
+  mqtt_username: ""
+  mqtt_password: ""
+
+mqtt:
+  broker: ${mqtt_broker}
+  username: ${mqtt_username}
+  password: ${mqtt_password}
+  discovery: false
+  reboot_timeout: 0s
+
+reef_colorimeter:
+  on_result:
+    - then:
+        - mqtt.publish_json:
+            topic: ${name}/measurement
+            payload: |-
+              root["test"] = test;
+              root["parameter"] = parameter;
+              root["value"] = value;
+              root["unit"] = unit;
+              root["status"] = status;
+  on_timer_started:
+    - then:
+        - mqtt.publish_json:
+            topic: ${name}/timer
+            payload: |-
+              root["event"] = "started";
+              root["test"] = test;
+              root["label"] = label;
+              root["seconds"] = seconds;
+  on_timer_finished:
+    - then:
+        - mqtt.publish_json:
+            topic: ${name}/timer
+            payload: |-
+              root["event"] = "finished";
+              root["test"] = test;
+              root["label"] = label;
+  on_timer_reminder:
+    - then:
+        - mqtt.publish_json:
+            topic: ${name}/timer
+            payload: |-
+              root["event"] = "reminder";
+              root["test"] = test;
+              root["label"] = label;

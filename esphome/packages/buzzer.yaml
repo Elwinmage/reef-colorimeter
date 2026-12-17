@@ -1,0 +1,15 @@
+# Passive buzzer (piezo without oscillator) on buzzer_pin, through a
+# transistor or directly for a small 3.3 V piezo.
+# Beeps when a reaction is finished (and reminds), and for each result.
+packages:
+  sounds: !include sounds.yaml
+
+output:
+  - platform: ledc
+    id: buzzer_output
+    pin: ${buzzer_pin}
+
+rtttl:
+  id: beeper
+  output: buzzer_output
+  gain: 60%

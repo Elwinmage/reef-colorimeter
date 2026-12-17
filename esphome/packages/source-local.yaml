@@ -1,0 +1,7 @@
+# The component, taken from this checkout (development, CI, release builds).
+# The path is relative to the YAML that is compiled (esphome/builds/).
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [reef_colorimeter]

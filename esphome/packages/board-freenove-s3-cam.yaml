@@ -1,0 +1,54 @@
+# Freenove ESP32-S3-WROOM CAM (OV2640 or OV5640, 8 MB flash, 8 MB PSRAM)
+# Same camera wiring as the Espressif ESP32-S3-EYE.
+#
+# Pins left free by the camera, with the use this project gives them by
+# default (change any of them with a substitution):
+substitutions:
+  light_pin: GPIO14       # chamber LED driver (PWM or on/off)
+  i2c_sda: GPIO21         # screen
+  i2c_scl: GPIO47
+  button_a_pin: GPIO1     # GPIO0 = the BOOT button of the board, handy for a first try
+  button_b_pin: GPIO41
+  button_c_pin: GPIO42
+  sled_pin: GPIO42        # sled switch: shares the pin of button C, use two buttons with it
+  encoder_a_pin: GPIO41
+  encoder_b_pin: GPIO42
+  buzzer_pin: GPIO3       # a strapping pin (ESPHome warns about it): fine for an output that idles low
+  rgb_led_pin: GPIO48     # the RGB LED of the board
+  battery_pin: GPIO2      # through a divider
+  # Small I2S amplifier: on the pins of the memory card slot, one or the other
+  i2s_lrclk_pin: GPIO38
+  i2s_bclk_pin: GPIO39
+  i2s_dout_pin: GPIO40
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+i2c:
+  - id: bus_camera
+    sda: GPIO4
+    scl: GPIO5
+
+esp32_camera:
+  id: cam
+  name: Chamber
+  i2c_id: bus_camera
+  external_clock:
+    pin: GPIO15
+    frequency: 20MHz
+  data_pins: [GPIO11, GPIO9, GPIO8, GPIO10, GPIO12, GPIO18, GPIO17, GPIO16]
+  vsync_pin: GPIO6
+  href_pin: GPIO7
+  pixel_clock_pin: GPIO13
+  resolution: 800x600
+  jpeg_quality: 10
+  max_framerate: 10 fps
+  idle_framerate: 0 fps

@@ -1,0 +1,129 @@
+// Buttons and small screen: the logic behind them, without any device code.
+//
+// Whatever the number of buttons (1, 2, 3, an encoder, touch pads), the
+// firmware turns them into five inputs: next, previous, ok, timer, back. This
+// class turns the inputs into actions and tells what the screen should show.
+//
+// After a result, Home Assistant may answer with the dose a dosing pump
+// proposes: OK on the result opens the question "apply this dose?", OK again
+// says yes, any other button says no.
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "timers.h"
+
+namespace colorcore {
+
+enum class UiInput { kNext, kPrevious, kOk, kTimer, kBack };
+
+enum class UiState { kIdle, kMeasuring, kChoose, kResult, kConfirm };
+
+struct UiTest {
+  std::string id;
+  std::string label;    // short, shown large: "NO3"
+  std::string name;     // "Red Sea Nitrate"
+  uint32_t wait_s = 0;  // reaction time, 0 = none known
+};
+
+struct UiAction {
+  enum Kind {
+    kNone,
+    kMeasure,
+    kStartTimer,
+    kCancelTimer,
+    kChoose,
+    kDiscard,
+    kApplyDose,    // yes to a proposed dose
+    kDeclineDose,  // no: nothing is sent to the pump
+  } kind = kNone;
+  std::string test;  // "auto" or a test id; the id of the proposal for a dose
+};
+
+struct UiResult {
+  std::string label;   // "NO3"
+  std::string value;   // "7.4"
+  std::string unit;    // "ppm"
+  std::string status;  // ok, warning, error
+  std::string note;    // first reason, or where the value went ("sent", "queued")
+  std::string trend;   // against the value before: "-10 (60)", empty when unknown
+};
+
+// A dose a dosing pump proposes, waiting for yes or no
+struct UiDose {
+  std::string id;    // names the proposal
+  std::string who;   // "ReefDose 4 #1"
+  std::string from;  // "2.1"
+  std::string to;    // "2.5"
+  std::string unit;  // "mL/d"
+};
+
+// Four zones for a 128x64 screen; a 128x32 one shows `big` and `line`
+struct UiScreen {
+  std::string header;
+  std::string big;
+  std::string line;
+  std::string footer;
+  // The same in two short lines, beside `big`, for a 128x32 screen
+  std::string side1, side2;
+  bool alert = false;  // a vial is waiting to be read
+};
+
+class Ui {
+ public:
+  static constexpr const char *kAuto = "auto";
+
+  // Calibrated tests; "auto" is always the first choice. Keeps the selection when it still exists.
+  void set_tests(std::vector<UiTest> tests);
+  void set_timers(const TimerQueue *timers) { this->timers_ = timers; }
+
+  UiAction input(UiInput in, uint64_t now_ms);
+
+  // What the firmware tells back
+  void on_measure_started();
+  void on_result(const UiResult &result, uint64_t now_ms);
+  void on_choose(const std::vector<std::string> &candidates);
+  void on_message(const std::string &message, uint64_t now_ms);  // error or notice, shown like a result
+  // The same with its own header and large text: "DOSE", "2.5", "applied"
+  void on_notice(const std::string &header, const std::string &big, const std::string &line, uint64_t now_ms);
+  // Home Assistant answered about the value shown: its trend ("-10 (60)")
+  void on_trend(const std::string &trend);
+  // ...and the doses proposed from it, with what the result screen says about
+  // them: "OK: dose 2.1>2.5", "dose 2.1 confirmed", "suspect: test again"
+  void on_doses(std::vector<UiDose> doses, const std::string &hint, const std::string &short_hint);
+  const std::vector<UiDose> &doses() const { return this->doses_; }
+  void on_timer_finished(const std::string &test);
+  void tick(uint64_t now_ms);
+
+  UiScreen screen(uint64_t now_ms) const;
+  UiState state() const { return this->state_; }
+  const std::string &selected() const { return this->selected_; }
+  bool select(const std::string &id);
+  const std::vector<std::string> &candidates() const { return this->candidates_; }
+
+  // A result or a message goes back to the selection after this long
+  void set_result_timeout(uint32_t seconds) { this->result_timeout_s_ = seconds; }
+
+ protected:
+  const UiTest *test_(const std::string &id) const;
+  std::vector<std::string> choices_() const;
+  void move_(int step);
+  std::string label_(const std::string &id) const;
+
+  std::vector<UiTest> tests_;
+  const TimerQueue *timers_{nullptr};
+  UiState state_{UiState::kIdle};
+  std::string selected_{kAuto};
+  std::vector<std::string> candidates_;
+  UiResult result_;
+  bool message_only_{false};
+  std::string notice_header_, notice_big_;
+  std::vector<UiDose> doses_;  // proposals not answered yet
+  std::string dose_hint_, dose_short_hint_;
+  uint64_t result_at_ms_{0};
+  uint32_t result_timeout_s_{120};
+};
+
+}  // namespace colorcore

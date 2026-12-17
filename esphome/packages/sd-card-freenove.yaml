@@ -1,0 +1,11 @@
+# Memory card in the slot of the Freenove board (any size, FAT32).
+# Kept on it: the photos of every calibration and the last measurements of
+# each test with their photo (how many: "archive_keep" in the settings of the
+# page). The device works the same without a card.
+# The slot uses GPIO38, 39 and 40: not with the speaker package.
+reef_colorimeter:
+  sd_card:
+    type: sdmmc
+    clk_pin: GPIO39
+    cmd_pin: GPIO38
+    data0_pin: GPIO40
