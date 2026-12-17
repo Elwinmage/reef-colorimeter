@@ -3,6 +3,7 @@
 
     freecadcmd tools/video/export_meshes.py     the parts of the model, as triangles
     python3 tools/video/make_video.py           -> reef-colorimeter-assembly-fr.mp4
+                                                   and doc/img/video-fr.webp
 
 Exploded view, assembly step by step, a full turn, the calibration plates
 (Red Sea then Colombo, with made-up colour cards), then three vials read one
@@ -10,7 +11,9 @@ after the other. Then Home Assistant: the results go over Wi-Fi to reeftank
 with their trend, and two dosing pumps in assisted dosing propose a dose (a
 ReefDose head, answered with the buttons of the device; a Reefdoser EVO
 channel, answered from the card). One encoded file per scene, joined at the
-end.
+end. The documentation shows an animated WebP made from it (smaller, and it
+plays by itself on GitHub, as in reef-co2-scrubber); the MP4 stays outside the
+repository.
 
     python3 tools/video/make_video.py --stills 2 30.5 58   only these moments, as PNG, to look at
     python3 tools/video/make_video.py --lang en            English captions
@@ -37,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 WORK = Path(os.environ.get("VIDEO_WORK") or Path(tempfile.gettempdir()) / "reef-colorimeter-video")
 FONT = ROOT / "esphome" / "fonts" / "DejaVuSans-Bold.ttf"
 W, H, FPS = 1280, 720, 30
+WEBP_W, WEBP_FPS = 768, 12   # the animated WebP of the documentation
 
 # ------------------------------------------------------------------ meshes
 
@@ -784,12 +788,34 @@ def render_scene(exe, scene_file, scene, name, t0, t1, texts):
     return files
 
 
+def small_frames(mp4):
+    h = WEBP_W * H // W
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(mp4), "-vf", f"fps={WEBP_FPS},scale={WEBP_W}:{h}:flags=lanczos",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    while data := p.stdout.read(WEBP_W * h * 3):
+        yield Image.frombytes("RGB", (WEBP_W, h), data)
+    if p.wait():
+        raise SystemExit("ffmpeg failed")
+
+
+def to_webp(mp4, webp, quality):
+    """Not with ffmpeg: without regular key frames, slow fades leave traces of the old background."""
+    frames = small_frames(mp4)
+    tmp = webp.with_suffix(".tmp.webp")
+    next(frames).save(tmp, save_all=True, append_images=frames, duration=round(1000 / WEBP_FPS), loop=0,
+                      quality=quality, method=4, kmin=6, kmax=12, minimize_size=False)
+    tmp.rename(webp)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", nargs="+", choices=sorted(TEXT), default=["fr"], help="one video per language, all drawn in one pass")
     ap.add_argument("--stills", nargs="+", type=float, metavar="T", help="only these moments (seconds), as PNG")
     ap.add_argument("--scenes", nargs="+", metavar="NAME", help="only these scenes (kept files are reused for the others)")
     ap.add_argument("--out", default=str(ROOT / "reef-colorimeter-assembly-{lang}.mp4"), help="{lang} is replaced by the language")
+    ap.add_argument("--webp", default=str(ROOT / "doc" / "img" / "video-{lang}.webp"),
+                    help="animated WebP for the documentation ({lang} is replaced); empty: none")
+    ap.add_argument("--quality", type=int, default=60, help="quality of the WebP")
     args = ap.parse_args()
     if not (WORK / "meshes.bin").exists():
         raise SystemExit("run first: freecadcmd tools/video/export_meshes.py")
@@ -831,6 +857,10 @@ def main():
                         "-movflags", "+faststart", str(tmp)], check=True)
         tmp.rename(out)
         print(out)
+        if args.webp:
+            webp = Path(args.webp.replace("{lang}", lang))
+            to_webp(out, webp, args.quality)
+            print(webp, round(webp.stat().st_size / 1e6, 1), "MB")
     return 0
 
 

@@ -13,9 +13,9 @@ the kit, photographed once.
 > a computer with a simulated chamber, but **nothing has run on a real board
 > yet**, and no part has been printed. See *Known limits*.
 
-[![Building and using the colorimeter, 2 minutes](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Building and using the colorimeter, 2 minutes](../img/video-en.webp)
 
-**Video (2 min):** the chamber assembled part by part, three vials read, then Home Assistant and assisted dosing. Also with [French captions](../video/reef-colorimeter-fr.mp4).
+**Video (2 min):** the chamber assembled part by part, three vials read, then Home Assistant and assisted dosing. Also with [French captions](../img/video-fr.webp).
 
 ## 1. Three ways to use it
 

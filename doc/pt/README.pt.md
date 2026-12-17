@@ -20,12 +20,12 @@ câmara, um firmware ESPHome e um cartão do Home Assistant.
 
 ## 🎬 Vídeo
 
-[![Montagem e utilização do colorímetro, 2 minutos](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Montagem e utilização do colorímetro, 2 minutos](../img/video-en.webp)
 
 Dois minutos: a câmara montada peça a peça, as placas de calibração, três
 frascos lidos um após o outro, e depois os resultados a seguirem por Wi-Fi para
 o Home Assistant e duas bombas doseadoras a aplicarem a dose que propõem.
-Legendas em inglês, também [em francês](../video/reef-colorimeter-fr.mp4).
+Legendas em inglês, também [em francês](../img/video-fr.webp).
 
 ## Funcionalidades
 
@@ -168,7 +168,7 @@ esphome/       o firmware
 lovelace/      o cartão do Home Assistant
 pcb/           placa de alimentação (carregador, 5 V, luz, besouro) que encaixa na placa da câmara: projeto KiCad para EasyEDA, ainda sem pistas (pcb/README.md)
 homeassistant/ blueprint: anunciar que frasco está pronto
-doc/           o guia em oito idiomas (doc/<idioma>/), as suas imagens (doc/img) e o vídeo (doc/video)
+doc/           o guia em oito idiomas (doc/<idioma>/), as suas imagens e o vídeo (doc/img)
 test/          testes no computador (câmara simulada) e testes no navegador da página e do cartão
 tools/         aparelho simulado para o desenvolvimento, cópia do catálogo, imagens da documentação,
                frases faladas (make_voice.py), o vídeo (video/)

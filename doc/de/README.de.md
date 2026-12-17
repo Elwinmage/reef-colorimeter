@@ -20,12 +20,12 @@ mit Kamera, eine ESPHome-Firmware und eine Home-Assistant-Karte.
 
 ## 🎬 Video
 
-[![Aufbau und Verwendung des Kolorimeters, 2 Minuten](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Aufbau und Verwendung des Kolorimeters, 2 Minuten](../img/video-en.webp)
 
 Zwei Minuten: die Kammer Teil für Teil zusammengebaut, die Kalibrierplatten,
 drei Küvetten nacheinander gelesen, dann gehen die Ergebnisse per WLAN an
 Home Assistant und zwei Dosierpumpen übernehmen die vorgeschlagene Dosis.
-Untertitel auf Englisch, auch [auf Französisch](../video/reef-colorimeter-fr.mp4).
+Untertitel auf Englisch, auch [auf Französisch](../img/video-fr.webp).
 
 ## Funktionen
 
@@ -171,7 +171,7 @@ esphome/       die Firmware
 lovelace/      die Home-Assistant-Karte
 pcb/           Stromversorgungsplatine (Lader, 5 V, Licht, Summer), die auf das Kamera-Board gesteckt wird: KiCad-Projekt für EasyEDA, noch nicht geroutet (pcb/README.md)
 homeassistant/ Blueprint: ansagen, welche Küvette fertig ist
-doc/           die Anleitung in acht Sprachen (doc/<Sprache>/), ihre Bilder (doc/img) und das Video (doc/video)
+doc/           die Anleitung in acht Sprachen (doc/<Sprache>/), ihre Bilder und das Video (doc/img)
 test/          Tests am Computer (simulierte Kammer) und Browser-Tests der Seite und der Karte
 tools/         simuliertes Gerät für die Entwicklung, Katalog-Kopie, Bilder der Dokumentation,
                gesprochene Sätze (make_voice.py), das Video (video/)

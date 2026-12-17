@@ -16,11 +16,11 @@ la scala del kit, fotografata una volta per tutte.
 > su computer con una camera simulata, ma **niente ha ancora funzionato su una
 > scheda vera**, e nessun pezzo è stato stampato. Vedere *Limiti noti*.
 
-[![Montaggio e uso del colorimetro, 2 minuti](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Montaggio e uso del colorimetro, 2 minuti](../img/video-en.webp)
 
 **Video (2 min, sottotitoli in inglese):** la camera montata pezzo per pezzo,
 tre provette lette, poi Home Assistant e il dosaggio assistito. Anche
-[con sottotitoli in francese](../video/reef-colorimeter-fr.mp4).
+[con sottotitoli in francese](../img/video-fr.webp).
 
 ## 1. Tre modi di usarlo
 

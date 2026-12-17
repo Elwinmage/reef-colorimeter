@@ -20,12 +20,12 @@ board, an ESPHome firmware and a Home Assistant card.
 
 ## 🎬 Video
 
-[![Building and using the colorimeter, 2 minutes](doc/img/video-en.jpg)](doc/video/reef-colorimeter-en.mp4)
+![Building and using the colorimeter, 2 minutes](doc/img/video-en.webp)
 
 Two minutes: the chamber assembled part by part, the calibration plates, three
 vials read one after the other, then the results going over Wi-Fi to Home
 Assistant and two dosing pumps taking the dose they propose. Also with
-[French captions](doc/video/reef-colorimeter-fr.mp4).
+[French captions](doc/img/video-fr.webp).
 
 ## Features
 
@@ -170,7 +170,7 @@ esphome/       the firmware
 lovelace/      the Home Assistant card
 pcb/           power board (charger, 5 V, light, buzzer) that plugs on the camera board: KiCad project for EasyEDA, not routed yet (pcb/README.md)
 homeassistant/ blueprint: say which vial is ready
-doc/           the guide in eight languages (doc/<language>/), its pictures (doc/img) and the video (doc/video)
+doc/           the guide in eight languages (doc/<language>/), its pictures and the video (doc/img)
 test/          host tests (simulated chamber) and browser tests of the page and of the card
 tools/         pretend device for development, catalog snapshot, pictures of the documentation,
                spoken sentences (make_voice.py), the video (video/)

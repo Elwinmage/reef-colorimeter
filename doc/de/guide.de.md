@@ -17,11 +17,11 @@ mit der Farbskala des Tests, die einmal fotografiert wurde.
 > auf einem echten Board gelaufen**, und kein Teil wurde gedruckt. Siehe
 > *Bekannte Grenzen*.
 
-[![Aufbau und Verwendung des Kolorimeters, 2 Minuten](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Aufbau und Verwendung des Kolorimeters, 2 Minuten](../img/video-en.webp)
 
 **Video (2 min, englische Untertitel):** die Kammer Teil für Teil
 zusammengebaut, drei Küvetten gelesen, dann Home Assistant und die
-assistierte Dosierung. Auch [mit französischen Untertiteln](../video/reef-colorimeter-fr.mp4).
+assistierte Dosierung. Auch [mit französischen Untertiteln](../img/video-fr.webp).
 
 ## 1. Drei Arten der Verwendung
 

@@ -20,12 +20,12 @@ camera, een ESPHome-firmware en een Home Assistant-kaart.
 
 ## 🎬 Video
 
-[![Bouwen en gebruiken van de colorimeter, 2 minuten](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Bouwen en gebruiken van de colorimeter, 2 minuten](../img/video-en.webp)
 
 Twee minuten: de kamer onderdeel voor onderdeel in elkaar gezet, de
 kalibratieplaten, drie buisjes na elkaar gelezen, daarna gaan de resultaten
 via wifi naar Home Assistant en nemen twee doseerpompen de voorgestelde dosis
-over. Engelse ondertitels, ook [in het Frans](../video/reef-colorimeter-fr.mp4).
+over. Engelse ondertitels, ook [in het Frans](../img/video-fr.webp).
 
 ## Functies
 
@@ -169,7 +169,7 @@ esphome/       de firmware
 lovelace/      de Home Assistant-kaart
 pcb/           voedingsprint (lader, 5 V, licht, zoemer) die op het camerabord wordt gestoken: KiCad-project voor EasyEDA, nog niet gerouteerd (pcb/README.md)
 homeassistant/ blueprint: melden welk buisje klaar is
-doc/           de handleiding in acht talen (doc/<taal>/), de afbeeldingen (doc/img) en de video (doc/video)
+doc/           de handleiding in acht talen (doc/<taal>/), de afbeeldingen en de video (doc/img)
 test/          tests op de computer (gesimuleerde kamer) en browsertests van de pagina en de kaart
 tools/         gesimuleerd apparaat voor de ontwikkeling, kopie van de catalogus, afbeeldingen van de documentatie,
                gesproken zinnen (make_voice.py), de video (video/)

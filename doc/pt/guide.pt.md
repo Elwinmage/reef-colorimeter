@@ -16,11 +16,11 @@ fotografada uma única vez.
 > num computador com uma câmara simulada, mas **nada funcionou ainda numa
 > placa real**, e nenhuma peça foi impressa. Veja *Limites conhecidos*.
 
-[![Montagem e utilização do colorímetro, 2 minutos](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Montagem e utilização do colorímetro, 2 minutos](../img/video-en.webp)
 
 **Vídeo (2 min, legendas em inglês):** a câmara montada peça a peça, três
 frascos lidos, e depois o Home Assistant e o doseamento assistido. Também
-[com legendas em francês](../video/reef-colorimeter-fr.mp4).
+[com legendas em francês](../img/video-fr.webp).
 
 ## 1. Três maneiras de o usar
 

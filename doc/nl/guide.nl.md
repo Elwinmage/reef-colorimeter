@@ -17,11 +17,11 @@ kleurenkaart van de test, die één keer gefotografeerd is.
 > een echt bord gelopen**, en er is geen onderdeel geprint. Zie *Bekende
 > beperkingen*.
 
-[![Bouwen en gebruiken van de colorimeter, 2 minuten](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Bouwen en gebruiken van de colorimeter, 2 minuten](../img/video-en.webp)
 
 **Video (2 min, Engelse ondertitels):** de kamer onderdeel voor onderdeel in
 elkaar gezet, drie buisjes gelezen, daarna Home Assistant en geassisteerd
-doseren. Ook [met Franse ondertitels](../video/reef-colorimeter-fr.mp4).
+doseren. Ook [met Franse ondertitels](../img/video-fr.webp).
 
 ## 1. Drie manieren van gebruik
 

@@ -17,11 +17,11 @@ sfotografowaną raz.
 > na prawdziwej płytce** i żadna część nie została wydrukowana. Zobacz *Znane
 > ograniczenia*.
 
-[![Montaż i użytkowanie kolorymetru, 2 minuty](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Montaż i użytkowanie kolorymetru, 2 minuty](../img/video-en.webp)
 
 **Wideo (2 min, napisy angielskie):** komora składana część po części, trzy
 fiolki odczytane, potem Home Assistant i dozowanie wspomagane. Także
-[z napisami francuskimi](../video/reef-colorimeter-fr.mp4).
+[z napisami francuskimi](../img/video-fr.webp).
 
 ## 1. Trzy sposoby użycia
 

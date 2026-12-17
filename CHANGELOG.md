@@ -9,7 +9,8 @@
   "Related projects" block, in eight languages (`doc/<language>/README.<language>.md`);
   the guide moves from `docs/` to `doc/` and is translated into German,
   Spanish, Italian, Dutch, Polish and Portuguese (`doc/<language>/guide.<language>.md`);
-  pictures in `doc/img`, the video in `doc/video` (French and English captions),
+  pictures in `doc/img`, with the video as an animated WebP that plays by itself
+  (French and English captions, made by `tools/video/make_video.py`),
   shown in the README and the guides; project icon `icon.png`.
 - Video: a Home Assistant part after the three readings (2 minutes in all):
   the results go over Wi-Fi to reeftank with their trend, then a ReefDose head

@@ -20,12 +20,12 @@ ESP32-S3 con cámara, un firmware ESPHome y una tarjeta de Home Assistant.
 
 ## 🎬 Vídeo
 
-[![Montaje y uso del colorímetro, 2 minutos](../img/video-en.jpg)](../video/reef-colorimeter-en.mp4)
+![Montaje y uso del colorímetro, 2 minutos](../img/video-en.webp)
 
 Dos minutos: la cámara montada pieza a pieza, las placas de calibración, tres
 viales leídos uno tras otro, y luego los resultados que van por Wi-Fi a Home
 Assistant y dos bombas dosificadoras que aplican la dosis que proponen.
-Subtítulos en inglés, también [en francés](../video/reef-colorimeter-fr.mp4).
+Subtítulos en inglés, también [en francés](../img/video-fr.webp).
 
 ## Funciones
 
@@ -168,7 +168,7 @@ esphome/       el firmware
 lovelace/      la tarjeta de Home Assistant
 pcb/           placa de alimentación (cargador, 5 V, luz, zumbador) que se enchufa en la placa de la cámara: proyecto KiCad para EasyEDA, aún sin rutar (pcb/README.md)
 homeassistant/ blueprint: anunciar qué vial está listo
-doc/           la guía en ocho idiomas (doc/<idioma>/), sus imágenes (doc/img) y el vídeo (doc/video)
+doc/           la guía en ocho idiomas (doc/<idioma>/), sus imágenes y el vídeo (doc/img)
 test/          pruebas en ordenador (cámara simulada) y pruebas en navegador de la página y de la tarjeta
 tools/         aparato simulado para el desarrollo, copia del catálogo, imágenes de la documentación,
                frases habladas (make_voice.py), el vídeo (video/)

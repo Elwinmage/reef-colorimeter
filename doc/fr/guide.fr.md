@@ -14,9 +14,9 @@ nuancier du kit, photographié une fois pour toutes.
 > encore tourné sur une vraie carte**, et aucune pièce n'a été imprimée. Les
 > premiers essais réels diront ce qu'il faut ajuster (voir *Limites connues*).
 
-[![Montage et utilisation du colorimètre, 2 minutes](../img/video-fr.jpg)](../video/reef-colorimeter-fr.mp4)
+![Montage et utilisation du colorimètre, 2 minutes](../img/video-fr.webp)
 
-**Vidéo (2 min) :** la chambre montée pièce par pièce, trois fioles lues, puis Home Assistant et le dosage assisté. Existe aussi [sous-titrée en anglais](../video/reef-colorimeter-en.mp4).
+**Vidéo (2 min) :** la chambre montée pièce par pièce, trois fioles lues, puis Home Assistant et le dosage assisté. Existe aussi [sous-titrée en anglais](../img/video-en.webp).
 
 ## 1. Trois façons de s'en servir
 
