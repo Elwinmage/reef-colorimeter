@@ -2,6 +2,9 @@
 #   A  short: next test            long: previous test
 #   B  short: measure / confirm    long: back
 #   C  short: start / stop the reaction timer of the test shown
+# The list of tests ends with MENU, opened by the measure input. In the menu:
+# next / previous move, measure opens or does, the timer input goes one
+# level up, back leaves the menu.
 binary_sensor:
   - platform: gpio
     id: button_a

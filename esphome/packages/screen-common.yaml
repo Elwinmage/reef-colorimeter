@@ -1,4 +1,6 @@
 # Shared by the screen packages: the I2C bus and the two fonts.
+# The screen is switched off before a deep sleep or a restart: an OLED keeps
+# its picture (and draws current) as long as it is powered.
 substitutions:
   # A font file next to the YAML, or an https:// link to a .ttf
   font_file: https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/esphome/fonts/DejaVuSans-Bold.ttf
@@ -14,8 +16,12 @@ font:
   - file: ${font_file}
     id: font_small
     size: 10
-    glyphs: " !\"#%()+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz°µ"
+    glyphs: " !\"#%()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz°µ"
   - file: ${font_file}
     id: font_big
     size: 22
     glyphs: " +-./0123456789:<>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+esphome:
+  on_shutdown:
+    - lambda: id(screen).turn_off();

@@ -441,10 +441,20 @@ TEST(timers_run_in_parallel_first_finished_first) {
 // ---------------------------------------------------------------- buttons and screen
 
 namespace {
+UiTest ui_test(const char *id, const char *label, const char *name, uint32_t wait_s, const char *brand = "") {
+  UiTest t;
+  t.id = id;
+  t.label = label;
+  t.name = name;
+  t.wait_s = wait_s;
+  t.brand = brand;
+  return t;
+}
+
 std::vector<UiTest> ui_tests() {
-  return {{"red-sea-nitrate", "NO3", "Red Sea Nitrate", 540},
-          {"red-sea-nitrite", "NO2", "Red Sea Nitrite", 0},
-          {"colombo-marine-iodine", "I", "Colombo Iodine", 1200}};
+  return {ui_test("red-sea-nitrate", "NO3", "Red Sea Nitrate", 540, "Red Sea"),
+          ui_test("red-sea-nitrite", "NO2", "Red Sea Nitrite", 0, "Red Sea"),
+          ui_test("colombo-marine-iodine", "I", "Colombo Iodine", 1200, "Colombo")};
 }
 }  // namespace
 
@@ -697,6 +707,254 @@ TEST(ui_shows_the_trend_and_asks_before_a_dose_is_applied) {
 }
 
 // ---------------------------------------------------------------- zip
+
+// Text of every line of the menu page shown
+static std::vector<std::string> menu_texts(const Ui &ui, uint64_t t) {
+  std::vector<std::string> out;
+  for (const auto &l : ui.screen(t).menu)
+    out.push_back(l.text);
+  return out;
+}
+
+// Moves the cursor to the line with this text, then OK
+static UiAction menu_pick(Ui &ui, const std::string &text, uint64_t t) {
+  for (int i = 0; i < 40 && ui.screen(t).big != text; ++i)
+    ui.input(UiInput::kNext, t);
+  return ui.input(UiInput::kOk, t);
+}
+
+TEST(ui_menu_pages_and_measure) {
+  TimerQueue q;
+  Ui ui;
+  ui.set_timers(&q);
+  ui.set_tests(ui_tests());
+  ui.set_menu(true);
+  UiInfo info;
+  info.queued = 2;
+  info.can_power_off = true;
+  info.ip = "192.168.1.50";
+  ui.set_info(info);
+  uint64_t t = 0;
+
+  // MENU comes after the tests, and is never "the test selected"
+  ui.input(UiInput::kPrevious, t);
+  CHECK(ui.on_menu_entry() && ui.selected() == "auto");
+  CHECK(ui.screen(t).header == "MENU" && ui.screen(t).big == "MENU");
+  // Back to the tests: "TEST n/N" does not count the menu
+  ui.input(UiInput::kNext, t);
+  CHECK(ui.selected() == "auto" && ui.screen(t).header == "TEST 1/4");
+  ui.input(UiInput::kPrevious, t);
+  // A timer on the menu entry starts nothing
+  CHECK(ui.input(UiInput::kTimer, t).kind == UiAction::kNone);
+
+  CHECK(ui.input(UiInput::kOk, t).kind == UiAction::kNone);
+  CHECK(ui.state() == UiState::kMenu);
+  CHECK(menu_texts(ui, t) ==
+        (std::vector<std::string>{"Measure", "Timers", "Results", "Settings", "Power off", "< Close"}));
+  CHECK(ui.screen(t).menu[2].value == "2");  // values waiting
+  CHECK(ui.screen(t).cursor == 0 && ui.screen(t).footer == "1/6");
+
+  // Few tests: one line each, with their brand
+  menu_pick(ui, "Measure", t);
+  CHECK(ui.screen(t).header == "MEASURE");
+  CHECK(menu_texts(ui, t) ==
+        (std::vector<std::string>{"Auto", "Red Sea NO3", "Red Sea NO2", "Colombo I", "< Back"}));
+  UiAction a = menu_pick(ui, "Red Sea NO2", t);
+  CHECK(a.kind == UiAction::kMeasure && a.test == "red-sea-nitrite");
+  CHECK(ui.state() == UiState::kIdle && ui.selected() == "red-sea-nitrite");
+
+  // Long press goes up one level, then out
+  ui.input(UiInput::kNext, t);
+  ui.input(UiInput::kNext, t);
+  CHECK(ui.on_menu_entry());
+  ui.input(UiInput::kOk, t);
+  menu_pick(ui, "Settings", t);
+  CHECK(ui.screen(t).header == "SETTINGS");
+  ui.input(UiInput::kTimer, t);
+  CHECK(ui.screen(t).header == "MENU");
+  ui.input(UiInput::kTimer, t);
+  CHECK(ui.state() == UiState::kIdle);
+
+  // Left alone, the menu closes
+  ui.input(UiInput::kOk, t);
+  CHECK(ui.state() == UiState::kMenu);
+  ui.tick(t + 59 * 1000);
+  CHECK(ui.state() == UiState::kMenu);
+  ui.tick(t + 61 * 1000);
+  CHECK(ui.state() == UiState::kIdle);
+}
+
+TEST(ui_menu_settings) {
+  TimerQueue q;
+  Ui ui;
+  ui.set_timers(&q);
+  ui.set_tests(ui_tests());
+  ui.set_menu(true);
+  UiInfo info;
+  info.can_power_off = true;
+  info.sleep_after_s = 300;
+  info.ip = "192.168.1.50";
+  ui.set_info(info);
+  uint64_t t = 0;
+  ui.input(UiInput::kPrevious, t);
+  ui.input(UiInput::kOk, t);
+  menu_pick(ui, "Settings", t);
+  CHECK(menu_texts(ui, t) == (std::vector<std::string>{"My tests", "Calibration", "Sound", "Sleep after", "Network",
+                                                       "System", "< Back"}));
+  CHECK(ui.screen(t).menu[0].value == "3/3" && ui.screen(t).menu[3].value == "5 min");
+
+  // My tests: out of the list, out of the buttons
+  menu_pick(ui, "My tests", t);
+  CHECK(ui.screen(t).menu[0].value == "[x]");
+  UiAction a = menu_pick(ui, "Red Sea NO3", t);
+  CHECK(a.kind == UiAction::kSetShown && a.test == "red-sea-nitrate" && a.value == 0);
+  CHECK(ui.screen(t).menu[0].value == "[ ]");
+  ui.input(UiInput::kBack, t);  // hold: out of the menu
+  CHECK(ui.state() == UiState::kIdle && ui.on_menu_entry());
+  ui.input(UiInput::kNext, t);
+  ui.input(UiInput::kNext, t);
+  CHECK(ui.selected() == "red-sea-nitrite");
+  CHECK(!ui.select("colombo-marine-iodine") || ui.selected() == "colombo-marine-iodine");
+
+  // Sound, sleep
+  ui.input(UiInput::kPrevious, t);
+  ui.input(UiInput::kPrevious, t);
+  ui.input(UiInput::kPrevious, t);
+  CHECK(ui.on_menu_entry());
+  ui.input(UiInput::kOk, t);
+  menu_pick(ui, "Settings", t);
+  a = menu_pick(ui, "Sound", t);
+  CHECK(a.kind == UiAction::kSetSound && a.value == 0 && ui.screen(t).line == "Off");
+  menu_pick(ui, "Sleep after", t);
+  CHECK(ui.screen(t).header == "SLEEP AFTER");
+  a = menu_pick(ui, "10 min", t);
+  CHECK(a.kind == UiAction::kSetSleep && a.value == 600);
+  CHECK(ui.screen(t).header == "SETTINGS" && ui.screen(t).line == "10 min");
+
+  // Calibration: done on the page, the screen tells where
+  menu_pick(ui, "Calibration", t);
+  menu_pick(ui, "Colombo I", t);
+  CHECK(ui.state() == UiState::kResult && ui.screen(t).header == "CALIBRATE");
+  CHECK(ui.screen(t).line == "on 192.168.1.50");
+  ui.input(UiInput::kOk, t);
+  CHECK(ui.state() == UiState::kMenu && ui.screen(t).header == "CALIBRATION");
+
+  // Network: information only
+  ui.input(UiInput::kTimer, t);
+  menu_pick(ui, "Network", t);
+  CHECK(ui.screen(t).menu[0].text == "IP" && ui.screen(t).menu[0].value == "192.168.1.50");
+  CHECK(!ui.screen(t).menu[0].active);
+  CHECK(ui.input(UiInput::kOk, t).kind == UiAction::kNone && ui.state() == UiState::kMenu);
+}
+
+TEST(ui_menu_timers_results_power) {
+  TimerQueue q;
+  Ui ui;
+  ui.set_timers(&q);
+  ui.set_tests(ui_tests());
+  ui.set_menu(true);
+  UiInfo info;
+  info.can_power_off = true;
+  info.queued = 1;
+  ui.set_info(info);
+  uint64_t t = 0;
+  ui.input(UiInput::kPrevious, t);
+  ui.input(UiInput::kOk, t);
+
+  // Only tests with a reaction time can start one
+  menu_pick(ui, "Timers", t);
+  CHECK(menu_texts(ui, t) == (std::vector<std::string>{"Start...", "< Back"}));
+  menu_pick(ui, "Start...", t);
+  CHECK(menu_texts(ui, t) == (std::vector<std::string>{"Red Sea NO3", "Colombo I", "< Back"}));
+  CHECK(ui.screen(t).menu[0].value == "9:00");
+  UiAction a = menu_pick(ui, "Colombo I", t);
+  CHECK(a.kind == UiAction::kStartTimer && a.test == "colombo-marine-iodine");
+  CHECK(ui.state() == UiState::kIdle && ui.selected() == "colombo-marine-iodine");
+  q.start(a.test, 1200, t);
+
+  // A running timer: OK on it cancels it
+  for (int i = 0; i < 3 && !ui.on_menu_entry(); ++i)
+    ui.input(UiInput::kNext, t);
+  CHECK(ui.on_menu_entry());
+  ui.input(UiInput::kOk, t);
+  CHECK(ui.screen(t).menu[1].value == "1");
+  menu_pick(ui, "Timers", t);
+  t += 60 * 1000;
+  CHECK(ui.screen(t).menu[0].text == "I" && ui.screen(t).menu[0].value == "19:00");
+  a = ui.input(UiInput::kOk, t);
+  CHECK(a.kind == UiAction::kCancelTimer && a.test == "colombo-marine-iodine");
+  q.cancel(a.test);
+  ui.input(UiInput::kTimer, t);
+
+  // Results: send what waits
+  menu_pick(ui, "Results", t);
+  a = menu_pick(ui, "Send waiting", t);
+  CHECK(a.kind == UiAction::kSendQueue);
+  ui.input(UiInput::kTimer, t);
+
+  // Power off asks first, "No" is under the cursor
+  menu_pick(ui, "Power off", t);
+  CHECK(ui.screen(t).header == "POWER OFF?" && ui.screen(t).big == "No");
+  CHECK(ui.input(UiInput::kOk, t).kind == UiAction::kNone && ui.screen(t).header == "MENU");
+  menu_pick(ui, "Power off", t);
+  a = menu_pick(ui, "Yes", t);
+  CHECK(a.kind == UiAction::kPowerOff && ui.state() == UiState::kIdle);
+
+  // No way to sleep wired: no power off
+  info.can_power_off = false;
+  ui.set_info(info);
+  ui.input(UiInput::kOk, t);  // still on the menu entry
+  CHECK(menu_texts(ui, t) == (std::vector<std::string>{"Measure", "Timers", "Results", "Settings", "< Close"}));
+}
+
+TEST(ui_menu_groups_many_tests_by_brand) {
+  TimerQueue q;
+  Ui ui;
+  ui.set_timers(&q);
+  std::vector<UiTest> tests = ui_tests();
+  tests.push_back(ui_test("red-sea-phosphate", "PO4", "Red Sea Phosphate", 0, "Red Sea"));
+  tests.push_back(ui_test("red-sea-kh", "KH", "Red Sea KH", 0, "Red Sea"));
+  tests.push_back(ui_test("salifert-ca", "Ca", "Salifert Calcium", 0, "Salifert"));
+  tests.push_back(ui_test("salifert-mg", "Mg", "Salifert Magnesium", 0, "Salifert"));
+  tests.back().calibrated = false;  // not measurable, still in the calibration list
+  tests[0].last = "7.4 ppm";
+  tests[0].last_at = 1000000;
+  ui.set_tests(tests);
+  ui.set_menu(true);
+  UiInfo info;
+  info.now = 1000000 + 3 * 86400;
+  ui.set_info(info);
+  uint64_t t = 0;
+  ui.input(UiInput::kPrevious, t);
+  ui.input(UiInput::kOk, t);
+
+  menu_pick(ui, "Measure", t);
+  CHECK(menu_texts(ui, t) == (std::vector<std::string>{"Auto", "Red Sea", "Colombo", "Salifert", "< Back"}));
+  CHECK(ui.screen(t).menu[1].value == "4" && ui.screen(t).menu[3].value == "1");
+  menu_pick(ui, "Red Sea", t);
+  CHECK(ui.screen(t).header == "Red Sea");
+  CHECK(menu_texts(ui, t) == (std::vector<std::string>{"NO3", "NO2", "PO4", "KH", "< Back"}));
+  UiAction a = menu_pick(ui, "PO4", t);
+  CHECK(a.kind == UiAction::kMeasure && a.test == "red-sea-phosphate");
+
+  ui.input(UiInput::kNext, t);
+  while (!ui.on_menu_entry())
+    ui.input(UiInput::kNext, t);
+  ui.input(UiInput::kOk, t);
+  menu_pick(ui, "Settings", t);
+  menu_pick(ui, "Calibration", t);
+  menu_pick(ui, "Salifert", t);
+  CHECK(ui.screen(t).menu[0].value == "ok" && ui.screen(t).menu[1].value == "--");
+  ui.input(UiInput::kBack, t);
+
+  // Last values, with their age
+  ui.input(UiInput::kOk, t);
+  menu_pick(ui, "Results", t);
+  menu_pick(ui, "Last values", t);
+  CHECK(menu_texts(ui, t) == (std::vector<std::string>{"NO3", "< Back"}));
+  CHECK(ui.screen(t).menu[0].value == "7.4 ppm 3d");
+  CHECK(format_age(1000, 1000 + 90 * 86400) == "3mo" && format_age(0, 5).empty());
+}
 
 TEST(zip_reads_catalog_entries) {
   for (const char *name : {"water_test.red-sea-nitrate.zip", "water_test.colombo-marine-kh.zip"}) {

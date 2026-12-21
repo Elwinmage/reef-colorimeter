@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "analysis.h"
 #include "image.h"
@@ -107,6 +108,9 @@ struct Settings {
   float empty_de = 3.0f;
   // Sled switch: 0 = never measures by itself, 1 = when a vial is ready, 2 = each time the sled closes
   int auto_measure = 1;
+  // Buttons and screen
+  std::vector<std::string> hidden_tests;  // left out of the buttons and of the menu lists ("My tests")
+  int sleep_after_s = -1;                 // idle seconds before deep sleep: -1 = the YAML's value, 0 = never
 };
 
 }  // namespace rc

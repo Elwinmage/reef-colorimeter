@@ -334,11 +334,23 @@ toetsenbordschakelaars aan GPIO's voelen hetzelfde aan.
 
 ### 3.5 Accu en opladen
 
-Op accu gaat het apparaat overal mee. Het pakket `battery` meldt het
-laadniveau en laat het apparaat na vijf minuten zonder activiteit slapen
-(`sleep_after`); knop A wekt het, dus er is minstens één knop of de draaiknop
-nodig. Het slaapt nooit zolang een timer loopt of een buisje wacht. Timers
-overleven geen herstart.
+Op een accu gaat het apparaat overal heen. Het pakket `battery` meldt het
+accuniveau en brengt de diepe slaap mee (pakket `sleep`): het apparaat slaapt
+na vijf minuten zonder activiteit (`sleep_after`, te wijzigen in het menu,
+*Settings > Sleep after*, of op de pagina), als in het menu *Power off* wordt
+gekozen en als de accu leeg is (`battery_empty`, 3,35 V). Knop A (het indrukken
+van de draaiknop) wekt het, dus er is minstens één knop of de draaiknop nodig,
+op een RTC-pin (GPIO0 tot GPIO21). Uit zichzelf slaapt het nooit tijdens een
+meting, een timer, een wachtend flesje, een vraag op het scherm of met het menu
+open. *Power off* laat het toch slapen, na bevestiging: lopende timers gaan
+verloren, zoals bij elke herstart. Het pakket `sleep` alleen geeft de diepe
+slaap zonder accuniveau.
+
+In slaap verbruikt de ESP32-S3 zo'n tien µA en is het scherm uit, maar wat
+gevoed blijft, verbruikt door: de voedings-LED van het bord, die van een
+relaismodule, de step-up, de regelaar van het scherm (enkele mA in totaal).
+Voor een apparaat dat weken opgeborgen ligt: onderbreek de accu met een
+schakelaar.
 
 ![Onder het dek](../img/top-deck-inside.png)
 
@@ -743,6 +755,44 @@ het resultaat zoals voorheen.
 Status-led: uit, niets te doen; blauw, meting bezig; geel pulserend, een
 buisje is klaar; paars pulserend, een vraag: welke test? of deze dosis
 toepassen?; groen, oranje, rood: resultaat `ok`, `warning`, `error`.
+
+### Het menu
+
+De lijst met tests eindigt met **MENU**; **OK** opent het. In het menu:
+
+| | 1 knop | 2 knoppen | 3 knoppen | draaiknop |
+|---|---|---|---|---|
+| Volgende / vorige regel | kort | A kort | A kort / A lang | draaien |
+| Openen, uitvoeren | lang (0,7 s) | B kort | B kort | indrukken |
+| Eén niveau terug | dubbel | B lang | C | lang indrukken |
+| Menu verlaten | 3 s | A lang | B lang | 3 s |
+
+Het sluit vanzelf na een minuut zonder knop.
+
+![Pagina's van het menu](../img/screen-menu.png)
+
+```
+MENU
+├─ Measure        Auto, daarna de tests (per merk gegroepeerd boven 5)
+├─ Timers         lopende (OK = annuleren), Start... om er een te starten
+├─ Results        Send waiting · Dose to confirm · Last values
+├─ Settings
+│  ├─ My tests     [x] / [ ]
+│  ├─ Calibration  leeftijd van de kalibratie, ! na een jaar
+│  ├─ Sound        On / Off
+│  ├─ Sleep after  Never, 1-30 min, 1 h   (sleep / battery)
+│  ├─ Network      IP, Wi-Fi, Home Assistant
+│  └─ System       versie, Restart
+└─ Power off      diepe slaap, na bevestiging (sleep / battery)
+```
+
+*My tests* haalt een test uit de knoppen en het menu zonder zijn kalibratie
+aan te raken; de pagina stelt het ook in (*Settings*, kolom *On the
+device*). *Results > Send waiting* stuurt meteen de waarden die op Home
+Assistant wachten, *Dose to confirm* opent de vraag van de pomp opnieuw. Een
+kalibratie zet de kleurvlakken op een foto: het menu geeft alleen het adres
+van de pagina. *Sleep after* en *Power off* zijn er alleen met het pakket
+`sleep` of `battery`. De teksten van het scherm zijn Engels.
 
 ## 7. Home Assistant
 

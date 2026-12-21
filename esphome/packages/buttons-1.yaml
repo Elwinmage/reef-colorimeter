@@ -3,6 +3,9 @@
 #   double press    start / stop the reaction timer of the test shown
 #   long press      measure (or confirm the test when the device asks)
 #   hold 3 s        back (drop a question, dismiss a waiting vial, back to AUTO)
+# The list of tests ends with MENU, opened by the measure input. In the menu:
+# next / previous move, measure opens or does, the timer input goes one
+# level up, back leaves the menu.
 binary_sensor:
   - platform: gpio
     id: button_a

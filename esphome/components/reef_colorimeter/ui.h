@@ -7,6 +7,11 @@
 // After a result, Home Assistant may answer with the dose a dosing pump
 // proposes: OK on the result opens the question "apply this dose?", OK again
 // says yes, any other button says no.
+//
+// With the menu switched on, the list of tests ends with a MENU entry: OK
+// opens a list of pages (measure, timers, results, settings, power off). In
+// the menu: next/previous move, OK opens or does, timer goes back one level,
+// back leaves the menu.
 #pragma once
 
 #include <cstdint>
@@ -19,13 +24,33 @@ namespace colorcore {
 
 enum class UiInput { kNext, kPrevious, kOk, kTimer, kBack };
 
-enum class UiState { kIdle, kMeasuring, kChoose, kResult, kConfirm };
+enum class UiState { kIdle, kMeasuring, kChoose, kResult, kConfirm, kMenu };
 
 struct UiTest {
   std::string id;
   std::string label;    // short, shown large: "NO3"
   std::string name;     // "Red Sea Nitrate"
   uint32_t wait_s = 0;  // reaction time, 0 = none known
+  // For the menu
+  std::string brand;           // "Red Sea": groups the tests
+  bool calibrated = true;      // can be measured
+  bool shown = true;           // in the user's list of tests ("My tests")
+  uint32_t calibrated_at = 0;  // UNIX time of the calibration, 0 = unknown
+  std::string last;            // last value with its unit: "7.4 ppm"
+  uint32_t last_at = 0;        // UNIX time of the last value, 0 = unknown
+};
+
+// What the menu shows besides the tests, refreshed by the firmware
+struct UiInfo {
+  size_t queued = 0;           // values waiting for Home Assistant
+  bool sound = true;
+  bool can_power_off = false;  // a way to sleep is wired (deep sleep)
+  int sleep_after_s = 0;       // 0 = never by itself
+  std::string ip;              // empty when not connected
+  std::string network;         // Wi-Fi name, "hotspot", "none"
+  bool ha = false;             // Home Assistant connected
+  std::string version;
+  uint32_t now = 0;            // UNIX time, 0 = unknown
 };
 
 struct UiAction {
@@ -38,8 +63,23 @@ struct UiAction {
     kDiscard,
     kApplyDose,    // yes to a proposed dose
     kDeclineDose,  // no: nothing is sent to the pump
+    // From the menu
+    kSendQueue,    // send the values waiting for Home Assistant
+    kSetShown,     // test in or out of the user's list: value 1 or 0
+    kSetSound,     // value 1 or 0
+    kSetSleep,     // value: seconds before sleeping, 0 = never
+    kRestart,
+    kPowerOff,     // deep sleep until the button is pressed
   } kind = kNone;
   std::string test;  // "auto" or a test id; the id of the proposal for a dose
+  int value = 0;
+};
+
+// A line of the menu as the screen shows it
+struct UiMenuLine {
+  std::string text;
+  std::string value;    // right-aligned: "On", "5 min", "[x]"
+  bool active = true;   // false: information only
 };
 
 struct UiResult {
@@ -69,15 +109,27 @@ struct UiScreen {
   // The same in two short lines, beside `big`, for a 128x32 screen
   std::string side1, side2;
   bool alert = false;  // a vial is waiting to be read
+  // In the menu: every line of the page and the one under the cursor
+  // (header = title, big = that line, line = its value, footer = "2/5")
+  std::vector<UiMenuLine> menu;
+  int cursor = -1;
 };
 
 class Ui {
  public:
   static constexpr const char *kAuto = "auto";
+  // The entry that opens the menu, after the tests (never a test id)
+  static constexpr const char *kMenu = "#menu";
+  // At most this many tests in a list before they are grouped by brand
+  static constexpr size_t kFlatMax = 5;
 
   // Calibrated tests; "auto" is always the first choice. Keeps the selection when it still exists.
   void set_tests(std::vector<UiTest> tests);
   void set_timers(const TimerQueue *timers) { this->timers_ = timers; }
+  // Adds the MENU entry after the tests (off by default)
+  void set_menu(bool on);
+  void set_info(const UiInfo &info) { this->info_ = info; }
+  const UiInfo &info() const { return this->info_; }
 
   UiAction input(UiInput in, uint64_t now_ms);
 
@@ -99,14 +151,57 @@ class Ui {
 
   UiScreen screen(uint64_t now_ms) const;
   UiState state() const { return this->state_; }
-  const std::string &selected() const { return this->selected_; }
+  // The test selected: "auto" while the cursor is on the MENU entry
+  const std::string &selected() const;
+  bool on_menu_entry() const { return this->selected_ == kMenu; }
   bool select(const std::string &id);
   const std::vector<std::string> &candidates() const { return this->candidates_; }
 
   // A result or a message goes back to the selection after this long
   void set_result_timeout(uint32_t seconds) { this->result_timeout_s_ = seconds; }
+  // The menu closes after this long without a button
+  void set_menu_timeout(uint32_t seconds) { this->menu_timeout_s_ = seconds; }
 
  protected:
+  enum class Page {
+    kRoot,
+    kMeasure,
+    kTimers,
+    kStartTimer,
+    kResults,
+    kLastValues,
+    kSettings,
+    kMyTests,
+    kCalibration,
+    kSleep,
+    kNetwork,
+    kSystem,
+    kConfirmOff,
+    kConfirmRestart,
+  };
+  // What OK on a line does
+  enum class Do { kNone, kOpen, kBack, kMeasure, kStartTimer, kCancelTimer, kSendQueue, kDose, kToggleShown,
+                  kCalibration, kSound, kSleep, kRestart, kPowerOff };
+  struct Item {
+    UiMenuLine line;
+    Do what = Do::kNone;
+    Page page = Page::kRoot;  // kOpen
+    std::string arg;          // brand (kOpen), test id
+    int value = 0;
+  };
+  struct Level {
+    Page page;
+    std::string brand;  // a test list restricted to one brand
+    size_t cursor = 0;
+  };
+
+  std::vector<Item> items_(const Level &level, uint64_t now_ms) const;
+  std::string title_(const Level &level) const;
+  void add_tests_(std::vector<Item> &items, Page page, const std::string &brand) const;
+  bool test_in_(Page page, const UiTest &t) const;
+  std::string age_(uint32_t at) const;
+  UiAction menu_input_(UiInput in, uint64_t now_ms);
+  void close_menu_();
   const UiTest *test_(const std::string &id) const;
   std::vector<std::string> choices_() const;
   void move_(int step);
@@ -124,6 +219,15 @@ class Ui {
   std::string dose_hint_, dose_short_hint_;
   uint64_t result_at_ms_{0};
   uint32_t result_timeout_s_{120};
+  bool menu_on_{false};
+  UiInfo info_;
+  std::vector<Level> menu_;     // pages opened, the last one shown
+  bool back_to_menu_{false};    // the notice on the screen came from the menu
+  uint64_t menu_at_ms_{0};
+  uint32_t menu_timeout_s_{60};
 };
+
+// "9d", "3mo", "today"; empty when a time is unknown
+std::string format_age(uint32_t at, uint32_t now);
 
 }  // namespace colorcore

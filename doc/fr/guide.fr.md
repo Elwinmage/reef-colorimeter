@@ -326,10 +326,23 @@ clavier câblés directement donnent le même confort.
 ### 3.5 Batterie et recharge
 
 Sur batterie, le boîtier se pose n'importe où. Le paquet `battery` donne le
-niveau de l'accu et endort le boîtier après 5 minutes sans activité
-(`sleep_after`) ; le bouton A le réveille, il faut donc au moins un bouton ou
-la molette. Il ne s'endort jamais pendant qu'une minuterie tourne ou qu'une
-fiole attend. Les minuteries ne survivent pas à un redémarrage.
+niveau de l'accu et inclut la mise en veille (paquet `sleep`) : le boîtier
+s'endort après 5 minutes sans activité (`sleep_after`, modifiable dans le menu,
+*Settings > Sleep after*, ou sur la page), quand on choisit *Power off* dans le
+menu, et quand l'accu est vide (`battery_empty`, 3,35 V). Le bouton A (le
+poussoir de la molette) le réveille : il faut donc au moins un bouton ou la
+molette, sur une broche RTC (GPIO0 à GPIO21). De lui-même, il ne s'endort
+jamais pendant une mesure, une minuterie, une fiole qui attend, une question à
+l'écran ou avec le menu ouvert. *Power off* l'endort quand même, après
+confirmation : les minuteries en cours sont perdues, comme à chaque
+redémarrage. Le paquet `sleep` seul donne la mise en veille sans la mesure de
+l'accu.
+
+En veille, l'ESP32-S3 consomme une dizaine de µA et l'écran est éteint, mais ce
+qui reste alimenté continue de consommer : la LED d'alimentation de la carte,
+celle d'un module relais, l'élévateur, le régulateur de l'écran (quelques mA en
+tout). Pour un boîtier rangé plusieurs semaines, coupez l'accu par un
+interrupteur.
 
 ![Sous le pont](../img/top-deck-inside.png)
 
@@ -766,6 +779,44 @@ Assistant. S'il n'y a rien à répondre (`dose 2.1 confirmed`,
 `suspect: test again`, ou aucune pompe sur cette chimie), n'importe quel
 bouton acquitte le résultat comme avant. Les textes de l'écran sont en
 anglais.
+
+### Le menu
+
+La liste des tests se termine par **MENU** ; **OK** l'ouvre. Dans le menu :
+
+| | 1 bouton | 2 boutons | 3 boutons | molette |
+|---|---|---|---|---|
+| Ligne suivante / précédente | appui court | A court | A court / A long | tourner |
+| Ouvrir, faire | appui long (0,7 s) | B court | B court | appui |
+| Remonter d'un niveau | double appui | B long | C | appui long |
+| Quitter le menu | 3 s | A long | B long | 3 s |
+
+Il se ferme seul après une minute sans bouton.
+
+![Pages du menu](../img/screen-menu.png)
+
+```
+MENU
+├─ Measure        Auto, puis les tests (groupés par marque au-delà de 5)
+├─ Timers         en cours (OK = annuler), Start... pour en lancer une
+├─ Results        Send waiting · Dose to confirm · Last values
+├─ Settings
+│  ├─ My tests     [x] / [ ]
+│  ├─ Calibration  âge de l'étalonnage, ! au-delà d'un an
+│  ├─ Sound        On / Off
+│  ├─ Sleep after  Never, 1-30 min, 1 h   (sleep / battery)
+│  ├─ Network      IP, Wi-Fi, Home Assistant
+│  └─ System       version, Restart
+└─ Power off      veille profonde, après confirmation (sleep / battery)
+```
+
+*My tests* retire un test des boutons et du menu sans toucher à son
+étalonnage ; la page le règle aussi (*Réglages*, colonne *Sur le boîtier*).
+*Results > Send waiting* envoie tout de suite les valeurs qui attendent Home
+Assistant, *Dose to confirm* rouvre la question de la pompe. L'étalonnage
+demande de placer les pastilles sur une photo : le menu indique seulement
+l'adresse de la page. *Sleep after* et *Power off* n'apparaissent qu'avec le
+paquet `sleep` ou `battery`. Les textes de l'écran sont en anglais.
 
 ### LED d'état
 

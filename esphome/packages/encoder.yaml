@@ -1,8 +1,16 @@
 # Rotary encoder with push button (EC11, KY-040), instead of the buttons:
-#   turn            next / previous test
-#   press           measure / confirm
+#   turn            next / previous test (the list ends with MENU)
+#   press           measure / confirm; on MENU: open the menu
 #   long press      start / stop the reaction timer
 #   hold 3 s        back
+# In the menu:
+#   turn            move
+#   press           open / do
+#   long press      one level up
+#   hold 3 s        leave the menu
+#
+# The push button is button A: with sleep.yaml (or battery.yaml) it wakes the
+# device up, so it must be on an RTC pin (GPIO0 to GPIO21).
 #
 # Wiring: the middle pin of the three (C) to GND, the two others (A, B) to
 # encoder_a_pin and encoder_b_pin; the two pins of the other side are the

@@ -1,0 +1,45 @@
+# Deep sleep: "Power off" in the menu, and by itself after some idle time.
+# Button A (the push of the rotary encoder) wakes the device up: a buttons-*
+# or encoder package is needed, and button_a_pin must be an RTC pin of the
+# ESP32-S3 (GPIO0 to GPIO21; GPIO1 on the Freenove board, GPIO2 on the XIAO).
+#
+# It never sleeps by itself while a measurement, a reaction timer, a vial
+# waiting to be read, a question on the screen or an answer of Home Assistant
+# is pending, nor while the menu is open. "Power off" in the menu asks first,
+# and says that the running timers are lost.
+#
+# The idle time can be changed from the menu (Settings > Sleep after) and
+# from the page; this value is the one used until then. 0 = never by itself.
+#
+# Asleep, the ESP32-S3 itself draws about 10 uA, but what stays powered goes
+# on drawing: the power LED of the board, the LED of a relay module, the
+# booster of a battery board, the regulator of the screen (a few mA in all).
+substitutions:
+  sleep_after: "300"
+
+# Button A is also the wake-up pin
+binary_sensor:
+  - id: !extend button_a
+    pin:
+      allow_other_uses: true
+
+deep_sleep:
+  id: sleeper
+  wakeup_pin:
+    number: ${button_a_pin}
+    inverted: true
+    allow_other_uses: true   # also button A
+    mode:
+      input: true
+      pullup: true
+
+reef_colorimeter:
+  id: colorimeter
+  sleep_after: ${sleep_after}s
+  on_sleep:
+    - logger.log:
+        format: "Deep sleep (%s), button A wakes up"
+        args: [reason.c_str()]
+    # Leaves the "SLEEP" screen up for a moment (the screen redraws every 500 ms)
+    - delay: 1s
+    - deep_sleep.enter: sleeper

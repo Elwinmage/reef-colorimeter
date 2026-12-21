@@ -329,11 +329,23 @@ cableados a GPIO dan la misma sensación.
 
 ### 3.5 Batería y carga
 
-Con batería el aparato va a cualquier parte. El paquete `battery` informa del
-nivel y pone el aparato en reposo tras cinco minutos sin actividad
-(`sleep_after`); el botón A lo despierta, así que hace falta al menos un botón
-o el mando. Nunca duerme mientras corre un temporizador o espera un vial. Los
-temporizadores no sobreviven a un reinicio.
+Con batería, el aparato va a cualquier sitio. El paquete `battery` da el nivel
+de la batería e incluye el sueño profundo (paquete `sleep`): el aparato se
+duerme tras cinco minutos sin actividad (`sleep_after`, se cambia en el menú,
+*Settings > Sleep after*, o en la página), cuando se elige *Power off* en el
+menú y cuando la batería está vacía (`battery_empty`, 3,35 V). El botón A (la
+pulsación del mando giratorio) lo despierta, así que hace falta al menos un
+botón o el mando, en un pin RTC (GPIO0 a GPIO21). Por sí solo nunca se duerme
+durante una medida, un temporizador, un vial que espera, una pregunta en la
+pantalla o con el menú abierto. *Power off* lo duerme de todos modos, tras
+confirmar: los temporizadores en curso se pierden, como en cada reinicio. El
+paquete `sleep` solo da el sueño profundo sin el nivel de la batería.
+
+Dormido, el ESP32-S3 consume unos diez µA y la pantalla está apagada, pero lo
+que sigue alimentado sigue consumiendo: el LED de alimentación de la placa, el
+de un módulo de relé, el elevador, el regulador de la pantalla (unos pocos mA
+en total). Para un aparato guardado durante semanas, corte la batería con un
+interruptor.
 
 ![Bajo la bandeja](../img/top-deck-inside.png)
 
@@ -731,6 +743,44 @@ ese parámetro), cualquier botón acusa recibo del resultado como antes.
 LED de estado: apagado, nada que hacer; azul, midiendo; amarillo latiendo, un
 vial está listo; morado latiendo, una pregunta: ¿qué test? o ¿aplicar esta
 dosis?; verde, naranja, rojo: resultado `ok`, `warning`, `error`.
+
+### El menú
+
+La lista de tests termina con **MENU**; **OK** lo abre. En el menú:
+
+| | 1 botón | 2 botones | 3 botones | mando |
+|---|---|---|---|---|
+| Línea siguiente / anterior | pulsación corta | A corto | A corto / A largo | girar |
+| Abrir, hacer | pulsación larga (0,7 s) | B corto | B corto | pulsar |
+| Subir un nivel | doble pulsación | B largo | C | pulsación larga |
+| Salir del menú | 3 s | A largo | B largo | 3 s |
+
+Se cierra solo tras un minuto sin pulsar.
+
+![Páginas del menú](../img/screen-menu.png)
+
+```
+MENU
+├─ Measure        Auto, luego los tests (agrupados por marca a partir de 6)
+├─ Timers         en curso (OK = cancelar), Start... para lanzar uno
+├─ Results        Send waiting · Dose to confirm · Last values
+├─ Settings
+│  ├─ My tests     [x] / [ ]
+│  ├─ Calibration  antigüedad de la calibración, ! pasado un año
+│  ├─ Sound        On / Off
+│  ├─ Sleep after  Never, 1-30 min, 1 h   (sleep / battery)
+│  ├─ Network      IP, Wi-Fi, Home Assistant
+│  └─ System       versión, Restart
+└─ Power off      sueño profundo, tras confirmar (sleep / battery)
+```
+
+*My tests* quita un test de los botones y del menú sin tocar su calibración;
+la página también lo ajusta (*Settings*, columna *On the device*).
+*Results > Send waiting* envía en el acto los valores que esperan a Home
+Assistant, *Dose to confirm* vuelve a abrir la pregunta de la bomba. Una
+calibración coloca las muestras sobre una foto: el menú solo indica la
+dirección de la página. *Sleep after* y *Power off* solo aparecen con el
+paquete `sleep` o `battery`. Los textos de la pantalla están en inglés.
 
 ## 7. Home Assistant
 

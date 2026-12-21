@@ -325,11 +325,22 @@ dają to samo odczucie.
 
 ### 3.5 Akumulator i ładowanie
 
-Na akumulatorze urządzenie pójdzie wszędzie. Pakiet `battery` podaje poziom
-naładowania i usypia urządzenie po pięciu minutach bezczynności
-(`sleep_after`); przycisk A je budzi, więc potrzebny jest co najmniej jeden
-przycisk albo pokrętło. Nigdy nie zasypia, gdy działa licznik albo czeka
-fiolka. Liczniki nie przetrwają restartu.
+Na akumulatorze urządzenie stanie wszędzie. Pakiet `battery` podaje poziom
+akumulatora i dołącza głęboki sen (pakiet `sleep`): urządzenie zasypia po
+pięciu minutach bezczynności (`sleep_after`, do zmiany w menu, *Settings >
+Sleep after*, lub na stronie), po wybraniu w menu *Power off* oraz gdy
+akumulator jest rozładowany (`battery_empty`, 3,35 V). Budzi je przycisk A
+(wciśnięcie pokrętła), więc potrzebny jest co najmniej jeden przycisk lub
+pokrętło, na pinie RTC (od GPIO0 do GPIO21). Samo nigdy nie zasypia w trakcie
+pomiaru, odliczania, gdy czeka fiolka, gdy na ekranie jest pytanie ani przy
+otwartym menu. *Power off* usypia je mimo to, po potwierdzeniu: trwające
+odliczania przepadają, jak przy każdym restarcie. Sam pakiet `sleep` daje
+głęboki sen bez pomiaru akumulatora.
+
+Podczas snu ESP32-S3 pobiera około dziesięciu µA, a ekran jest wyłączony, ale
+to, co pozostaje zasilone, nadal pobiera prąd: dioda zasilania płytki, dioda
+modułu przekaźnika, przetwornica, stabilizator ekranu (łącznie kilka mA).
+Jeśli urządzenie ma leżeć tygodniami, odłącz akumulator wyłącznikiem.
 
 ![Pod pokładem](../img/top-deck-inside.png)
 
@@ -725,6 +736,44 @@ Dioda stanu: wyłączona, nic do zrobienia; niebieska, pomiar; pulsująca
 żółta, fiolka jest gotowa; pulsująca fioletowa, pytanie: który test? albo
 zastosować tę dawkę?; zielona, pomarańczowa, czerwona: wynik `ok`, `warning`,
 `error`.
+
+### Menu
+
+Lista testów kończy się pozycją **MENU**; **OK** je otwiera. W menu:
+
+| | 1 przycisk | 2 przyciski | 3 przyciski | pokrętło |
+|---|---|---|---|---|
+| Następna / poprzednia linia | krótko | A krótko | A krótko / A długo | obrót |
+| Otwórz, wykonaj | długo (0,7 s) | B krótko | B krótko | wciśnięcie |
+| Poziom wyżej | podwójnie | B długo | C | długie wciśnięcie |
+| Wyjście z menu | 3 s | A długo | B długo | 3 s |
+
+Zamyka się samo po minucie bez naciśnięcia.
+
+![Strony menu](../img/screen-menu.png)
+
+```
+MENU
+├─ Measure        Auto, potem testy (powyżej 5 pogrupowane według marki)
+├─ Timers         trwające (OK = anuluj), Start... aby uruchomić
+├─ Results        Send waiting · Dose to confirm · Last values
+├─ Settings
+│  ├─ My tests     [x] / [ ]
+│  ├─ Calibration  wiek kalibracji, ! po roku
+│  ├─ Sound        On / Off
+│  ├─ Sleep after  Never, 1-30 min, 1 h   (sleep / battery)
+│  ├─ Network      IP, Wi-Fi, Home Assistant
+│  └─ System       wersja, Restart
+└─ Power off      głęboki sen, po potwierdzeniu (sleep / battery)
+```
+
+*My tests* usuwa test z przycisków i z menu, nie ruszając jego kalibracji;
+strona też to ustawia (*Settings*, kolumna *On the device*). *Results >
+Send waiting* od razu wysyła wartości czekające na Home Assistant, *Dose to
+confirm* ponownie otwiera pytanie pompy. Kalibracja wymaga ułożenia pól
+koloru na zdjęciu: menu podaje tylko adres strony. *Sleep after* i *Power
+off* są dostępne tylko z pakietem `sleep` lub `battery`. Teksty ekranu są po
+angielsku.
 
 ## 7. Home Assistant
 

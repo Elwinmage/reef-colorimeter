@@ -215,6 +215,7 @@ pre { white-space:pre-wrap; word-break:break-all; font-size:12px; background:var
       <label><span data-i18n="reminder_s"></span><input id="reminder_s" type="number" min="0" max="3600"></label>
       <label><span data-i18n="reminder_count"></span><input id="reminder_count" type="number" min="0" max="100"></label>
       <label class="check"><input type="checkbox" id="sound"> <span data-i18n="sound"></span></label>
+      <label id="sleep_row"><span data-i18n="sleep_after"></span><input id="sleep_after_s" type="number" min="-1" max="86400"></label>
     </div>
   </div>
   <div class="card">
@@ -331,6 +332,7 @@ const T = {
     ha_on:"Home Assistant connecté.", ha_off:"Home Assistant non connecté : les valeurs sont gardées et envoyées à la reconnexion.",
     wait_help:"Temps d'attente de chaque test entre le dernier réactif et la lecture. Laissez vide pour garder celui du catalogue.", wait_catalog:"Catalogue", wait_mine:"Le mien (s)",
     reminder_s:"Rappel toutes les (s)", reminder_count:"Nombre de rappels", sound:"Sons",
+    sleep_after:"Veille après (s ; 0 = jamais, -1 = valeur du YAML)", shown_col:"Sur le boîtier",
     measure_settings:"Mesure", buttons_title:"Boutons et écran", buttons_help:"Ce que montre le petit écran, et les boutons du boîtier (pour essayer sans les avoir câblés).",
     update_help:"Le câblage (écran, boutons, buzzer, batterie) et les mises à jour du firmware se règlent dans ESPHome.", open:"Ouvrir",
     checks:"Vérifications", stability_s:"Relire après (s, 0 = non)", stability_de:"Couleur stable : écart maximum", empty_de:"Chambre vide : écart minimum (0 = non)",
@@ -400,6 +402,7 @@ const T = {
     ha_on:"Home Assistant connected.", ha_off:"Home Assistant not connected: values are kept and sent when it comes back.",
     wait_help:"Waiting time of each test between the last reagent and the reading. Leave empty to keep the one of the catalog.", wait_catalog:"Catalog", wait_mine:"Mine (s)",
     reminder_s:"Remind every (s)", reminder_count:"Number of reminders", sound:"Sounds",
+    sleep_after:"Sleep after (s; 0 = never, -1 = value of the YAML)", shown_col:"On the device",
     measure_settings:"Measurement", buttons_title:"Buttons and screen", buttons_help:"What the small screen shows, and the buttons of the device (to try them before wiring).",
     update_help:"Wiring (screen, buttons, buzzer, battery) and firmware updates are set in ESPHome.", open:"Open",
     checks:"Checks", stability_s:"Read again after (s, 0 = no)", stability_de:"Stable colour: largest change", empty_de:"Empty chamber: smallest difference (0 = no)",
@@ -1012,7 +1015,7 @@ $("c_sync").onclick = () => busy($("c_sync"), async () => {
 // ------------------------------------------------------------------ settings
 const FIELDS = ["aquarium", "auto_send", "send_warnings", "frames", "swap_rb", "warmup_ms", "hold_s", "identify_margin",
   "reminder_s", "reminder_count", "sound", "catalog_manifest_url", "catalog_interval_h", "debug_keep",
-  "archive_keep", "stability_s", "stability_de", "empty_de", "auto_measure"];
+  "archive_keep", "stability_s", "stability_de", "empty_de", "auto_measure", "sleep_after_s"];
 const THRESHOLDS = ["drift_warn", "drift_max", "fit_max", "residual_warn", "residual_max", "spread_warn"];
 function setField(id, v) { const e = $(id); if (e.type === "checkbox") e.checked = !!v; else e.value = v == null ? "" : v; }
 function val(id) { const e = $(id); return e.type === "checkbox" ? e.checked : (e.type === "number" || e.tagName === "SELECT" ? Number(e.value) : e.value); }
@@ -1023,8 +1026,12 @@ async function loadConfig() {
   THRESHOLDS.forEach(k => setField("th_" + k, c.thresholds[k]));
   setField("light_level", Math.round(c.light_level * 100));
   const d = await api("/api/tests"); TESTS = d.tests;
-  $("wait_list").innerHTML = `<tr><th>${t("test")}</th><th>${t("wait_catalog")}</th><th>${t("wait_mine")}</th></tr>` +
-    TESTS.map(x => `<tr><td>${esc(x.brand + " " + x.name)}</td><td>${x.reaction_s ? mmss(x.reaction_s) : "—"}</td><td><input type="number" min="0" max="86400" style="width:90px" data-waitfor="${esc(x.id)}" value="${(c.wait_s || {})[x.id] || ""}" placeholder="s"></td></tr>`).join("");
+  // Tests left out of the buttons and of the menu of the device
+  const hidden = c.hidden_tests || [];
+  $("wait_list").innerHTML = `<tr><th>${t("test")}</th><th>${t("wait_catalog")}</th><th>${t("wait_mine")}</th><th>${t("shown_col")}</th></tr>` +
+    TESTS.map(x => `<tr><td>${esc(x.brand + " " + x.name)}</td><td>${x.reaction_s ? mmss(x.reaction_s) : "—"}</td><td><input type="number" min="0" max="86400" style="width:90px" data-waitfor="${esc(x.id)}" value="${(c.wait_s || {})[x.id] || ""}" placeholder="s"></td><td><input type="checkbox" data-shown="${esc(x.id)}"${hidden.includes(x.id) ? "" : " checked"}></td></tr>`).join("");
+  // Only when a deep sleep is wired (sleep.yaml or battery.yaml)
+  $("sleep_row").style.display = STATUS.can_power_off ? "" : "none";
   const n = STATUS.network || {};
   $("w_state").textContent = n.connected ? `${t("wifi_on")} ${n.ssid || ""} (${n.ip})` : t("wifi_off");
   $("w_setup").style.display = n.portal ? "" : "none";
@@ -1036,6 +1043,8 @@ $("cfg_save").onclick = () => busy($("cfg_save"), async () => {
   THRESHOLDS.forEach(k => body.thresholds[k] = val("th_" + k));
   // An empty box gives the test back to the time of the catalog
   document.querySelectorAll("[data-waitfor]").forEach(e => body.wait_s[e.dataset.waitfor] = Number(e.value) || 0);
+  body.hidden_tests = [...document.querySelectorAll("[data-shown]")].filter(e => !e.checked).map(e => e.dataset.shown);
+  if (!STATUS.can_power_off) delete body.sleep_after_s;
   try {
     await api("/api/config", { body });
     msg("cfg_msg", t("saved"), "ok");

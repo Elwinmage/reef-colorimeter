@@ -434,6 +434,10 @@ void settings_to_json(const Settings &s, JsonObject o) {
   o["stability_de"] = s.stability_de;
   o["empty_de"] = s.empty_de;
   o["auto_measure"] = s.auto_measure;
+  JsonArray hidden = o["hidden_tests"].to<JsonArray>();
+  for (const auto &id : s.hidden_tests)
+    hidden.add(id);
+  o["sleep_after_s"] = s.sleep_after_s;
 }
 
 void settings_from_json(Settings &s, JsonObjectConst in) {
@@ -482,6 +486,17 @@ void settings_from_json(Settings &s, JsonObjectConst in) {
   s.stability_de = clampf(in["stability_de"] | s.stability_de, 0.2f, 20.0f);
   s.empty_de = clampf(in["empty_de"] | s.empty_de, 0.0f, 20.0f);
   s.auto_measure = std::clamp(in["auto_measure"] | s.auto_measure, 0, 2);
+  // The whole list when given
+  JsonArrayConst hidden = in["hidden_tests"];
+  if (!hidden.isNull()) {
+    s.hidden_tests.clear();
+    for (JsonVariantConst v : hidden) {
+      const std::string id = v | "";
+      if (safe_id(id) && std::find(s.hidden_tests.begin(), s.hidden_tests.end(), id) == s.hidden_tests.end())
+        s.hidden_tests.push_back(id);
+    }
+  }
+  s.sleep_after_s = std::clamp(in["sleep_after_s"] | s.sleep_after_s, -1, 24 * 3600);
 }
 
 bool load_settings(Settings &s) {

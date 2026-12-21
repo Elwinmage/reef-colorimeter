@@ -4,7 +4,7 @@
 Same texts, font and positions as ReefColorimeter::draw(); ESPHome draws the
 glyphs a little differently, the layout is the same.
 
-    python3 tools/render_screens.py        -> doc/img/screen-096.png, screen-091.png
+    python3 tools/render_screens.py        -> doc/img/screen-096.png, screen-091.png, screen-menu.png
 """
 from pathlib import Path
 
@@ -59,18 +59,87 @@ def screen(w, h, header, big, line, footer, side1, side2, alert):
     return im
 
 
+# Pages of the menu: title, "n/N", lines (text, value, active), cursor; as ReefColorimeter::draw_menu_()
+MENUS = [
+    ("MENU entry, OK opens", None),
+    ("Menu", ("MENU", "1/6", [("Measure", "", 1), ("Timers", "1", 1), ("Results", "2", 1), ("Settings", "", 1),
+                              ("Power off", "", 1), ("< Close", "", 1)], 0)),
+    ("Measure", ("MEASURE", "3/5", [("Auto", "colour", 1), ("Red Sea NO3", "", 1), ("Red Sea NO2", "", 1),
+                                    ("Colombo I", "", 1), ("< Back", "", 1)], 2)),
+    ("Settings", ("SETTINGS", "4/7", [("My tests", "3/3", 1), ("Calibration", "", 1), ("Sound", "On", 1),
+                                      ("Sleep after", "5 min", 1), ("Network", "", 1), ("System", "", 1),
+                                      ("< Back", "", 1)], 3)),
+    ("My tests", ("MY TESTS", "2/4", [("Red Sea NO3", "[x]", 1), ("Red Sea NO2", "[ ]", 1), ("Colombo I", "[x]", 1),
+                                      ("< Back", "", 1)], 1)),
+    ("Calibration: age, ! after a year", ("CALIBRATION", "1/4", [("Red Sea NO3", "12d", 1), ("Red Sea NO2", "!14mo", 1),
+                                                                  ("Colombo I", "--", 1), ("< Back", "", 1)], 0)),
+    ("Network", ("NETWORK", "4/4", [("IP", "192.168.1.50", 0), ("Wi-Fi", "Reef", 0), ("Home Assistant", "yes", 0),
+                                    ("< Back", "", 1)], 3)),
+    ("Power off? No first", ("POWER OFF?", "1/4", [("No", "", 1), ("Yes", "", 1), ("Timers are lost", "", 0),
+                                                   ("Wake: press", "", 0)], 0)),
+    ("Going to sleep", None),
+]
+
+
+def menu_screen(w, h, title, footer, lines, cursor):
+    im = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(im)
+    d.fontmode = "1"
+    row_h, y0 = 12, 0
+    if h >= 48:
+        d.text((0, 0), fit(SMALL, title, w - 28), font=SMALL, fill=255)
+        d.text((w - SMALL.getlength(footer), 0), footer, font=SMALL, fill=255)
+        d.line([0, row_h - 1, w, row_h - 1], fill=255)
+        y0 = row_h + 1
+    rows = max(1, (h - y0) // row_h)
+    n = len(lines)
+    first = max(0, min(cursor - rows + 2, max(0, n - rows)))
+    for r in range(rows):
+        if first + r >= n:
+            break
+        text, value, active = lines[first + r]
+        y = y0 + r * row_h
+        sel = first + r == cursor
+        fill = 0 if sel else 255
+        if sel:
+            d.rectangle([0, y, w, y + row_h - 1], fill=255)
+        value = fit(SMALL, value, max(w / 2, w - SMALL.getlength(text) - 10))
+        vw = SMALL.getlength(value) if value else 0
+        if value:
+            d.text((w - 2 - vw, y + 1), value, font=SMALL, fill=fill)
+        x = 2 if active else 0
+        d.text((x, y + 1), fit(SMALL, text, w - x - vw - 6), font=SMALL, fill=fill)
+    return im
+
+
+def menu_sheet(w, h, name):
+    entries = []
+    for title, args in MENUS:
+        if args is None and title.startswith("MENU"):
+            entries.append((title, screen(w, h, "MENU", "MENU", "OK = open", "", "OK = open", "", False)))
+        elif args is None:
+            entries.append((title, screen(w, h, "SLEEP", "zzz", "press to wake", "", "press to wake", "", False)))
+        else:
+            entries.append((title, menu_screen(w, h, *args)))
+    write_sheet(entries, w, h, name)
+
+
 def sheet(w, h, name):
+    write_sheet([(title, screen(w, h, *args)) for title, args in SCREENS], w, h, name)
+
+
+def write_sheet(entries, w, h, name):
     scale, pad, label_h = 3, 14, 20
     cols = 3
-    rows = (len(SCREENS) + cols - 1) // cols
+    rows = (len(entries) + cols - 1) // cols
     cell_w, cell_h = w * scale + pad, h * scale + pad + label_h
     out = Image.new("RGB", (cols * cell_w + pad, rows * cell_h + pad), (245, 245, 245))
     d = ImageDraw.Draw(out)
     label = ImageFont.truetype(FONT, 13)
-    for i, (title, args) in enumerate(SCREENS):
+    for i, (title, im) in enumerate(entries):
         x, y = pad + (i % cols) * cell_w, pad + (i // cols) * cell_h
         d.text((x, y), title, font=label, fill=(40, 40, 40))
-        im = screen(w, h, *args).resize((w * scale, h * scale), Image.NEAREST)
+        im = im.resize((w * scale, h * scale), Image.NEAREST)
         lit = Image.new("RGB", im.size, (120, 220, 255))
         out.paste(Image.composite(lit, Image.new("RGB", im.size, (8, 10, 14)), im), (x, y + label_h))
     path = ROOT / "doc" / "img" / name
@@ -80,3 +149,4 @@ def sheet(w, h, name):
 
 sheet(128, 64, "screen-096.png")
 sheet(128, 32, "screen-091.png")
+menu_sheet(128, 64, "screen-menu.png")

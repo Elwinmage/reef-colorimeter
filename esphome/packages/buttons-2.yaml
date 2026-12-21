@@ -1,6 +1,9 @@
 # Two buttons (to GND):
 #   A  short: next test            long: back
 #   B  short: measure / confirm    long: start / stop the reaction timer
+# The list of tests ends with MENU, opened by the measure input. In the menu:
+# next / previous move, measure opens or does, the timer input goes one
+# level up, back leaves the menu.
 binary_sensor:
   - platform: gpio
     id: button_a

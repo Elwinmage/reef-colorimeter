@@ -12,6 +12,10 @@
 #include "esphome/core/log.h"
 #include "esphome/core/macros.h"
 #include "esphome/core/version.h"
+#include "esphome/components/network/util.h"
+#ifdef USE_WIFI
+#include "esphome/components/wifi/wifi_component.h"
+#endif
 
 #ifdef USE_API
 #include "esphome/components/api/api_server.h"
@@ -101,6 +105,7 @@ void ReefColorimeter::setup() {
 
   this->timers_.set_reminder(this->settings_.reminder_s, this->settings_.reminder_count);
   this->ui_.set_timers(&this->timers_);
+  this->ui_.set_menu(true);
   this->station_ok_ = this->engine_.station().valid();
   this->refresh_tests_();
   this->run_main_jobs_();
@@ -306,6 +311,12 @@ void ReefColorimeter::loop() {
     if (this->ui_.state() != before)
       this->emit_state_();
     this->publish_timers_(now64, false);
+    this->update_ui_info_();
+  }
+
+  if (now - this->last_sleep_check_ >= 1000) {
+    this->last_sleep_check_ = now;
+    this->check_sleep_();
   }
 
   if (now - this->last_flush_ >= 5000) {
@@ -430,6 +441,103 @@ bool ReefColorimeter::can_sleep() const {
   return !this->busy_.load() && this->timers_.empty() && this->ui_.state() != UiState::kMeasuring &&
          this->ui_.state() != UiState::kChoose && this->ui_.state() != UiState::kConfirm &&
          this->report_call_ == 0 && this->apply_id_.empty();
+}
+
+uint32_t ReefColorimeter::sleep_after() const {
+  const int s = this->main_settings_.sleep_after_s;
+  return s >= 0 ? static_cast<uint32_t>(s) : this->sleep_after_default_s_;
+}
+
+// Once a second: the device goes to sleep after the idle time of the settings
+void ReefColorimeter::check_sleep_() {
+  const uint32_t after = this->sleep_after();
+  if (!this->sleep_capable_ || this->sleep_sent_ || after == 0 || !this->can_sleep() ||
+      this->ui_.state() == UiState::kMenu || this->idle_seconds() < after)
+    return;
+  this->power_off("idle");
+}
+
+void ReefColorimeter::power_off(const std::string &reason) {
+  if (this->sleep_sent_)
+    return;
+  if (!this->sleep_capable_) {
+    ESP_LOGW(TAG, "Power off asked (%s) but no on_sleep automation is set (package sleep.yaml)", reason.c_str());
+    return;
+  }
+  this->sleep_sent_ = true;
+  ESP_LOGI(TAG, "Going to sleep (%s)", reason.c_str());
+  this->set_light_(false);
+  // Shown until the screen goes off (the on_sleep automation waits a little)
+  this->ui_.on_notice("SLEEP", "zzz", "press to wake", rc::platform::millis64());
+  this->emit_state_();
+  Event e{Event::kSleep};
+  e.text = reason;
+  this->emit_(e);
+}
+
+void ReefColorimeter::change_settings_(std::function<void(rc::Settings &)> fn) {
+  // At once for the main loop, then saved by the worker, which owns the settings
+  fn(this->main_settings_);
+  this->post_([this, fn]() {
+    fn(this->settings_);
+    if (!rc::store::save_settings(this->settings_))
+      ESP_LOGW(TAG, "Settings cannot be written");
+    this->refresh_tests_();
+  });
+}
+
+void ReefColorimeter::set_test_shown(const std::string &test, bool shown) {
+  this->touch_();
+  this->change_settings_([test, shown](rc::Settings &s) {
+    auto &h = s.hidden_tests;
+    h.erase(std::remove(h.begin(), h.end(), test), h.end());
+    if (!shown)
+      h.push_back(test);
+  });
+}
+
+void ReefColorimeter::set_sound(bool on) {
+  this->touch_();
+  this->change_settings_([on](rc::Settings &s) { s.sound = on; });
+}
+
+void ReefColorimeter::set_sleep_after_setting(int seconds) {
+  this->touch_();
+  this->change_settings_([seconds](rc::Settings &s) { s.sleep_after_s = std::max(seconds, -1); });
+}
+
+// What the menu shows besides the tests
+void ReefColorimeter::update_ui_info_() {
+  colorcore::UiInfo info;
+  info.queued = this->queue_.size();
+  info.sound = this->main_settings_.sound;
+  info.can_power_off = this->sleep_capable_;
+  info.sleep_after_s = static_cast<int>(this->sleep_after());
+  info.ha = this->ha_connected_();
+  info.version = this->version_;
+  info.now = rc::platform::epoch();
+  char ip[network::IP_ADDRESS_BUFFER_SIZE] = "";
+  if (network::is_connected()) {
+    for (auto &addr : network::get_ip_addresses()) {
+      if (addr.is_set()) {
+        addr.str_to(ip);
+        break;
+      }
+    }
+  }
+  info.ip = ip;
+#ifdef USE_WIFI
+  if (wifi::global_wifi_component != nullptr) {
+    char ssid[wifi::SSID_BUFFER_SIZE] = "";
+    const char *name = wifi::global_wifi_component->wifi_ssid_to(ssid);
+    if (name != nullptr && name[0] != '\0') {
+      info.network = name;
+    } else if (wifi::global_wifi_component->is_ap_active()) {
+      info.network = "hotspot";
+    }
+  }
+#endif
+  this->ui_.set_info(info);
 }
 
 // ===================================================================== actions
@@ -559,6 +667,26 @@ void ReefColorimeter::input(UiInput in) {
       break;
     case UiAction::kDeclineDose:
       this->answer_dose(action.test, false);
+      break;
+    case UiAction::kSendQueue:
+      this->send_queue();
+      break;
+    case UiAction::kSetShown:
+      this->set_test_shown(action.test, action.value != 0);
+      break;
+    case UiAction::kSetSound:
+      this->set_sound(action.value != 0);
+      break;
+    case UiAction::kSetSleep:
+      this->set_sleep_after_setting(action.value);
+      break;
+    case UiAction::kRestart:
+      ESP_LOGI(TAG, "Restart from the menu");
+      this->set_light_(false);
+      App.safe_reboot();
+      break;
+    case UiAction::kPowerOff:
+      this->power_off("menu");
       break;
     case UiAction::kNone:
     default:
@@ -700,6 +828,16 @@ void ReefColorimeter::deliver_result_(const ResultInfo &r) {
   if (r.trend.known)
     shown.trend = rc::format_delta(r.trend.delta, decimals) + " (" + rc::trimmed(r.trend.previous, decimals) + ")";
   this->ui_.on_result(shown, rc::platform::millis64());
+  if (r.status != "error") {
+    // Results > Last values; the menu gets the list again from refresh_tests_()
+    for (auto &t : this->tests_) {
+      if (t.id == r.test) {
+        t.last = value + (r.unit.empty() ? "" : " " + r.unit);
+        t.last_at = r.time;
+      }
+    }
+    this->post_([this]() { this->refresh_tests_(); });
+  }
 
   ESP_LOGI(TAG, "%s: %s %s (%s, found by %s)%s%s", r.label.c_str(), value.c_str(), r.unit.c_str(), r.status.c_str(),
            r.chosen_by.c_str(), r.note.empty() ? "" : " - ", r.note.c_str());
@@ -778,17 +916,39 @@ void ReefColorimeter::after_measure_(bool ok, bool choose, const std::vector<std
 void ReefColorimeter::refresh_tests_() {
   std::vector<TestInfo> tests;
   const std::vector<std::string> calibrated = rc::store::calibrated_tests();
+  // Last value of each test, newest first in the file
+  JsonDocument results;
+  rc::store::results(results.to<JsonArray>());
+  const auto &hidden = this->settings_.hidden_tests;
   for (const auto &def : this->catalog_.tests()) {
     TestInfo t;
     t.id = def.id;
     t.label = def.label;
     t.name = def.brand + " " + def.name;
     t.short_name = def.name;  // for the small screen
+    t.brand = def.brand;
     t.parameter = def.parameter;
     t.unit = def.unit;
     const auto it = this->settings_.wait_s.find(def.id);
     t.wait_s = it != this->settings_.wait_s.end() ? it->second : def.reaction_s;
     t.calibrated = std::find(calibrated.begin(), calibrated.end(), def.id) != calibrated.end();
+    t.shown = std::find(hidden.begin(), hidden.end(), def.id) == hidden.end();
+    if (t.calibrated) {
+      rc::Calibration cal;
+      if (rc::store::load_calibration(def.id, cal))
+        t.calibrated_at = cal.created;
+    }
+    for (JsonObjectConst r : results.as<JsonArrayConst>()) {
+      const std::string status = r["status"] | "";
+      if ((r["test"] | "") != def.id || (status != "ok" && status != "warning"))
+        continue;
+      // A number, or a number as text once read back from the file
+      const float v = r["value"].is<const char *>() ? strtof(r["value"].as<const char *>(), nullptr)
+                                                    : r["value"].as<float>();
+      t.last = rc::trimmed(v, rc::shown_decimals(v)) + (t.unit.empty() ? "" : " " + t.unit);
+      t.last_at = r["time"] | 0u;
+      break;
+    }
     tests.push_back(t);
   }
   const rc::Settings settings = this->settings_;
@@ -800,10 +960,21 @@ void ReefColorimeter::refresh_tests_() {
     this->timers_.set_reminder(settings.reminder_s, settings.reminder_count);
     std::vector<colorcore::UiTest> ui;
     for (const auto &t : tests) {
-      if (t.calibrated)
-        ui.push_back({t.id, t.label, t.short_name, t.wait_s});
+      colorcore::UiTest u;
+      u.id = t.id;
+      u.label = t.label;
+      u.name = t.short_name;
+      u.wait_s = t.wait_s;
+      u.brand = t.brand;
+      u.calibrated = t.calibrated;
+      u.shown = t.shown;
+      u.calibrated_at = t.calibrated_at;
+      u.last = t.last;
+      u.last_at = t.last_at;
+      ui.push_back(u);
     }
     this->ui_.set_tests(ui);
+    this->update_ui_info_();
     this->emit_state_();
   });
 }
@@ -1221,6 +1392,8 @@ void ReefColorimeter::state_to_json(JsonObject root) {
   if (this->sled_known_)
     root["sled"] = this->sled_closed_ ? "closed" : "open";
   root["card"] = this->card_ok_;
+  root["can_power_off"] = this->sleep_capable_;
+  root["sleep_after_s"] = this->sleep_after();
   if (!this->last_error_.empty())
     root["error"] = this->last_error_;
   JsonArray tests = root["tests"].to<JsonArray>();
@@ -1232,6 +1405,8 @@ void ReefColorimeter::state_to_json(JsonObject root) {
     o["unit"] = t.unit;
     o["wait_s"] = t.wait_s;
     o["calibrated"] = t.calibrated;
+    o["brand"] = t.brand;
+    o["shown"] = t.shown;
   }
   JsonArray timers = root["timers"].to<JsonArray>();
   for (const auto &t : this->timers_.all()) {
@@ -1303,8 +1478,49 @@ std::string fit(display::BaseFont *font, std::string text, int max_width) {
 
 }  // namespace
 
+// A page of the menu: title, then the lines around the cursor, the one under
+// the cursor in reverse video, values on the right
+void ReefColorimeter::draw_menu_(display::Display &it, display::BaseFont *small, const colorcore::UiScreen &s) {
+  const int w = it.get_width(), h = it.get_height();
+  const int row_h = 12;
+  int y0 = 0;
+  if (h >= 48) {
+    it.print(0, 0, small, fit(small, s.header, w - 28).c_str());
+    it.print(w, 0, small, display::TextAlign::TOP_RIGHT, s.footer.c_str());
+    it.horizontal_line(0, row_h - 1, w);
+    y0 = row_h + 1;
+  }
+  const int rows = std::max(1, (h - y0) / row_h);
+  const int n = static_cast<int>(s.menu.size());
+  const int cursor = std::max(0, s.cursor);
+  const int first = std::clamp(cursor - rows + 2, 0, std::max(0, n - rows));
+  for (int r = 0; r < rows && first + r < n; ++r) {
+    const colorcore::UiMenuLine &line = s.menu[first + r];
+    const int y = y0 + r * row_h;
+    const bool selected = first + r == cursor;
+    const Color c = selected ? display::COLOR_OFF : display::COLOR_ON;
+    if (selected)
+      it.filled_rectangle(0, y, w, row_h);
+    // The value takes what the text leaves (an IP address), at least half the width
+    int vw = 0, xo = 0, bl = 0, vh = 0, tw = 0;
+    small->measure(line.text.c_str(), &tw, &xo, &bl, &vh);
+    std::string value = fit(small, line.value, std::max(w / 2, w - tw - 10));
+    if (!value.empty()) {
+      small->measure(value.c_str(), &vw, &xo, &bl, &vh);
+      it.print(w - 2, y + 1, small, c, display::TextAlign::TOP_RIGHT, value.c_str());
+    }
+    // Lines that only inform are not indented like the ones that do something
+    const int x = line.active ? 2 : 0;
+    it.print(x, y + 1, small, c, fit(small, line.text, w - x - vw - 6).c_str());
+  }
+}
+
 void ReefColorimeter::draw(display::Display &it, display::BaseFont *small, display::BaseFont *big) {
   colorcore::UiScreen s = this->ui_.screen(rc::platform::millis64());
+  if (!s.menu.empty()) {
+    this->draw_menu_(it, small, s);
+    return;
+  }
   const int w = it.get_width(), h = it.get_height();
   s.big = fit(big, s.big, w);
   if (h >= 48) {

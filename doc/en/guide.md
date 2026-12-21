@@ -318,9 +318,20 @@ the same.
 ### 3.5 Battery and charging
 
 On battery the device goes anywhere. The `battery` package reports the level
-and puts the device to sleep after five idle minutes (`sleep_after`); button A
-wakes it up, so at least one button or the knob is needed. It never sleeps
-while a timer runs or a vial waits. Timers do not survive a restart.
+and brings the deep sleep (package `sleep`): the device sleeps after five idle
+minutes (`sleep_after`, changed from the menu, *Settings > Sleep after*, or
+from the page), when *Power off* is chosen in the menu, and when the cell is
+empty (`battery_empty`, 3.35 V). Button A (the push of the knob) wakes it up,
+so at least one button or the knob is needed, on an RTC pin (GPIO0 to
+GPIO21). By itself it never sleeps during a measurement, a timer, a vial that
+waits, a question on the screen or with the menu open. *Power off* puts it to
+sleep anyway, once confirmed: running timers are lost, as on any restart. The
+`sleep` package alone gives the deep sleep without the battery level.
+
+Asleep, the ESP32-S3 draws about ten µA and the screen is off, but what stays
+powered goes on drawing: the power LED of the board, the one of a relay
+module, the booster, the regulator of the screen (a few mA in all). For a
+device put away for weeks, cut the cell with a switch.
 
 ![Under the deck](../img/top-deck-inside.png)
 
@@ -709,6 +720,44 @@ the result as before.
 State LED: off, nothing to do; blue, measuring; pulsing yellow, a vial is
 ready; pulsing purple, a question: which test? or apply this dose?; green,
 orange, red: result `ok`, `warning`, `error`.
+
+### The menu
+
+The list of tests ends with **MENU**; **OK** opens it. In the menu:
+
+| | 1 button | 2 buttons | 3 buttons | knob |
+|---|---|---|---|---|
+| Next / previous line | short press | A short | A short / A long | turn |
+| Open, do | long press (0.7 s) | B short | B short | press |
+| One level up | double press | B long | C | long press |
+| Leave the menu | 3 s | A long | B long | 3 s |
+
+It closes by itself after a minute without a button.
+
+![Pages of the menu](../img/screen-menu.png)
+
+```
+MENU
+├─ Measure        Auto, then the tests (grouped by brand above 5)
+├─ Timers         running ones (OK = cancel), Start... to start one
+├─ Results        Send waiting · Dose to confirm · Last values
+├─ Settings
+│  ├─ My tests     [x] / [ ]
+│  ├─ Calibration  age of the calibration, ! after a year
+│  ├─ Sound        On / Off
+│  ├─ Sleep after  Never, 1-30 min, 1 h   (sleep / battery)
+│  ├─ Network      IP, Wi-Fi, Home Assistant
+│  └─ System       version, Restart
+└─ Power off      deep sleep, once confirmed (sleep / battery)
+```
+
+*My tests* takes a test out of the buttons and the menu without touching its
+calibration; the page sets it too (*Settings*, column *On the device*).
+*Results > Send waiting* sends at once the values waiting for Home Assistant,
+*Dose to confirm* opens the question of the pump again. A calibration places
+the swatches on a photo: the menu only gives the address of the page. *Sleep
+after* and *Power off* are there only with the `sleep` or `battery`
+package.
 
 ## 7. Home Assistant
 

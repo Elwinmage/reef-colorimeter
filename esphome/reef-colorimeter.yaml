@@ -10,6 +10,7 @@ substitutions:
   aquarium: ""
   # Pins: only when yours differ from the defaults of the board package
   # button_a_pin: GPIO0
+  # sleep_after: "300"      # sleep.yaml / battery.yaml: idle seconds before sleeping, 0 = never
   # sled_pin: GPIOxx        # the sled switch, when it is not on the pin of button C
   # rgb_led_order: RGB      # state LED: RGB for a 5 mm through-hole LED (PL9823, APA106); GRB (default) for a WS2812
 
@@ -48,7 +49,8 @@ packages:
 
       # --- extras
       - esphome/packages/led-rgb.yaml               # state LED (on the Freenove board: nothing to wire)
-      # - esphome/packages/battery.yaml             # battery level, sleeps when idle
+      # - esphome/packages/sleep.yaml               # deep sleep: "Power off" in the menu, and after an idle time
+      # - esphome/packages/battery.yaml             # battery level; includes sleep.yaml, sleeps when the cell is empty
       # - esphome/packages/mqtt.yaml                # results on MQTT too
       # - esphome/packages/sd-card-freenove.yaml    # memory card: photos of the calibrations and last measurements
       # - esphome/packages/sd-card-xiao.yaml        #   (Freenove: not with the speaker; XIAO: uses D8-D10)

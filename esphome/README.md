@@ -42,7 +42,15 @@ reef_colorimeter:
   on_timer_finished:           # test, label, seconds
   on_timer_reminder:           # test, label, seconds
   on_dose:                     # label, pump, status, current, proposed, unit
+  sleep_after: 300s            # optional: idle time before on_sleep runs (0 = never; Settings > Sleep after)
+  on_sleep:                    # reason: menu, idle, action - enter deep sleep here (packages/sleep.yaml)
 ```
+
+With an `on_sleep` automation, the menu of the screen offers *Power off* and
+*Settings > Sleep after*, and the device sleeps by itself after `sleep_after`
+when nothing is pending (measurement, timer, vial waiting, question, open
+menu). The automation is expected to enter deep sleep (`packages/sleep.yaml`
+does it, with button A as the wake-up pin).
 
 `on_dose` fires for each dosing pump that answers about a value recorded in
 Home Assistant (`status`: `proposal`, `confirmed`, `suspect`), then once more
@@ -55,7 +63,7 @@ selected test), `.input` (`input`: next, previous, ok, timer, back),
 `.select` (`test`), `.start_timer` (`test`, `seconds`), `.cancel_timer`
 (`test`), `.choose` (`test`), `.discard`, `.send_queue`, `.answer_dose`
 (`advice`: the id of a proposed dose, `apply`: true sets it on the pump,
-false leaves it pending). Condition:
+false leaves it pending), `.power_off` (runs `on_sleep`). Condition:
 `reef_colorimeter.is_busy`. In lambdas: `id(colorimeter).draw(it, small, big)`
 for a display, `can_sleep()`, `idle_seconds()`, `sound_enabled()`,
 `state_to_json(root)`.

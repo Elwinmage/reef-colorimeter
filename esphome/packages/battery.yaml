@@ -1,12 +1,18 @@
 # Battery: one LiPo/Li-ion cell behind a charger-booster board. The cell
 # voltage is read through a divider (2 x 100 k: divider = 2) on battery_pin.
-# The device sleeps when nothing happens; button A wakes it up (a buttons-*
-# or encoder package is needed).
-# It never sleeps while a reaction timer runs or a vial waits.
+# It comes with the deep sleep (sleep.yaml): the device sleeps when nothing
+# happens, "Power off" in the menu, button A wakes it up (a buttons-* or
+# encoder package is needed). An empty cell puts it to sleep too.
 substitutions:
   battery_divider: "2.0"
   # Seconds without any button, page or measurement before sleeping; 0 = never
+  # (can be changed from the menu: Settings > Sleep after)
   sleep_after: "300"
+  # Below this, the device goes to sleep (the booster gives up a little lower)
+  battery_empty: "3.35"
+
+packages:
+  sleep: !include sleep.yaml
 
 sensor:
   - platform: adc
@@ -22,6 +28,11 @@ sensor:
       - sliding_window_moving_average:
           window_size: 4
           send_every: 1
+    on_value_range:
+      - below: ${battery_empty}
+        then:
+          - logger.log: "Battery empty"
+          - reef_colorimeter.power_off: colorimeter
   - platform: template
     name: Battery
     unit_of_measurement: "%"
@@ -34,30 +45,3 @@ sensor:
       // Li-ion at rest: 4.2 V full, 3.3 V empty (the booster gives up below)
       float pct = (id(battery_voltage).state - 3.3f) / (4.2f - 3.3f) * 100.0f;
       return clamp(pct, 0.0f, 100.0f);
-
-# Button A is also the wake-up pin
-binary_sensor:
-  - id: !extend button_a
-    pin:
-      allow_other_uses: true
-
-deep_sleep:
-  id: sleeper
-  wakeup_pin:
-    number: ${button_a_pin}
-    inverted: true
-    allow_other_uses: true   # also button A
-    mode:
-      input: true
-      pullup: true
-
-interval:
-  - interval: 5s
-    then:
-      - if:
-          condition:
-            lambda: |-
-              return ${sleep_after} > 0 && id(colorimeter).can_sleep() &&
-                     id(colorimeter).idle_seconds() >= ${sleep_after};
-          then:
-            - deep_sleep.enter: sleeper

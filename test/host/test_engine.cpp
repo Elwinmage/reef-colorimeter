@@ -470,6 +470,27 @@ TEST(settings_and_catalog) {
   store::settings_from_json(again, back.as<JsonObjectConst>());
   CHECK(again.wait_s.empty() && again.aquarium == "Reef 300");
 
+  // Menu settings: tests left out of the list, idle time before sleeping
+  CHECK(again.hidden_tests.empty() && again.sleep_after_s == -1);
+  JsonDocument menu;
+  menu["hidden_tests"].add(kNo2);
+  menu["hidden_tests"].add(kNo2);
+  menu["hidden_tests"].add("../x");
+  menu["sleep_after_s"] = 600;
+  store::settings_from_json(again, menu.as<JsonObjectConst>());
+  CHECK(again.hidden_tests == std::vector<std::string>{kNo2} && again.sleep_after_s == 600);
+  CHECK(store::save_settings(again));
+  Settings third;
+  CHECK(store::load_settings(third) && third.hidden_tests.size() == 1 && third.sleep_after_s == 600);
+  // A change without the list keeps it; an empty list clears it
+  JsonDocument other;
+  other["frames"] = 2;
+  store::settings_from_json(third, other.as<JsonObjectConst>());
+  CHECK(third.hidden_tests.size() == 1);
+  other["hidden_tests"].to<JsonArray>();
+  store::settings_from_json(third, other.as<JsonObjectConst>());
+  CHECK(third.hidden_tests.empty());
+
   // Built-in snapshot: tests with a chart, short labels for the screen
   const TestDef *no3 = b.catalog.find(kNo3);
   CHECK(no3 != nullptr && no3->label == "NO3" && no3->swatches.size() >= 2);

@@ -2,6 +2,26 @@
 
 ## 0.4.0 - not released
 
+- **Menu on the screen.** The list of tests ends with MENU: Measure (Auto and
+  the tests, grouped by brand above five), Timers (running ones, cancel, start
+  one), Results (send the values waiting for Home Assistant, the dose to
+  confirm, last value of each test), Settings (My tests, age of each
+  calibration, sound, sleep after, network, version and restart), Power off.
+  Same inputs as before (next, previous, ok, timer, back): made for the
+  rotary encoder (turn, press, long press = one level up, hold = leave), and
+  usable with one to three buttons. Closes after a minute; texts in English;
+  pictures in `doc/img/screen-menu.png` (`tools/render_screens.py`).
+- **My tests**: tests left out of the buttons and of the menu (setting
+  `hidden_tests`), from the menu or from the page (column *On the device*).
+- **Deep sleep** in its own package, `sleep.yaml` (included by
+  `battery.yaml`): *Power off* in the menu (confirmed, running timers are
+  lost), sleep after an idle time changed from the menu or the page (setting
+  `sleep_after_s`, the YAML's `sleep_after` until then), and when the cell is
+  empty (`battery_empty`). The component gets `sleep_after`, the `on_sleep`
+  trigger and the `reef_colorimeter.power_off` action; the screen is switched
+  off before sleeping (an OLED keeps its picture otherwise). Button A, the
+  push of the encoder, wakes the device up.
+
 - Firmware: builds again with ESPHome 2026.12, whose Home Assistant action
   answer is registered after sending, with whether the action left (the CI
   failed on every image); 2026.11 keeps the former call.

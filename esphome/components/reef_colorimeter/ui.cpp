@@ -15,27 +15,51 @@ const UiTest *Ui::test_(const std::string &id) const {
 std::string Ui::label_(const std::string &id) const {
   if (id == kAuto)
     return "AUTO";
+  if (id == kMenu)
+    return "MENU";
   const UiTest *t = this->test_(id);
   return t != nullptr ? t->label : id;
 }
+
+// Tests the buttons go through: calibrated and in the user's list
+static bool usable(const UiTest &t) { return t.calibrated && t.shown; }
 
 std::vector<std::string> Ui::choices_() const {
   if (this->state_ == UiState::kChoose)
     return this->candidates_;
   std::vector<std::string> c = {kAuto};
-  for (const auto &t : this->tests_)
-    c.push_back(t.id);
+  for (const auto &t : this->tests_) {
+    if (usable(t))
+      c.push_back(t.id);
+  }
+  if (this->menu_on_)
+    c.push_back(kMenu);
   return c;
+}
+
+const std::string &Ui::selected() const {
+  static const std::string automatic = kAuto;
+  return this->selected_ == kMenu ? automatic : this->selected_;
+}
+
+void Ui::set_menu(bool on) {
+  this->menu_on_ = on;
+  if (!on && this->selected_ == kMenu)
+    this->selected_ = kAuto;
 }
 
 void Ui::set_tests(std::vector<UiTest> tests) {
   this->tests_ = std::move(tests);
-  if (this->selected_ != kAuto && this->test_(this->selected_) == nullptr)
-    this->selected_ = kAuto;
+  if (this->selected_ != kAuto && this->selected_ != kMenu) {
+    const UiTest *t = this->test_(this->selected_);
+    if (t == nullptr || !usable(*t))
+      this->selected_ = kAuto;
+  }
 }
 
 bool Ui::select(const std::string &id) {
-  if (id != kAuto && this->test_(id) == nullptr)
+  const UiTest *t = this->test_(id);
+  if (id != kAuto && (t == nullptr || !t->calibrated))
     return false;
   this->selected_ = id;
   if (this->state_ == UiState::kResult)
@@ -58,7 +82,17 @@ UiAction Ui::input(UiInput in, uint64_t now_ms) {
     case UiState::kMeasuring:
       return {};  // wait for the result
 
+    case UiState::kMenu:
+      return this->menu_input_(in, now_ms);
+
     case UiState::kResult:
+      // A notice opened from the menu goes back to it
+      if (this->back_to_menu_ && !this->menu_.empty()) {
+        this->back_to_menu_ = false;
+        this->state_ = UiState::kMenu;
+        this->menu_at_ms_ = now_ms;
+        return {};
+      }
       // A dose is proposed: OK opens the question
       if (in == UiInput::kOk && !this->doses_.empty()) {
         this->state_ = UiState::kConfirm;
@@ -109,9 +143,15 @@ UiAction Ui::input(UiInput in, uint64_t now_ms) {
           this->move_(-1);
           return {};
         case UiInput::kOk:
+          if (this->selected_ == kMenu) {
+            this->menu_ = {Level{Page::kRoot, "", 0}};
+            this->menu_at_ms_ = now_ms;
+            this->state_ = UiState::kMenu;
+            return {};
+          }
           return {UiAction::kMeasure, this->selected_};
         case UiInput::kTimer: {
-          if (this->selected_ == kAuto)
+          if (this->selected_ == kAuto || this->selected_ == kMenu)
             return {};  // a timer belongs to a test
           if (this->timers_ != nullptr && this->timers_->has(this->selected_))
             return {UiAction::kCancelTimer, this->selected_};
@@ -133,6 +173,8 @@ UiAction Ui::input(UiInput in, uint64_t now_ms) {
 
 void Ui::on_measure_started() {
   this->state_ = UiState::kMeasuring;
+  this->menu_.clear();
+  this->back_to_menu_ = false;
   // Another vial: the question about the value before is closed here (the
   // proposal stays pending in Home Assistant)
   this->doses_.clear();
@@ -142,6 +184,7 @@ void Ui::on_measure_started() {
 
 void Ui::on_result(const UiResult &result, uint64_t now_ms) {
   this->result_ = result;
+  this->back_to_menu_ = false;
   this->message_only_ = false;
   // The doses proposed belonged to the value before
   this->doses_.clear();
@@ -181,6 +224,7 @@ void Ui::on_notice(const std::string &header, const std::string &big, const std:
 
 void Ui::on_message(const std::string &message, uint64_t now_ms) {
   this->result_ = UiResult();
+  this->back_to_menu_ = false;
   this->result_.note = message;
   this->message_only_ = true;
   this->notice_header_ = "!";
@@ -194,7 +238,7 @@ void Ui::on_message(const std::string &message, uint64_t now_ms) {
 void Ui::on_timer_finished(const std::string &test) {
   // The vial to read next is known: its test is selected, unless the user is
   // in the middle of something
-  if (this->state_ == UiState::kMeasuring || this->state_ == UiState::kChoose)
+  if (this->state_ == UiState::kMeasuring || this->state_ == UiState::kChoose || this->state_ == UiState::kMenu)
     return;
   if (this->test_(test) == nullptr)
     return;
@@ -206,10 +250,18 @@ void Ui::on_timer_finished(const std::string &test) {
 }
 
 void Ui::tick(uint64_t now_ms) {
+  // A menu left alone closes
+  if (this->state_ == UiState::kMenu && this->menu_timeout_s_ > 0 &&
+      now_ms - this->menu_at_ms_ >= static_cast<uint64_t>(this->menu_timeout_s_) * 1000u) {
+    this->close_menu_();
+    return;
+  }
   // A question left unanswered is a no: the proposal stays pending
   if ((this->state_ == UiState::kResult || this->state_ == UiState::kConfirm) && this->result_timeout_s_ > 0 &&
       now_ms - this->result_at_ms_ >= static_cast<uint64_t>(this->result_timeout_s_) * 1000u) {
     this->state_ = UiState::kIdle;
+    this->menu_.clear();
+    this->back_to_menu_ = false;
   }
 }
 
@@ -300,10 +352,19 @@ UiScreen Ui::screen(uint64_t now_ms) const {
     }
 
     case UiState::kIdle: {
-      const std::vector<std::string> c = this->choices_();
+      std::vector<std::string> c = this->choices_();
+      if (this->menu_on_)
+        c.pop_back();  // the MENU entry is not a test
+      s.big = this->label_(this->selected_);
+      if (this->selected_ == kMenu) {
+        s.header = "MENU";
+        s.line = "OK = open";
+        s.side1 = s.line;
+        s.side2 = s.footer;
+        break;
+      }
       const auto it = std::find(c.begin(), c.end(), this->selected_);
       s.header = "TEST " + std::to_string(it == c.end() ? 1 : (it - c.begin()) + 1) + "/" + std::to_string(c.size());
-      s.big = this->label_(this->selected_);
       const UiTest *t = this->test_(this->selected_);
       s.side2 = s.footer;
       if (t == nullptr) {
@@ -320,8 +381,399 @@ UiScreen Ui::screen(uint64_t now_ms) const {
         s.side1 = s.line;
       break;
     }
+
+    case UiState::kMenu: {
+      if (this->menu_.empty())
+        break;
+      const Level &level = this->menu_.back();
+      const std::vector<Item> items = this->items_(level, now_ms);
+      s.header = this->title_(level);
+      for (const auto &i : items)
+        s.menu.push_back(i.line);
+      if (items.empty())
+        break;
+      s.cursor = static_cast<int>(std::min(level.cursor, items.size() - 1));
+      s.big = items[s.cursor].line.text;
+      s.line = items[s.cursor].line.value;
+      s.footer = std::to_string(s.cursor + 1) + "/" + std::to_string(items.size());
+      s.side1 = s.big;
+      s.side2 = s.line;
+      break;
+    }
   }
   return s;
+}
+
+// ===================================================================== menu
+
+std::string format_age(uint32_t at, uint32_t now) {
+  if (at == 0 || now == 0 || now < at)
+    return "";
+  const uint32_t days = (now - at) / 86400u;
+  if (days == 0)
+    return "today";
+  if (days < 60)
+    return std::to_string(days) + "d";
+  return std::to_string(days / 30) + "mo";
+}
+
+// "Never", "5 min", "1 h"
+static std::string sleep_text(int s) {
+  if (s <= 0)
+    return "Never";
+  if (s < 3600)
+    return std::to_string((s + 59) / 60) + " min";
+  return std::to_string(s / 3600) + " h";
+}
+
+std::string Ui::age_(uint32_t at) const { return format_age(at, this->info_.now); }
+
+void Ui::close_menu_() {
+  this->menu_.clear();
+  this->back_to_menu_ = false;
+  if (this->state_ == UiState::kMenu)
+    this->state_ = UiState::kIdle;
+}
+
+// Which tests a page lists
+bool Ui::test_in_(Page page, const UiTest &t) const {
+  switch (page) {
+    case Page::kMeasure:
+      return usable(t);
+    case Page::kStartTimer:
+      return usable(t) && t.wait_s > 0 && (this->timers_ == nullptr || !this->timers_->has(t.id));
+    case Page::kLastValues:
+      return t.shown && !t.last.empty();
+    case Page::kMyTests:
+    case Page::kCalibration:
+      return true;
+    default:
+      return false;
+  }
+}
+
+// The tests of a page: one line each when they are few (or when a brand is
+// open), else one line per brand that opens its tests
+void Ui::add_tests_(std::vector<Item> &items, Page page, const std::string &brand) const {
+  std::vector<const UiTest *> list;
+  std::vector<std::string> brands;
+  for (const auto &t : this->tests_) {
+    if (!this->test_in_(page, t) || (!brand.empty() && t.brand != brand))
+      continue;
+    list.push_back(&t);
+    if (std::find(brands.begin(), brands.end(), t.brand) == brands.end())
+      brands.push_back(t.brand);
+  }
+  if (brand.empty() && list.size() > kFlatMax && brands.size() > 1) {
+    for (const auto &b : brands) {
+      const auto n = std::count_if(list.begin(), list.end(), [&b](const UiTest *t) { return t->brand == b; });
+      Item i;
+      i.line.text = b.empty() ? "Other" : b;
+      i.line.value = std::to_string(n);
+      i.what = Do::kOpen;
+      i.page = page;
+      i.arg = b;
+      items.push_back(i);
+    }
+    return;
+  }
+  // The brand is in the title, or the same for every line: the label alone
+  const bool with_brand = brand.empty() && brands.size() > 1;
+  for (const UiTest *t : list) {
+    Item i;
+    i.line.text = with_brand && !t->brand.empty() ? t->brand + " " + t->label : t->label;
+    i.arg = t->id;
+    switch (page) {
+      case Page::kMeasure:
+        i.what = Do::kMeasure;
+        break;
+      case Page::kStartTimer:
+        i.what = Do::kStartTimer;
+        i.line.value = format_duration(static_cast<int32_t>(t->wait_s));
+        break;
+      case Page::kLastValues: {
+        const std::string age = this->age_(t->last_at);
+        i.line.value = t->last + (age.empty() ? "" : " " + age);
+        i.line.active = false;
+        break;
+      }
+      case Page::kMyTests:
+        i.what = Do::kToggleShown;
+        i.line.value = t->shown ? "[x]" : "[ ]";
+        break;
+      case Page::kCalibration:
+        i.what = Do::kCalibration;
+        if (!t->calibrated) {
+          i.line.value = "--";
+        } else {
+          // Calibrated more than a year ago: the card may have faded
+          const std::string age = this->age_(t->calibrated_at);
+          const bool old = t->calibrated_at != 0 && this->info_.now > t->calibrated_at &&
+                           this->info_.now - t->calibrated_at > 365u * 86400u;
+          i.line.value = (old ? "!" : "") + (age.empty() ? std::string("ok") : age);
+        }
+        break;
+      default:
+        break;
+    }
+    items.push_back(i);
+  }
+}
+
+std::vector<Ui::Item> Ui::items_(const Level &level, uint64_t now_ms) const {
+  std::vector<Item> items;
+  auto open = [&items](const std::string &text, Page page, const std::string &value = "") {
+    Item i;
+    i.line.text = text;
+    i.line.value = value;
+    i.what = Do::kOpen;
+    i.page = page;
+    items.push_back(i);
+  };
+  auto act = [&items](const std::string &text, Do what, const std::string &value = "", const std::string &arg = "",
+                      int v = 0) {
+    Item i;
+    i.line.text = text;
+    i.line.value = value;
+    i.what = what;
+    i.arg = arg;
+    i.value = v;
+    items.push_back(i);
+  };
+  auto info = [&items](const std::string &text, const std::string &value) {
+    Item i;
+    i.line.text = text;
+    i.line.value = value;
+    i.line.active = false;
+    items.push_back(i);
+  };
+  const size_t timers = this->timers_ != nullptr ? this->timers_->all().size() : 0;
+
+  switch (level.page) {
+    case Page::kRoot: {
+      open("Measure", Page::kMeasure);
+      open("Timers", Page::kTimers, timers > 0 ? std::to_string(timers) : "");
+      const size_t waiting = this->info_.queued + this->doses_.size();
+      open("Results", Page::kResults, waiting > 0 ? std::to_string(waiting) : "");
+      open("Settings", Page::kSettings);
+      if (this->info_.can_power_off)
+        open("Power off", Page::kConfirmOff);
+      act("< Close", Do::kBack);
+      return items;
+    }
+    case Page::kMeasure:
+      if (level.brand.empty())
+        act("Auto", Do::kMeasure, "colour", kAuto);
+      this->add_tests_(items, level.page, level.brand);
+      break;
+    case Page::kTimers:
+      if (this->timers_ != nullptr) {
+        // OK on a running timer cancels it
+        for (const auto &t : this->timers_->all()) {
+          act(this->label_(t.test), Do::kCancelTimer,
+              t.ready ? "ready" : format_duration(this->timers_->remaining_s(t.test, now_ms)), t.test);
+        }
+      }
+      for (const auto &t : this->tests_) {
+        if (this->test_in_(Page::kStartTimer, t)) {
+          open("Start...", Page::kStartTimer);
+          break;
+        }
+      }
+      break;
+    case Page::kStartTimer:
+    case Page::kLastValues:
+    case Page::kMyTests:
+    case Page::kCalibration:
+      this->add_tests_(items, level.page, level.brand);
+      break;
+    case Page::kResults:
+      if (this->info_.queued > 0)
+        act("Send waiting", Do::kSendQueue, std::to_string(this->info_.queued));
+      if (!this->doses_.empty())
+        act("Dose to confirm", Do::kDose, std::to_string(this->doses_.size()));
+      open("Last values", Page::kLastValues);
+      break;
+    case Page::kSettings: {
+      const auto shown = std::count_if(this->tests_.begin(), this->tests_.end(), [](const UiTest &t) { return t.shown; });
+      open("My tests", Page::kMyTests, std::to_string(shown) + "/" + std::to_string(this->tests_.size()));
+      open("Calibration", Page::kCalibration);
+      act("Sound", Do::kSound, this->info_.sound ? "On" : "Off");
+      if (this->info_.can_power_off) {
+        const int s = this->info_.sleep_after_s;
+        open("Sleep after", Page::kSleep, sleep_text(s));
+      }
+      open("Network", Page::kNetwork);
+      open("System", Page::kSystem);
+      break;
+    }
+    case Page::kSleep:
+      for (const int s : {0, 60, 120, 300, 600, 1800, 3600}) {
+        act(sleep_text(s), Do::kSleep,
+            s == this->info_.sleep_after_s ? "*" : "", "", s);
+      }
+      break;
+    case Page::kNetwork:
+      info("IP", this->info_.ip.empty() ? "--" : this->info_.ip);
+      info("Wi-Fi", this->info_.network.empty() ? "none" : this->info_.network);
+      info("Home Assistant", this->info_.ha ? "yes" : "no");
+      break;
+    case Page::kSystem:
+      info("Version", this->info_.version);
+      open("Restart", Page::kConfirmRestart);
+      break;
+    case Page::kConfirmOff:
+      act("No", Do::kBack);
+      act("Yes", Do::kPowerOff);
+      if (timers > 0)
+        info("Timers are lost", "");
+      info("Wake: press", "");
+      return items;
+    case Page::kConfirmRestart:
+      act("No", Do::kBack);
+      act("Yes", Do::kRestart);
+      return items;
+  }
+  act("< Back", Do::kBack);
+  return items;
+}
+
+std::string Ui::title_(const Level &level) const {
+  if (!level.brand.empty())
+    return level.brand;
+  switch (level.page) {
+    case Page::kRoot:
+      return "MENU";
+    case Page::kMeasure:
+      return "MEASURE";
+    case Page::kTimers:
+      return "TIMERS";
+    case Page::kStartTimer:
+      return "START TIMER";
+    case Page::kResults:
+      return "RESULTS";
+    case Page::kLastValues:
+      return "LAST VALUES";
+    case Page::kSettings:
+      return "SETTINGS";
+    case Page::kMyTests:
+      return "MY TESTS";
+    case Page::kCalibration:
+      return "CALIBRATION";
+    case Page::kSleep:
+      return "SLEEP AFTER";
+    case Page::kNetwork:
+      return "NETWORK";
+    case Page::kSystem:
+      return "SYSTEM";
+    case Page::kConfirmOff:
+      return "POWER OFF?";
+    case Page::kConfirmRestart:
+      return "RESTART?";
+  }
+  return "";
+}
+
+UiAction Ui::menu_input_(UiInput in, uint64_t now_ms) {
+  this->menu_at_ms_ = now_ms;
+  if (this->menu_.empty()) {
+    this->state_ = UiState::kIdle;
+    return {};
+  }
+  Level &level = this->menu_.back();
+  const std::vector<Item> items = this->items_(level, now_ms);
+  const size_t n = items.size();
+  if (n == 0) {
+    this->close_menu_();
+    return {};
+  }
+  level.cursor = std::min(level.cursor, n - 1);
+  switch (in) {
+    case UiInput::kNext:
+      level.cursor = (level.cursor + 1) % n;
+      return {};
+    case UiInput::kPrevious:
+      level.cursor = (level.cursor + n - 1) % n;
+      return {};
+    case UiInput::kTimer:  // long press: one level up
+      this->menu_.pop_back();
+      if (this->menu_.empty())
+        this->close_menu_();
+      return {};
+    case UiInput::kBack:  // hold: out of the menu
+      this->close_menu_();
+      return {};
+    case UiInput::kOk:
+      break;
+  }
+
+  const Item item = items[level.cursor];
+  switch (item.what) {
+    case Do::kNone:
+      return {};
+    case Do::kOpen:
+      this->menu_.push_back(Level{item.page, item.page == level.page ? item.arg : "", 0});
+      return {};
+    case Do::kBack:
+      this->menu_.pop_back();
+      if (this->menu_.empty())
+        this->close_menu_();
+      return {};
+    case Do::kMeasure:
+      // The measurement takes the screen; its test stays selected afterwards
+      this->selected_ = item.arg;
+      this->close_menu_();
+      return {UiAction::kMeasure, item.arg};
+    case Do::kStartTimer:
+      // Back to the test, whose screen counts down
+      this->selected_ = item.arg;
+      this->close_menu_();
+      return {UiAction::kStartTimer, item.arg};
+    case Do::kCancelTimer:
+      return {UiAction::kCancelTimer, item.arg};
+    case Do::kSendQueue:
+      return {UiAction::kSendQueue, ""};
+    case Do::kDose:
+      if (this->doses_.empty())
+        return {};
+      this->close_menu_();
+      this->state_ = UiState::kConfirm;
+      this->result_at_ms_ = now_ms;
+      return {};
+    case Do::kToggleShown: {
+      for (auto &t : this->tests_) {
+        if (t.id != item.arg)
+          continue;
+        t.shown = !t.shown;  // at once on the screen; the firmware keeps it
+        if (!t.shown && this->selected_ == t.id)
+          this->selected_ = kAuto;
+        return {UiAction::kSetShown, t.id, t.shown ? 1 : 0};
+      }
+      return {};
+    }
+    case Do::kCalibration: {
+      // A calibration places the swatches on a photo: only the page can do it
+      const UiTest *t = this->test_(item.arg);
+      this->on_notice("CALIBRATE", t != nullptr ? t->label : item.arg,
+                      this->info_.ip.empty() ? "on the web page" : "on " + this->info_.ip, now_ms);
+      this->back_to_menu_ = true;
+      return {};
+    }
+    case Do::kSound:
+      this->info_.sound = !this->info_.sound;
+      return {UiAction::kSetSound, "", this->info_.sound ? 1 : 0};
+    case Do::kSleep:
+      this->info_.sleep_after_s = item.value;
+      this->menu_.pop_back();
+      return {UiAction::kSetSleep, "", item.value};
+    case Do::kRestart:
+      this->close_menu_();
+      return {UiAction::kRestart, ""};
+    case Do::kPowerOff:
+      this->close_menu_();
+      return {UiAction::kPowerOff, ""};
+  }
+  return {};
 }
 
 }  // namespace colorcore

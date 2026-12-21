@@ -81,6 +81,8 @@ struct Event {
     // became of a proposal: applied, declined, stale, failed), from (current
     // dose), value (proposed dose), unit
     kDose,
+    // The device goes to sleep: text is why ("menu", "idle", "action")
+    kSleep,
   } kind;
   std::string test, label, parameter, unit, status, text;
   float value = 0;
@@ -90,9 +92,13 @@ struct Event {
 
 // A test as the main loop knows it
 struct TestInfo {
-  std::string id, label, name, short_name, parameter, unit;
+  std::string id, label, name, short_name, brand, parameter, unit;
   uint32_t wait_s = 0;
   bool calibrated = false;
+  bool shown = true;           // in the user's list (Settings > My tests)
+  uint32_t calibrated_at = 0;  // UNIX time
+  std::string last;            // last value read, with its unit
+  uint32_t last_at = 0;
 };
 
 // A final result, on its way to the entities and to Home Assistant
@@ -166,6 +172,10 @@ class ReefColorimeter : public Component,
     this->card_pins_[3] = cs;
   }
   void add_on_event(std::function<void(const Event &)> &&cb) { this->listeners_.push_back(std::move(cb)); }
+  // An on_sleep automation exists (deep sleep is wired): the menu offers
+  // "Power off" and the device sleeps by itself after `seconds` idle
+  void set_sleep_capable(bool on) { this->sleep_capable_ = on; }
+  void set_sleep_after(uint32_t seconds) { this->sleep_after_default_s_ = seconds; }
 
   // ----------------------------------------------------------- Component
   void setup() override;
@@ -196,6 +206,14 @@ class ReefColorimeter : public Component,
   void answer_dose(const std::string &id, bool apply);
   // Asks Home Assistant again what the last value leads to
   void refresh_advice();
+  // Deep sleep now: the on_sleep automations run (reason: "menu", "idle", "action")
+  void power_off(const std::string &reason);
+  // Settings of the menu, kept with the other settings
+  void set_test_shown(const std::string &test, bool shown);
+  void set_sound(bool on);
+  void set_sleep_after_setting(int seconds);
+  // Idle seconds before sleeping, 0 = never
+  uint32_t sleep_after() const;
 
   // ----------------------------------------------------------- state (main loop)
   void state_to_json(JsonObject root);
@@ -274,6 +292,13 @@ class ReefColorimeter : public Component,
   const TestInfo *test_(const std::string &id) const;
   std::string label_(const std::string &id) const;
   void set_light_(bool on);
+  void update_ui_info_();
+  // Changes the settings (worker), saves them and refreshes what depends on them
+  void change_settings_(std::function<void(rc::Settings &)> fn);
+  void check_sleep_();
+#ifdef USE_DISPLAY
+  void draw_menu_(display::Display &it, display::BaseFont *small, const colorcore::UiScreen &s);
+#endif
   void touch_() { this->last_activity_ms_ = millis(); }
   bool mount_card_();
   bool card_info_(uint64_t &total, uint64_t &free_bytes) const;
@@ -366,6 +391,10 @@ class ReefColorimeter : public Component,
   uint32_t last_activity_ms_{0};
   uint32_t last_catalog_check_{0};
   uint32_t revision_{0};
+  bool sleep_capable_{false};
+  uint32_t sleep_after_default_s_{0};
+  bool sleep_sent_{false};
+  uint32_t last_sleep_check_{0};
 };
 
 }  // namespace esphome::reef_colorimeter

@@ -56,6 +56,12 @@ template<typename... Ts> class SendQueueAction : public Action<Ts...>, public Pa
   void play(const Ts &...x) override { this->parent_->send_queue(); }
 };
 
+// Deep sleep now (low battery...): the on_sleep automations run
+template<typename... Ts> class PowerOffAction : public Action<Ts...>, public Parented<ReefColorimeter> {
+ public:
+  void play(const Ts &...x) override { this->parent_->power_off("action"); }
+};
+
 template<typename... Ts> class AnswerDoseAction : public Action<Ts...>, public Parented<ReefColorimeter> {
  public:
   TEMPLATABLE_VALUE(std::string, advice)

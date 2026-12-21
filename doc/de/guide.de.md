@@ -340,10 +340,22 @@ verdrahtete Tastaturschalter fühlen sich genauso an.
 ### 3.5 Akku und Laden
 
 Mit Akku geht das Gerät überallhin. Das Paket `battery` meldet den Ladestand
-und legt das Gerät nach fünf Minuten Untätigkeit schlafen (`sleep_after`);
-Taste A weckt es, also braucht es mindestens eine Taste oder den Drehknopf. Es
-schläft nie, solange ein Timer läuft oder eine Küvette wartet. Timer überleben
-keinen Neustart.
+und bringt den Tiefschlaf mit (Paket `sleep`): Das Gerät schläft nach fünf
+Minuten Untätigkeit ein (`sleep_after`, im Menü unter *Settings > Sleep after*
+oder auf der Seite änderbar), wenn im Menü *Power off* gewählt wird und wenn
+der Akku leer ist (`battery_empty`, 3,35 V). Taste A (der Druck auf den
+Drehknopf) weckt es, also braucht es mindestens eine Taste oder den Drehknopf,
+an einem RTC-Pin (GPIO0 bis GPIO21). Von selbst schläft es nie während einer
+Messung, eines Timers, einer wartenden Küvette, einer Frage auf dem Display
+oder bei offenem Menü. *Power off* legt es trotzdem schlafen, nach
+Bestätigung: Laufende Timer gehen verloren, wie bei jedem Neustart. Das Paket
+`sleep` allein gibt den Tiefschlaf ohne Akkustand.
+
+Im Schlaf braucht der ESP32-S3 etwa zehn µA und das Display ist aus, aber was
+versorgt bleibt, verbraucht weiter: die Power-LED der Platine, die eines
+Relaismoduls, der Aufwärtswandler, der Regler des Displays (einige mA
+insgesamt). Für ein Gerät, das wochenlang liegt, den Akku mit einem Schalter
+trennen.
 
 ![Unter dem Deck](../img/top-deck-inside.png)
 
@@ -748,6 +760,44 @@ Pumpe für diesen Parameter), quittiert jede Taste das Ergebnis wie bisher.
 Status-LED: aus, nichts zu tun; blau, Messung läuft; gelb pulsierend, eine
 Küvette ist fertig; violett pulsierend, eine Frage: welcher Test? oder diese
 Dosis anwenden?; grün, orange, rot: Ergebnis `ok`, `warning`, `error`.
+
+### Das Menü
+
+Die Liste der Tests endet mit **MENU**; **OK** öffnet es. Im Menü:
+
+| | 1 Taste | 2 Tasten | 3 Tasten | Drehknopf |
+|---|---|---|---|---|
+| Nächste / vorige Zeile | kurz | A kurz | A kurz / A lang | drehen |
+| Öffnen, ausführen | lang (0,7 s) | B kurz | B kurz | drücken |
+| Eine Ebene zurück | doppelt | B lang | C | lang drücken |
+| Menü verlassen | 3 s | A lang | B lang | 3 s |
+
+Es schließt sich nach einer Minute ohne Taste von selbst.
+
+![Seiten des Menüs](../img/screen-menu.png)
+
+```
+MENU
+├─ Measure        Auto, dann die Tests (ab 6 nach Marke gruppiert)
+├─ Timers         laufende (OK = abbrechen), Start... zum Starten
+├─ Results        Send waiting · Dose to confirm · Last values
+├─ Settings
+│  ├─ My tests     [x] / [ ]
+│  ├─ Calibration  Alter der Kalibrierung, ! nach einem Jahr
+│  ├─ Sound        On / Off
+│  ├─ Sleep after  Never, 1-30 min, 1 h   (sleep / battery)
+│  ├─ Network      IP, Wi-Fi, Home Assistant
+│  └─ System       Version, Restart
+└─ Power off      Tiefschlaf, nach Bestätigung (sleep / battery)
+```
+
+*My tests* nimmt einen Test aus den Tasten und dem Menü, ohne seine
+Kalibrierung anzurühren; auf der Seite geht das auch (*Settings*, Spalte
+*On the device*). *Results > Send waiting* schickt sofort die Werte, die auf
+Home Assistant warten, *Dose to confirm* öffnet die Frage der Pumpe erneut.
+Eine Kalibrierung setzt die Farbfelder auf einem Foto: Das Menü nennt nur die
+Adresse der Seite. *Sleep after* und *Power off* gibt es nur mit dem Paket
+`sleep` oder `battery`. Die Texte des Displays sind englisch.
 
 ## 7. Home Assistant
 

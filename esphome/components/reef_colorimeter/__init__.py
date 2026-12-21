@@ -68,6 +68,8 @@ CONF_APPLY = "apply"
 CONF_ON_TIMER_STARTED = "on_timer_started"
 CONF_ON_TIMER_FINISHED = "on_timer_finished"
 CONF_ON_TIMER_REMINDER = "on_timer_reminder"
+CONF_ON_SLEEP = "on_sleep"
+CONF_SLEEP_AFTER = "sleep_after"
 CONF_SLED_ID = "sled_id"
 CONF_SD_CARD = "sd_card"
 CONF_CMD_PIN = "cmd_pin"
@@ -87,6 +89,7 @@ CancelTimerAction = ns.class_("CancelTimerAction", automation.Action)
 ChooseAction = ns.class_("ChooseAction", automation.Action)
 DiscardAction = ns.class_("DiscardAction", automation.Action)
 SendQueueAction = ns.class_("SendQueueAction", automation.Action)
+PowerOffAction = ns.class_("PowerOffAction", automation.Action)
 AnswerDoseAction = ns.class_("AnswerDoseAction", automation.Action)
 BusyCondition = ns.class_("BusyCondition", automation.Condition)
 
@@ -136,6 +139,8 @@ TRIGGERS = {
     CONF_ON_TIMER_STARTED: (TimerTrigger, "kTimerStarted", TIMER_ARGS),
     CONF_ON_TIMER_FINISHED: (TimerTrigger, "kTimerFinished", TIMER_ARGS),
     CONF_ON_TIMER_REMINDER: (TimerTrigger, "kTimerReminder", TIMER_ARGS),
+    # Time to sleep (menu, idle time, action): the automation enters deep sleep
+    CONF_ON_SLEEP: (TextTrigger, "kSleep", [(cg.std_string, "reason")]),
 }
 
 
@@ -198,6 +203,9 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_STATUS): text_sensor.text_sensor_schema(icon="mdi:state-machine"),
             cv.Optional(CONF_RESULT): text_sensor.text_sensor_schema(icon="mdi:test-tube"),
             cv.Optional(CONF_TIMERS): text_sensor.text_sensor_schema(icon="mdi:timer-sand"),
+            # Idle time before on_sleep runs by itself (0 = never); can be
+            # changed from the menu (Settings > Sleep after)
+            cv.Optional(CONF_SLEEP_AFTER, default="0s"): cv.positive_time_period_seconds,
             **{
                 cv.Optional(key): automation.validate_automation(
                     {cv.GenerateID(CONF_TRIGGER_ID): cv.declare_id(cls)}
@@ -250,6 +258,10 @@ async def to_code(config):
         cg.add(var.set_result_sensor(await text_sensor.new_text_sensor(config[CONF_RESULT])))
     if CONF_TIMERS in config:
         cg.add(var.set_timers_sensor(await text_sensor.new_text_sensor(config[CONF_TIMERS])))
+
+    cg.add(var.set_sleep_after(config[CONF_SLEEP_AFTER].total_seconds))
+    if config.get(CONF_ON_SLEEP):
+        cg.add(var.set_sleep_capable(True))
 
     for key, (_, kind, args) in TRIGGERS.items():
         for conf in config.get(key, []):
@@ -395,6 +407,13 @@ async def choose_to_code(config, action_id, template_arg, args):
     "reef_colorimeter.send_queue", SendQueueAction, _action_schema(), synchronous=True
 )
 async def simple_action_to_code(config, action_id, template_arg, args):
+    return await _new_action(config, action_id, template_arg, args)
+
+
+@automation.register_action(
+    "reef_colorimeter.power_off", PowerOffAction, _action_schema(), synchronous=True
+)
+async def power_off_to_code(config, action_id, template_arg, args):
     return await _new_action(config, action_id, template_arg, args)
 
 

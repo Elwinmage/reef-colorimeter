@@ -339,11 +339,23 @@ GPIO danno la stessa sensazione.
 
 ### 3.5 Batteria e ricarica
 
-A batteria l'apparecchio va ovunque. Il pacchetto `battery` riporta il
-livello e mette l'apparecchio in sospensione dopo cinque minuti di inattività
-(`sleep_after`); il pulsante A lo risveglia, quindi serve almeno un pulsante o
-la manopola. Non dorme mai mentre un timer corre o una provetta aspetta. I
-timer non sopravvivono a un riavvio.
+A batteria, l'apparecchio va ovunque. Il pacchetto `battery` dà il livello
+della batteria e include il sonno profondo (pacchetto `sleep`): l'apparecchio
+si addormenta dopo cinque minuti di inattività (`sleep_after`, modificabile dal
+menu, *Settings > Sleep after*, o dalla pagina), quando si sceglie *Power off*
+nel menu e quando la batteria è scarica (`battery_empty`, 3,35 V). Il pulsante
+A (la pressione della manopola) lo risveglia, quindi serve almeno un pulsante o
+la manopola, su un pin RTC (da GPIO0 a GPIO21). Da solo non si addormenta mai
+durante una misura, un timer, una fiala in attesa, una domanda sullo schermo o
+con il menu aperto. *Power off* lo addormenta comunque, dopo conferma: i timer
+in corso vanno persi, come a ogni riavvio. Il pacchetto `sleep` da solo dà il
+sonno profondo senza il livello della batteria.
+
+Addormentato, l'ESP32-S3 consuma una decina di µA e lo schermo è spento, ma ciò
+che resta alimentato continua a consumare: il LED di alimentazione della
+scheda, quello di un modulo relè, l'elevatore, il regolatore dello schermo
+(qualche mA in tutto). Per un apparecchio riposto per settimane, staccate la
+batteria con un interruttore.
 
 ![Sotto il ripiano](../img/top-deck-inside.png)
 
@@ -752,6 +764,44 @@ prima.
 LED di stato: spento, niente da fare; blu, misura in corso; giallo pulsante,
 una provetta è pronta; viola pulsante, una domanda: quale test? o applicare
 questa dose?; verde, arancione, rosso: risultato `ok`, `warning`, `error`.
+
+### Il menu
+
+L'elenco dei test termina con **MENU**; **OK** lo apre. Nel menu:
+
+| | 1 pulsante | 2 pulsanti | 3 pulsanti | manopola |
+|---|---|---|---|---|
+| Riga successiva / precedente | pressione breve | A breve | A breve / A lungo | girare |
+| Aprire, eseguire | pressione lunga (0,7 s) | B breve | B breve | premere |
+| Risalire di un livello | doppia pressione | B lungo | C | pressione lunga |
+| Uscire dal menu | 3 s | A lungo | B lungo | 3 s |
+
+Si chiude da solo dopo un minuto senza pulsanti.
+
+![Pagine del menu](../img/screen-menu.png)
+
+```
+MENU
+├─ Measure        Auto, poi i test (raggruppati per marca oltre 5)
+├─ Timers         in corso (OK = annullare), Start... per avviarne uno
+├─ Results        Send waiting · Dose to confirm · Last values
+├─ Settings
+│  ├─ My tests     [x] / [ ]
+│  ├─ Calibration  età della calibrazione, ! dopo un anno
+│  ├─ Sound        On / Off
+│  ├─ Sleep after  Never, 1-30 min, 1 h   (sleep / battery)
+│  ├─ Network      IP, Wi-Fi, Home Assistant
+│  └─ System       versione, Restart
+└─ Power off      sonno profondo, dopo conferma (sleep / battery)
+```
+
+*My tests* toglie un test dai pulsanti e dal menu senza toccarne la
+calibrazione; anche la pagina lo regola (*Settings*, colonna
+*On the device*). *Results > Send waiting* invia subito i valori che
+aspettano Home Assistant, *Dose to confirm* riapre la domanda della pompa. Una
+calibrazione posiziona i campioni su una foto: il menu indica solo l'indirizzo
+della pagina. *Sleep after* e *Power off* compaiono solo con il pacchetto
+`sleep` o `battery`. I testi dello schermo sono in inglese.
 
 ## 7. Home Assistant
 

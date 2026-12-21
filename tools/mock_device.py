@@ -104,7 +104,7 @@ S = {
                  "catalog_manifest_url": "https://github.com/Elwinmage/reeftech-catalog/releases/download/water_tests-latest/manifest.json",
                  "catalog_download_base": "https://github.com/Elwinmage/reeftech-catalog/releases/download/",
                  "catalog_interval_h": 24, "debug_keep": 10, "archive_keep": 20, "stability_s": 0, "stability_de": 1.5,
-                 "empty_de": 3.0, "auto_measure": 1},
+                 "empty_de": 3.0, "auto_measure": 1, "hidden_tests": [], "sleep_after_s": -1},
     "archive": {}, "cal_archive": {},
     # What the pretend Home Assistant answers about a value
     "advice": [], "asking": False, "ha_note": "",
