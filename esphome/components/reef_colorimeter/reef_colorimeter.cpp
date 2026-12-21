@@ -6,6 +6,7 @@
 
 #include <esp_camera.h>
 #include <esp_spiffs.h>
+#include <esp_task_wdt.h>
 
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
@@ -65,8 +66,24 @@ void ReefColorimeter::setup() {
   conf.base_path = "/storage";
   conf.partition_label = "storage";
   conf.max_files = 6;
-  conf.format_if_mount_failed = true;
+  conf.format_if_mount_failed = false;
   this->storage_ok_ = esp_vfs_spiffs_register(&conf) == ESP_OK;
+  if (!this->storage_ok_) {
+    // First start (or a damaged partition): formatting erases the whole
+    // partition, 2 MB take about 20 s, far longer than the task watchdog
+    // (5 s) allows the loop task. It is taken off the watchdog meanwhile,
+    // else the device restarts during the format, then formats again.
+    ESP_LOGW(TAG, "Storage partition empty or damaged: formatting it (about 20 s, once)");
+    const bool watched = esp_task_wdt_status(nullptr) == ESP_OK;
+    if (watched)
+      esp_task_wdt_delete(nullptr);
+    conf.format_if_mount_failed = true;
+    this->storage_ok_ = esp_vfs_spiffs_register(&conf) == ESP_OK;
+    if (watched)
+      esp_task_wdt_add(nullptr);
+    if (this->storage_ok_)
+      ESP_LOGI(TAG, "Storage partition formatted");
+  }
   if (!this->storage_ok_) {
     ESP_LOGE(TAG, "Storage partition cannot be mounted");
     this->mark_failed();

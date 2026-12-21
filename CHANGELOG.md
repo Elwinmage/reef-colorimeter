@@ -2,6 +2,12 @@
 
 ## 0.4.0 - not released
 
+- **Fix: endless restarts on the first start.** Formatting the empty storage
+  partition (2 MB, about 20 s) ran under the task watchdog (5 s): the device
+  restarted during the format, formatted again at the next start, and ended
+  in safe mode (no API, no page). The loop task is now taken off the watchdog
+  for the format, which happens once.
+
 - **Menu on the screen.** The list of tests ends with MENU: Measure (Auto and
   the tests, grouped by brand above five), Timers (running ones, cancel, start
   one), Results (send the values waiting for Home Assistant, the dose to
