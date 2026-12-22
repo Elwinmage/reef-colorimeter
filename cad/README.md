@@ -70,9 +70,9 @@ doc/img/board-holder*.png       the board holder: alone, with the board and its 
 | `10_top_panel` | any (a second colour looks good) | control panel screwed on the deck: screen window, button holes, LED hole |
 | `11_battery_tray` | any | rim for a flat battery and, behind it, pocket for its charger board, glued on the lid |
 | `12_board_clamp` | any | bar screwed on the board holder, over the USB end of the board (two M3 x 8 screws) |
-| `13_usb_c_mount` | any | wall flush with the back face of the hat, glued on the lid: the USB-C panel socket snaps into it |
-| `14_boost_tray` | any | frame of the 5 V step-up board (MT3608), glued on the lid in front of the camera board |
-| `15_relay_mount` | any | tray of the relay board of the light, two pegs in its holes, glued on the lid right of the camera board |
+| `13_usb_c_mount` | any | only with `usbc_panel` = 1: wall flush with the back face of the hat, glued on the lid, the USB-C panel socket snaps into it |
+| `14_boost_tray` | any | frame of the 5 V step-up board (MT3608, 30 x 17.5 mm), glued on the lid in front of the camera board |
+| `15_relay_mount` | any | posts of the relay board of the light, a peg in each of its holes, glued on the lid right of the camera board |
 | `16_cable_duct` | any | open channel with retaining tabs, from the charger to the step-up and the relay, glued on the lid |
 | `17_pcb_socle` | any | only with the power board of `pcb/` (`deck_power` = 2, in `exports/power-board/`): four posts and their rails, glued around the board holder |
 
@@ -103,8 +103,8 @@ faces (checked by script, see *Validation*).
 - `02_sled`: floor on the bed, the door rises vertically (93.5 mm high, 3 to 6 mm thick).
   The magnet pocket is a round hole of 10 mm in the first layers, bridged over.
 - `09_top_deck`, `10_top_panel` and `12_board_clamp`: **upside down**, the visible face on the bed.
-- `13_usb_c_mount`: **on its back**, the wall flat on the bed: the hole of the socket is
-  then vertical, not a bridge.
+- `13_usb_c_mount` (with `usbc_panel` = 1): **on its back**, the wall flat on the bed:
+  the hole of the socket is then vertical, not a bridge.
 - Plates, diffuser, board holder, battery tray, step-up frame, relay tray, cable duct and
   socle: flat. The two hooks of the board holder are overhangs of 1.4 mm, the tabs of the
   cable duct of 0.7 mm.
@@ -209,8 +209,9 @@ battery.
 - **Deck** (`09_top_deck`): a cover 41 mm high. Four corner blocks stand on
   the lid, a 5 mm skirt goes down around the hat: it is simply put on, nothing
   to glue. The back wall has a notch for the USB cable of the board, and one,
-  open at the bottom, for the flange of the USB-C panel socket (or for the
-  socket of the charger board, with `deck_power` = 0). A ring under the top
+  open at the bottom, for the socket of the charger board, which is the port
+  of the device (or for the flange of the USB-C panel socket, with
+  `usbc_panel` = 1 or `deck_power` = 2). A ring under the top
   holds the buzzer (or the speaker) behind its sound holes, 20 mm from the
   right face (`sound_x`).
 - **Control panel** (`10_top_panel`): a plate of 124 x 50 mm that lies on the
@@ -234,26 +235,43 @@ battery.
 
 ![Power on the lid, seen from above](../doc/img/power-layout.png)
 
-*Deck removed. 1 USB-C panel socket, 2 charger, 3 battery, 4 step-up, 5 relay,
+*Deck removed. 1 USB-C port (the socket of the charger), 2 charger, 3 battery, 4 step-up, 5 relay,
 6 cable duct, 7 hole of the LED wires, 8 camera board. Orange: battery side;
 red: 5 V; yellow: LED strip; dashed blue: signal of the relay.*
 
 With `deck_power` = 1 (default, needs `deck_battery` = 1) every module has a
 part of its own, glued on the lid inside an engraved outline:
 
-- **USB-C panel socket** (`13_usb_c_mount`): a snap-in socket with two wires
-  (hole 13.5 x 5.45 mm, flange 17.7 x 9.4 mm, as measured: `usbc_*`). The
-  wall of the mount is flush with the back face of the hat, 1.6 mm thick for
-  the clips (`usbc_panel_t`); the flange sits in a notch of the deck, open at
-  the bottom. It replaces the port of the charger board, whose wires go to the
-  `IN+` / `IN-` pads through a notch of its pocket.
-- **Step-up** (`14_boost_tray`): an open frame for an MT3608 board of
-  36 x 17 mm (`boost_*`), in front of the camera board, under the panel.
-- **Relay** (`15_relay_mount`): the 5 V relay board with optocoupler
-  (35.2 x 16.2 x 19.1 mm, measured: `relay_*`), 3 mm above the lid on two posts
-  whose pegs enter its holes; shoulders along its sides, the end open for the
-  wires of the screw terminal. The distance of its holes from the end of the
-  board (`relay_hole_edge`, 2 mm) comes from a photo: measure it.
+- **USB-C port**: with `usbc_panel` = 0 (default) it is the socket of the
+  charger board itself (a TP4056 board of 28 x 17.5 mm, measured): the board
+  lies in its pocket with its socket against the back edge of the lid, the
+  socket sticks out about 0.5 mm past the back face, in a notch of the deck
+  open at the bottom (`chg_w` x `chg_h`). Nothing to wire.
+- **USB-C panel socket** (`13_usb_c_mount`, `usbc_panel` = 1): a snap-in
+  socket with two wires (hole 13.5 x 5.45 mm, flange 17.7 x 9.4 mm, as
+  measured: `usbc_*`). The wall of the mount is flush with the back face of
+  the hat, 1.6 mm thick for the clips (`usbc_panel_t`); the flange sits in a
+  notch of the deck, open at the bottom. It replaces the port of the charger
+  board, whose wires go to the `IN+` / `IN-` pads through a notch of its
+  pocket.
+- **Step-up** (`14_boost_tray`): an open frame for an MT3608 board with a
+  USB-C input, 30 x 17.5 mm as measured (`boost_*`; the boards with a
+  micro-USB input are 36 x 17), in front of the camera board, under the panel.
+  Its input (VIN, the end of its own USB-C socket, unused) goes on the left,
+  towards the charger, its output on the right, its trimmer towards the back:
+  the screw of the trimmer sticks out about 3 mm, `boost_gap` (4 mm) keeps the
+  cable duct away from it.
+- **Relay** (`15_relay_mount`), with `relay_holes` = 4 (default): a 1-channel
+  board with a JQC3F relay and a hole in each corner, 3 mm above the lid on
+  four posts whose pegs enter its holes, on a flat frame; nothing around the
+  board, so the `S + -` pins (front) and the screw terminal (back) stay free.
+  Its sizes (26 x 34 mm, holes of 3 mm, 3 mm from the edges, 18.5 mm high)
+  are **estimated from a photo: measure the board** (`relay_w`, `relay_l`,
+  `relay_hole_d`, `relay_hole_edge`, `relay_h`) before printing the mount.
+  With `relay_holes` = 2: the slim board with an optocoupler (35.2 x 16.2 x
+  19.12 mm, two holes of 1.8 mm, 12 mm apart, 2 mm from the end: set these
+  values), on two posts, shoulders along its sides, the end open for the
+  wires of the screw terminal.
 - **Cable duct** (`16_cable_duct`): one channel of 3.4 x 5 mm inside
   (`duct_*`), from behind the battery, between the tray and the board holder,
   in front of the board holder and up to the relay. Tabs every 15 mm keep the
@@ -276,7 +294,7 @@ CHAMBER_OUT=/tmp/power CHAMBER_PARAMS="deck_power=2" freecadcmd cad/generate_cha
 
 ![The power board on its socle](../doc/img/power-board-socle.png)
 
-What the deck carries is chosen with eight options, read **when the script is
+What the deck carries is chosen with ten options, read **when the script is
 run** like `sled_switch` (they add or remove features, a recompute is not
 enough):
 
@@ -288,7 +306,9 @@ enough):
 | `deck_leds` | 0, 1 or 3 holes of 5 mm | 1 |
 | `deck_sound` | 0 none, 1 buzzer (12 mm), 2 speaker (28 mm) | 1 |
 | `deck_battery` | 0 none, 1 = battery tray, charger pocket and charger port, 2 = battery tray only (a board with its own charger, like the XIAO) | 1 |
-| `deck_power` | with `deck_battery` = 1: 0 = the charger's own port in the back wall, 1 = USB-C panel socket, step-up frame, relay tray, cable duct, 2 = USB-C panel socket and socle of the power board | 1 |
+| `deck_power` | with `deck_battery` = 1: 0 = the charger's own port in the back wall, 1 = step-up frame, relay mount, cable duct, 2 = USB-C panel socket and socle of the power board | 1 |
+| `usbc_panel` | with `deck_power` = 1: 0 = the socket of the charger board is the port, 1 = USB-C panel socket in its mount | 0 |
+| `relay_holes` | relay board: 4 = a hole in each corner, 2 = two holes at the end of the control pins (slim board with optocoupler) | 4 |
 | `led_cable` | wires of the LED strip: 1 = hole in the lid, into the deck; 0 = hole in the back wall of the hat | 1 |
 
 ```

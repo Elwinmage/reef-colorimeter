@@ -119,7 +119,8 @@ meshes["battery"] = box(P["tray_x0"] + P["tray_x"] / 2 - 17.5, P["tray_y0"] + P[
 if "chg_x0" in P:
     cx0 = P["chg_x0"] + (P["chg_pw"] - P["chg_board_w"]) / 2
     meshes["charger"] = box(cx0, P["outer_y"] - P["chg_board_l"], P["lens_z"], P["chg_board_w"], P["chg_board_l"], 1.6)
-    meshes["socket"] = box(cx0 + P["chg_board_w"] / 2 - 4.5, P["outer_y"] - 7, P["lens_z"] + 1.6, 9, 7.3, 3.2)
+    # its USB-C socket sticks out a little past the board, and past the back face of the hat
+    meshes["socket"] = box(cx0 + P["chg_board_w"] / 2 - 4.5, P["outer_y"] - 6.5, P["lens_z"] + 1.6, 9, 7.3, 3.2)
 # the glass of the reed switch: 3 mm are left at each end of its pocket for the leads
 REED = (P["sw_x"], P["outer_y"] - P["reed_depth"] + 1.1, P["reed_z0"] + 3.0)
 meshes["reed"] = cylinder(REED[0], REED[1], REED[2], 1.1, P["reed_l"] - 6.0)
@@ -308,7 +309,7 @@ if "BoardHolder@fine" in meshes:
 # Power modules on the lid, deck removed. Left: seen from above, with the wires:
 # orange = battery side (3.7 V), red = 5 V, yellow = LED strip, blue = signal of the
 # relay; each colour is a pair of wires (+ and GND) except the signal. 1 = USB-C
-# socket, 2 = charger board, 3 = battery, 4 = step-up board, 5 = relay board,
+# port (the socket of the charger board, or a panel socket), 2 = charger board, 3 = battery, 4 = step-up board, 5 = relay board,
 # 6 = cable duct, 7 = hole of the LED wires, 8 = camera board.
 # Right: the same in perspective (the hole of the LED wires is behind the relay).
 if "BoostTray" in meshes:
@@ -337,8 +338,10 @@ if "BoostTray" in meshes:
     ty = P["dct_ty"] + P["dct_o"] / 2
     chg_y = P["outer_y"] - P["chg_board_l"]
     bmid = P["boost_y0"] + P["boost_w"] / 2
-    # USB-C socket -> input of the charger board
-    wire([(P["usbc_x"], P["usbm_y0"] + 6), (P["chg_x"] + 6, P["usbm_y0"] + 6), (P["chg_x"], P["outer_y"] - 5)], RED)
+    panel = "UsbMount" in meshes
+    if panel:
+        # USB-C panel socket -> input of the charger board
+        wire([(P["usbc_x"], P["usbm_y0"] + 6), (P["chg_x"] + 6, P["usbm_y0"] + 6), (P["chg_x"], P["outer_y"] - 5)], RED)
     # output of the charger board -> step-up board, through the duct
     wire([(P["chg_x"], chg_y + 3), (P["dct_tx"] + 2, ty), (lx - 0.8, ty), (lx - 0.8, by - 0.8), (P["boost_x0"] + 3, by - 0.8),
           (P["boost_x0"] + 3, bmid)], ORANGE)
@@ -351,7 +354,10 @@ if "BoostTray" in meshes:
     wire([(P["rly_xc"], P["relay_y0"] + P["relay_l"] - 2), (P["led_hx"], P["led_hy"])], YELLOW)
     # signal of the light: a pin of the camera board -> input of the relay board
     wire([(P["bd_xc"] + 12.7, P["bd_y0"] + 20), (P["rly_xc"] + 2.5, P["relay_y0"] + 2)], BLUE, width=4, dash=True)
-    label(top, at((P["usbc_x"], P["outer_y"] - 4, z + 8)), 1, (95, 45))
+    if panel:
+        label(top, at((P["usbc_x"], P["outer_y"] - 4, z + 8)), 1, (95, 45))
+    else:
+        label(top, at((P["chg_x"], P["outer_y"] - 2, z + 3)), 1, (110, -20))
     label(top, at((P["chg_x"], P["outer_y"] - 14, z + 2)), 2, (-60, -60))
     label(top, at((P["tray_x0"] + P["tray_x"] / 2, P["tray_y0"] + P["tray_y"] / 2, z + 10)), 3, (-70, 0))
     label(top, at((P["boost_x0"] + P["boost_l"] / 2, bmid, z + 7)), 4, (0, 80))
@@ -363,7 +369,10 @@ if "BoostTray" in meshes:
     top.save(os.path.join(outdir, "power-layout.png"))
     print("wrote power-layout")
     persp, at = render(LIDVIEW, (44, -66), window=(centre, 175), size=(W, 720))
-    label(persp, at((P["usbc_x"] - 4, P["outer_y"] - 2, P["usbz"])), 1, (-130, 30))
+    if panel:
+        label(persp, at((P["usbc_x"] - 4, P["outer_y"] - 2, P["usbz"])), 1, (-130, 30))
+    else:
+        label(persp, at((P["chg_x"], P["outer_y"], z + 3)), 1, (110, 30))
     label(persp, at((P["boost_x0"] + 6, bmid, z + 7)), 4, (-80, 70))
     label(persp, at((P["rly_xc"] + 4, P["relay_y0"] + 14, z + 22)), 5, (110, -30))
     label(persp, at((lx, (by + ty) / 2, z + 6)), 6, (-90, 50))

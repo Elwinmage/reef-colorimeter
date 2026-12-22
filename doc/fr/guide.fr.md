@@ -346,9 +346,8 @@ interrupteur.
 
 ![Sous le pont](../img/top-deck-inside.png)
 
-*Le pont ouvert : l'accu dans son bac, la carte du chargeur derrière lui, la
-prise USB-C de façade dans la paroi arrière, l'élévateur devant la carte
-caméra, le relais à droite.*
+*Le pont ouvert : l'accu dans son bac, le chargeur derrière, sa prise USB-C
+dans la paroi arrière, l'élévateur devant la carte caméra, le relais à droite.*
 
 **L'accu** : un LiPo plat à un élément (3,7 V). Le bac est prévu pour un
 103450 (52 x 35 x 10 mm, environ 2000 mAh) ; `batt_l` et `batt_w` l'adaptent
@@ -356,7 +355,7 @@ caméra, le relais à droite.*
 
 **Avec la carte Freenove**, qui n'a pas de chargeur, il faut deux modules :
 
-- un **chargeur TP4056 en USB-C, avec protection** (28 x 17 mm) ;
+- un **chargeur TP4056 en USB-C, avec protection** (28 x 17,5 mm) ;
 - un **élévateur 5 V** : un MT3608, ou un élévateur à sortie 5 V fixe d'au
   moins 1 A.
 
@@ -383,54 +382,57 @@ collée sur le couvercle, dans un contour gravé, et une goulotte les relie
 
 ![L'alimentation sur le couvercle, vue de dessus](../img/power-layout.png)
 
-*Vu de dessus, le pont enlevé. 1 prise USB-C de façade, 2 chargeur, 3 accu,
-4 élévateur, 5 relais de l'éclairage, 6 goulotte, 7 trou des fils du ruban LED,
-8 carte caméra. Orange : côté accu (3,7 V) ; rouge : 5 V ; jaune : ruban LED ;
-bleu pointillé : commande du relais. Chaque couleur est une paire de fils
-(`+` et GND), sauf la commande.*
+*Vu de dessus, le pont enlevé. 1 prise USB-C (celle du chargeur),
+2 chargeur, 3 accu, 4 élévateur, 5 relais de l'éclairage, 6 goulotte, 7 trou
+des fils du ruban LED, 8 carte caméra. Orange : côté accu (3,7 V) ; rouge :
+5 V ; jaune : ruban LED ; bleu pointillé : commande du relais. Chaque couleur
+est une paire de fils (`+` et GND), sauf la commande.*
 
 ![La même chose en perspective](../img/power-modules.png)
 
-- **Prise USB-C de façade** (`13`) : tout s'alimente et se recharge par elle.
-  Elle se clipse dans le trou de la pièce `13`, collée au bord arrière du
-  couvercle ; sa collerette se loge dans une encoche du pont, ouverte par en
-  dessous, si bien que le pont s'enlève sans la toucher. Ses deux fils vont
-  sur `IN+` et `IN-` du chargeur (la prise USB-C du chargeur ne sert plus),
-  par une encoche du muret de sa poche. La pièce `13` s'imprime couchée sur sa
-  face arrière.
-- **Chargeur** : dans sa poche, derrière l'accu, comme avant.
-- **Élévateur MT3608** (`14`) : dans un cadre devant la carte caméra, sous le
-  panneau.
-- **Relais** (`15`) : à droite de la carte, broches de commande vers l'avant,
-  bornier vers l'arrière. Deux tétons entrent dans ses trous ; une goutte de
-  colle chaude le fixe pour de bon. Ses trous sont à 2 mm du bout de la carte
-  d'après la photo : mesurez-les (`relay_hole_edge`).
-- **Goulotte** (`16`) : une seule pièce, de l'arrière de l'accu à l'élévateur
-  et jusqu'au relais. Des languettes retiennent les fils ; ils en sortent
-  par-dessus la paroi, là où il faut.
+- **Prise USB-C** : celle du chargeur lui-même. Elle dépasse un peu de la face
+  arrière du chapeau, dans une encoche du pont ouverte par le bas : le pont
+  s'enlève sans y toucher. Tout s'alimente et se recharge par elle.
+  (`usbc_panel` = 1 remet une prise de façade dans une pièce à elle, `13`,
+  câblée sur `IN+` / `IN-` du chargeur.)
+- **Chargeur** : dans son logement derrière l'accu, prise vers l'arrière.
+- **Élévateur MT3608** (`14`, 30 x 17,5 mm) : dans un cadre devant la carte
+  caméra, sous le panneau. Son entrée (`VIN`, le bout de sa propre prise
+  USB-C, qui reste inutilisée) à gauche, vers le chargeur ; sa sortie à
+  droite ; son potentiomètre vers l'arrière.
+- **Relais** (`15`) : à droite de la carte caméra, broches `S + -` vers
+  l'avant, bornier à vis vers l'arrière. Pour une carte percée aux quatre coins
+  (relais JQC3F, `relay_holes` = 4) : quatre plots, un ergot dans chaque trou ;
+  une goutte de colle chaude la tient pour de bon. Ses cotes viennent d'une
+  photo (26 x 34 mm, trous à 3 mm des bords) : **mesurez la carte** avant
+  d'imprimer la pièce `15` (`relay_w`, `relay_l`, `relay_hole_edge`). La carte
+  fine à optocoupleur et deux trous, c'est `relay_holes` = 2.
+- **Goulotte** (`16`) : une seule pièce, de derrière l'accu jusqu'à
+  l'élévateur puis au relais. Des languettes retiennent les fils ; ils en
+  sortent par-dessus la paroi là où il faut.
 - **Fils du ruban LED** : ils montent par un trou de 6 mm dans le couvercle,
   juste derrière le bornier du relais (`led_cable` = 1), au lieu de sortir par
   l'arrière du chapeau.
-- **Buzzer** : dans son anneau sous le pont, déplacé à 20 mm du bord droit
-  pour laisser la place au relais.
+- **Buzzer** : dans sa bague sous le pont, à 20 mm du bord droit : il passe
+  3 mm au-dessus du relais.
 
 **Câblage** (les couleurs du dessin) :
 
-1. prise USB-C de façade sur `IN+` / `IN-` du chargeur ;
+1. rien à câbler pour l'USB : la prise du chargeur sert de prise ;
 2. accu sur `B+` / `B-` ;
-3. `OUT+` / `OUT-` du chargeur sur l'entrée de l'élévateur, par la goulotte ;
-4. sortie de l'élévateur (réglée à 5,0-5,1 V avant tout branchement) sur `5V`
-   et `GND` de la carte, par la goulotte (ces deux broches sont au bout de la
-   rangée de gauche, côté USB) ; et sur `V` / `G` du relais, et sur son
-   contact `COM` ;
-5. contact `NO` du relais sur le `+` du ruban ; le `-` du ruban sur GND ;
-6. `T` du relais sur la broche d'éclairage (GPIO14 sur la Freenove) ;
-7. pont diviseur de l'accu sur GPIO2, comme ci-dessus.
+3. `OUT+` / `OUT-` du chargeur sur `VIN+` / `VIN-` de l'élévateur, par la
+   goulotte ;
+4. `OUT+` / `OUT-` de l'élévateur (réglé à 5,0-5,1 V avant de rien brancher)
+   sur `5V` et `GND` de la carte, par la goulotte (ces deux broches sont au
+   bout de la rangée de gauche, côté USB) ; et sur `+` / `-` du relais, et sur
+   son contact `COM` ;
+5. contact `NO` du relais sur le `+` du ruban ; le `-` du ruban à GND ;
+6. `S` du relais sur la broche de l'éclairage (GPIO14 sur la Freenove) ;
+7. pont diviseur de l'accu sur GPIO2, comme plus haut.
 
-> **La prise de façade à deux fils.** Si rien ne se passe avec un chargeur
-> USB-C et un câble C-C, c'est que la prise n'a pas les résistances qui
-> annoncent un appareil au chargeur : utilisez un câble A vers C, qui marche
-> toujours.
+> **Avec une prise de façade** (`usbc_panel` = 1), si rien ne se passe avec un
+> chargeur USB-C et un câble C-C, il manque à la prise les résistances qui
+> annoncent un appareil au chargeur : prenez un câble A-C, qui marche toujours.
 
 **Relais au lieu du MOSFET.** Un relais ne fait que tout ou rien, et il
 claque à chaque photo ; sa bobine tire environ 70 mA tant que la lumière est
@@ -601,10 +603,10 @@ avant d'imprimer. Aucune n'a encore été essayée avec le boîtier.
 | | ou poussoirs ronds | **PBS-33B** (perçage de 12 mm) | 1 à 3 |
 | | ou molette | encodeur EC11, ou module KY-040 (aucun trou n'est prévu pour lui dans le panneau) | 1 |
 | Batterie | accu | LiPo **103450**, 3,7 V, 2000 mAh, avec circuit de protection ; par exemple Jauch LP103450JH+PCM+PTC | 1 |
-| | chargeur (Freenove) | module **TP4056 USB-C avec protection** (puces TC4056A et DW01A), 28 x 17 mm | 1 |
-| | élévateur 5 V | module **MT3608** (à régler), ou élévateur 5 V fixe de 1 A ou plus | 1 |
-| | prise de façade | prise **USB-C femelle à clipser, 2 fils** (trou de 13,5 x 5,45 mm, collerette de 17,7 x 9,4 mm) | 1 |
-| | à la place du MOSFET | module **relais 5 V à optocoupleur**, 1 voie (relais SRD-05VDC-SL-C, 35,2 x 16,2 mm, broches V G T) | 1 |
+| | chargeur (Freenove) | **module TP4056 USB-C avec protection** (puces TC4056A et DW01A), 28 x 17,5 mm : sa prise est celle du boîtier | 1 |
+| | élévateur 5 V | module **MT3608** à entrée USB-C, 30 x 17,5 mm (à régler), ou élévateur 5 V fixe de 1 A ou plus | 1 |
+| | prise de façade | prise **USB-C femelle à clipser, 2 fils** (trou de 13,5 x 5,45 mm, collerette de 17,7 x 9,4 mm) (seulement avec `usbc_panel` = 1) | 1 |
+| | à la place du MOSFET | **carte relais 5 V, 1 voie**, percée aux quatre coins (relais JQC3F-05VDC-C, broches S + -) ; ou la fine à optocoupleur (SRD-05VDC-SL-C, 35,2 x 16,2 mm, broches V G T, `relay_holes` = 2) | 1 |
 | | pont diviseur | résistances de 100 kΩ | 2 |
 | Son | buzzer | TDK **PS1240P02BT** : piézo passif de 12,2 x 6,5 mm, à brancher directement sur la broche | 1 |
 | | ou buzzer « 12085 » | buzzer passif électromagnétique de 12 x 8,5 mm, avec un transistor S8050 ou 2N2222, 1 kΩ et une diode 1N4148 | 1 |

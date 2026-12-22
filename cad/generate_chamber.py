@@ -150,7 +150,8 @@ INPUTS = [
     ("deck_leds", 1.0, "OPTION. LED holes in the panel: 0, 1 or 3"),
     ("deck_sound", 1.0, "OPTION. 0 none, 1 = buzzer, 2 = small speaker"),
     ("deck_battery", 1.0, "OPTION. 0 none, 1 = tray for a flat battery, pocket for its charger board and charger port in the back wall, 2 = tray only (board with its own charger)"),
-    ("deck_power", 1.0, "OPTION, with deck_battery = 1. 1 = power and light modules placed on the lid: USB-C socket in the back wall, step-up board, relay of the light, cable duct; 2 = the power board of pcb/ plugged on the camera board, on a socle, and the USB-C socket; 0 = none (the charger board's own port, in a notch of the back wall)"),
+    ("deck_power", 1.0, "OPTION, with deck_battery = 1. 1 = power and light modules placed on the lid: step-up board, relay of the light, cable duct (and the port: see usbc_panel); 2 = the power board of pcb/ plugged on the camera board, on a socle, and the USB-C panel socket; 0 = none (the charger board's own port, in a notch of the back wall)"),
+    ("usbc_panel", 0.0, "OPTION, with deck_power = 1. 0 = the USB-C socket of the charger board is the port: it sticks out a little past the back face, in a notch of the deck; 1 = a USB-C panel socket in a mount of its own, wired to the charger board"),
     ("led_cable", 1.0, "OPTION. Wires of the LED strip: 1 = through a hole in the lid, into the deck (beside the relay); 0 = through the back wall of the hat, outside"),
     ("deck_wall", 2.0, "Deck wall thickness"),
     ("deck_top_t", 2.4, "Deck top thickness"),
@@ -200,7 +201,7 @@ INPUTS = [
     ("batt_l", 54.0, "Battery length (Y) (a 103450 LiPo is 52 x 35 x 10)"),
     ("batt_w", 36.0, "Battery width (X)"),
     ("batt_edge", 8.0, "Battery tray: distance from the left and back faces of the hat"),
-    ("chg_board_l", 29.0, "Charger board: length (a TP4056 USB-C board is 28 to 29 x 17.3 mm; measure yours)"),
+    ("chg_board_l", 28.0, "Charger board: length, without its USB-C socket (a TP4056 USB-C board is 28 to 29 x 17.5 mm; measured 28)"),
     ("chg_board_w", 17.5, "Charger board: width"),
     ("chg_w", 12.0, "Charger port: width of the notch (USB-C plug)"),
     ("chg_h", 7.0, "Charger port: height of the notch above the lid"),
@@ -213,16 +214,18 @@ INPUTS = [
     ("usbc_panel_t", 1.6, "USB-C panel socket: thickness of the wall its clips snap on (1.2 to 2 mm for most snap-in sockets)"),
     ("usbc_x", 44.0, "USB-C panel socket: centre X (between the charger board and the camera board)"),
     ("usbc_z", 7.0, "USB-C panel socket: centre height above the lid"),
-    ("boost_l", 36.5, "Step-up board (MT3608): length (36 x 17 mm; measure yours)"),
+    ("boost_l", 30.0, "Step-up board (MT3608 with a USB-C input): length (measured 30 x 17.5 mm; the boards with a micro-USB input are 36 x 17)"),
     ("boost_w", 17.5, "Step-up board: width"),
     ("boost_dx", 1.2, "Step-up board: X of its left end, from the left side of the board holder (it lies in front of the camera board)"),
     ("boost_y0", 9.5, "Step-up board: Y of its front side"),
-    ("relay_l", 35.2, "Relay board: length (SRD-05VDC module with optocoupler, measured)"),
-    ("relay_w", 16.2, "Relay board: width"),
-    ("relay_h", 19.12, "Relay board: total height"),
-    ("relay_hole_d", 1.8, "Relay board: diameter of its holes at the end of the control pins"),
-    ("relay_hole_pitch", 12.0, "Relay board: distance between those two holes"),
-    ("relay_hole_edge", 2.0, "Relay board: distance from those holes to the end of the board (MEASURE IT)"),
+    ("boost_gap", 4.0, "Step-up board: room between its pocket and the cable duct behind it (the screw of its trimmer sticks out about 3 mm on that side)"),
+    ("relay_holes", 4.0, "OPTION. Holes of the relay board: 4 = one in each corner (1-channel board with a JQC3F relay, screw terminal at one end, S + - pins at the other); 2 = two at the end of the control pins (slim SRD-05VDC board with optocoupler: 35.2 x 16.2 x 19.12 mm, holes 1.8 mm, 12 mm apart, 2 mm from the end)"),
+    ("relay_l", 34.0, "Relay board: length, terminal to pins, without the pins (ESTIMATED from a photo: MEASURE IT)"),
+    ("relay_w", 26.0, "Relay board: width (ESTIMATED: MEASURE IT)"),
+    ("relay_h", 18.5, "Relay board: total height (board and relay)"),
+    ("relay_hole_d", 3.0, "Relay board: diameter of its holes"),
+    ("relay_hole_pitch", 20.0, "Relay board: distance between two holes across the board (relay_holes = 2: the two holes)"),
+    ("relay_hole_edge", 3.0, "Relay board: distance from the centre of a hole to the end of the board (and, relay_holes = 4, to its side)"),
     ("relay_lift", 3.0, "Relay board: height of its posts (room for the solder under the board)"),
     ("relay_dx", 2.2, "Relay board: X of its left side, from the right arm of the cable duct (the relay stands at the end of that arm)"),
     ("relay_y0", 64.0, "Relay board: Y of its control-pin end (the screw terminal is at the back)"),
@@ -354,7 +357,7 @@ DERIVED = [
     ("dct_o", "duct_w + 2 * duct_wall", "Cable duct: outer width"),
     ("dct_lx", "(tray_x0 + tray_x + rim_t + hold_x0) / 2 - dct_o / 2", "Cable duct, left arm: X origin (between the battery tray and the board holder)"),
     ("dct_rx", "hold_x0 + 2 * hold_hw + 1.5", "Cable duct, right arm: X origin (beside the board holder)"),
-    ("dct_by", "boost_y0 + bst_pw + 3", "Cable duct, front arm: Y origin (behind the step-up board)"),
+    ("dct_by", "boost_y0 + bst_pw + boost_gap", "Cable duct, front arm: Y origin (behind the step-up board)"),
     ("dct_ty", "tray_y0 + tray_y + rim_t + 1.5", "Cable duct, back arm: Y origin (behind the battery tray)"),
     ("dct_tx", "chg_x0 + chg_pw + rim_t + 0.5", "Cable duct, back arm: X origin (beside the charger pocket)"),
     ("pcbb_z", "pcb_top + 2.54 + hdr_h", "Z of the underside of the power board (its headers sit on the pin strips of the camera board)"),
@@ -604,6 +607,13 @@ def power_on(overrides):
     return option(overrides, "deck_power")
 
 
+def usbc_panel_on(overrides):
+    """A USB-C panel socket in a mount of its own: always with the power board, with the
+    modules when usbc_panel = 1; else the charger board's own socket is the port."""
+    mode = power_on(overrides)
+    return mode == 2 or (mode == 1 and option(overrides, "usbc_panel") == 1)
+
+
 def option(overrides, name):
     """Value of an OPTION parameter: decides which features are built."""
     for item in INPUTS:
@@ -727,7 +737,7 @@ def build_deck(b, overrides=None):
         solid = [tray_o]
         tray_cuts = [tray_i]
         mode = power_on(overrides)
-        if battery == 1 and mode:
+        if battery == 1 and usbc_panel_on(overrides):
             # USB-C panel socket: its flange sits in a notch of the back wall, open at the bottom
             # so that the deck can be lifted off with the socket in place
             cuts.append(b.box("Deck_usbc_notch", "usbc_flange_w + 1", "deck_o + 2",
@@ -750,7 +760,7 @@ def build_deck(b, overrides=None):
             # wires to the board: over the right wall of the charger pocket, lowered at its front end
             tray_cuts.append(b.box("Chg_wires", "rim_t + 2", "8", "rim_h", "chg_x0 + chg_pw - 1", "chg_y0 + 1",
                                    "lens_z + rim_h / 2"))
-            if mode == 1:
+            if usbc_panel_on(overrides):
                 # wires of the USB-C panel socket to the input of the charger board, near its back end
                 tray_cuts.append(b.box("Chg_usb_wires", "rim_t + 2", "6", "rim_h", "chg_x0 + chg_pw - 1",
                                        "outer_y - 9", "lens_z + rim_h / 2"))
@@ -768,39 +778,39 @@ def build_deck(b, overrides=None):
     return parts
 
 
-def build_power(b, mode):
-    """What carries the power, glued on the lid. Always the mount of the USB-C panel
-    socket (in the back face). With deck_power = 1: a pocket for the step-up board,
+def build_power(b, mode, panel=True, relay_holes=4):
+    """What carries the power, glued on the lid. The mount of the USB-C panel socket (in
+    the back face) when there is one (panel). With deck_power = 1: a pocket for the step-up board,
     the mount of the relay board and one cable duct that links them; with
     deck_power = 2: the socle of the power board of pcb/. The modules or the board
     are drawn too, for reference."""
     z0 = "lens_z"
     parts = {}
 
-    # ---- USB-C panel socket: an upright wall, flush with the back face of the hat,
-    #      the socket snaps into its hole, its flange sits in a notch of the deck
-    wall_h = "usbc_z + usbc_flange_h / 2 + 1.5"
-    solids = [
-        b.box("Usbm_base", "usbm_w", "13", "1.2", "usbm_x0", "usbm_y0", z0),
-        b.box("Usbm_wall", "usbm_w", "usbc_panel_t", wall_h, "usbm_x0", "outer_y - usbc_panel_t", z0),
-        b.box("Usbm_gusset0", "1.6", "13", "usbc_z", "usbm_x0", "usbm_y0", z0),
-        b.box("Usbm_gusset1", "1.6", "13", "usbc_z", "usbm_x0 + usbm_w - 1.6", "usbm_y0", z0),
-    ]
-    hole = b.box("Usbm_hole", "usbc_hole_w", "usbc_panel_t + 2", "usbc_hole_h",
-                 "usbc_x - usbc_hole_w / 2", "outer_y - usbc_panel_t - 1", "usbz - usbc_hole_h / 2")
-    parts["UsbMount"] = b.cut("UsbMount", b.fuse("Usbm_solid", solids), [hole])
-
     def group(name, shapes):
         o = b.doc.addObject("Part::Compound", name)
         o.Links = shapes
         return o
 
-    group("RefUsbC", [
-        b.box("Ref_usbc_flange", "usbc_flange_w", "1.8", "usbc_flange_h", "usbc_x - usbc_flange_w / 2", "outer_y",
-              "usbz - usbc_flange_h / 2"),
-        b.box("Ref_usbc_body", "usbc_hole_w - 0.4", "12", "usbc_hole_h - 0.4", "usbc_x - usbc_hole_w / 2 + 0.2",
-              "outer_y - 12", "usbz - usbc_hole_h / 2 + 0.2"),
-    ])
+    if panel:
+        # ---- USB-C panel socket: an upright wall, flush with the back face of the hat,
+        #      the socket snaps into its hole, its flange sits in a notch of the deck
+        wall_h = "usbc_z + usbc_flange_h / 2 + 1.5"
+        solids = [
+            b.box("Usbm_base", "usbm_w", "13", "1.2", "usbm_x0", "usbm_y0", z0),
+            b.box("Usbm_wall", "usbm_w", "usbc_panel_t", wall_h, "usbm_x0", "outer_y - usbc_panel_t", z0),
+            b.box("Usbm_gusset0", "1.6", "13", "usbc_z", "usbm_x0", "usbm_y0", z0),
+            b.box("Usbm_gusset1", "1.6", "13", "usbc_z", "usbm_x0 + usbm_w - 1.6", "usbm_y0", z0),
+        ]
+        hole = b.box("Usbm_hole", "usbc_hole_w", "usbc_panel_t + 2", "usbc_hole_h",
+                     "usbc_x - usbc_hole_w / 2", "outer_y - usbc_panel_t - 1", "usbz - usbc_hole_h / 2")
+        parts["UsbMount"] = b.cut("UsbMount", b.fuse("Usbm_solid", solids), [hole])
+        group("RefUsbC", [
+            b.box("Ref_usbc_flange", "usbc_flange_w", "1.8", "usbc_flange_h", "usbc_x - usbc_flange_w / 2", "outer_y",
+                  "usbz - usbc_flange_h / 2"),
+            b.box("Ref_usbc_body", "usbc_hole_w - 0.4", "12", "usbc_hole_h - 0.4", "usbc_x - usbc_hole_w / 2 + 0.2",
+                  "outer_y - 12", "usbz - usbc_hole_h / 2 + 0.2"),
+        ])
     if mode == 2:
         parts["PcbSocle"] = build_pcb_socle(b, group)
         return parts
@@ -812,23 +822,37 @@ def build_power(b, mode):
                  "lens_z + 1")
     parts["BoostTray"] = b.cut("BoostTray", o, [i, ends])
 
-    # ---- relay board: a tray with two posts and their pegs in the holes of the board,
-    #      a shoulder along each side, open at the back for the wires of the screw terminal
-    rx0, ry0 = "relay_x0 - 0.25", "relay_y0 - 0.25"
-    top = "1.2 + relay_lift + 1.6 + 1.2"
-    o = b.box("Rly_o", "rly_pw + 2 * rly_t", "rly_pl + 2 * rly_t", top, "%s - rly_t" % rx0, "%s - rly_t" % ry0, z0)
-    i = b.box("Rly_i", "rly_pw", "rly_pl", top, rx0, ry0, "lens_z + 1.2")
-    back = b.box("Rly_back", "rly_pw + 2 * rly_t + 2", "rly_t + 2", top, "%s - rly_t - 1" % rx0, "%s + rly_pl - 1" % ry0,
-                 "rly_z - 0.6")
-    tray = b.cut("Rly_tray", o, [i, back])
-    solids = [tray,
-              b.box("Rly_shoulder0", "0.8", "rly_pl", "relay_lift", rx0, ry0, "lens_z + 1.2"),
-              b.box("Rly_shoulder1", "0.8", "rly_pl", "relay_lift", "%s + rly_pw - 0.8" % rx0, ry0, "lens_z + 1.2")]
-    for k, sx in enumerate((-1, 1)):
-        x = "rly_xc + %d * relay_hole_pitch / 2" % sx
-        solids.append(b.cyl("Rly_post%d" % k, "1.9", "relay_lift + 0.01", x, "rly_hy", "lens_z + 1.19"))
-        solids.append(b.cyl("Rly_peg%d" % k, "relay_hole_d / 2 - 0.15", "2.4", x, "rly_hy", "rly_z"))
-    parts["RelayMount"] = b.fuse("RelayMount", solids)
+    if relay_holes == 2:
+        # ---- relay board: a tray with two posts and their pegs in the holes of the board,
+        #      a shoulder along each side, open at the back for the wires of the screw terminal
+        rx0, ry0 = "relay_x0 - 0.25", "relay_y0 - 0.25"
+        top = "1.2 + relay_lift + 1.6 + 1.2"
+        o = b.box("Rly_o", "rly_pw + 2 * rly_t", "rly_pl + 2 * rly_t", top, "%s - rly_t" % rx0, "%s - rly_t" % ry0, z0)
+        i = b.box("Rly_i", "rly_pw", "rly_pl", top, rx0, ry0, "lens_z + 1.2")
+        back = b.box("Rly_back", "rly_pw + 2 * rly_t + 2", "rly_t + 2", top, "%s - rly_t - 1" % rx0, "%s + rly_pl - 1" % ry0,
+                     "rly_z - 0.6")
+        tray = b.cut("Rly_tray", o, [i, back])
+        solids = [tray,
+                  b.box("Rly_shoulder0", "0.8", "rly_pl", "relay_lift", rx0, ry0, "lens_z + 1.2"),
+                  b.box("Rly_shoulder1", "0.8", "rly_pl", "relay_lift", "%s + rly_pw - 0.8" % rx0, ry0, "lens_z + 1.2")]
+        for k, sx in enumerate((-1, 1)):
+            x = "rly_xc + %d * relay_hole_pitch / 2" % sx
+            solids.append(b.cyl("Rly_post%d" % k, "1.9", "relay_lift + 0.01", x, "rly_hy", "lens_z + 1.19"))
+            solids.append(b.cyl("Rly_peg%d" % k, "relay_hole_d / 2 - 0.15", "2.4", x, "rly_hy", "rly_z"))
+        parts["RelayMount"] = b.fuse("RelayMount", solids)
+    else:
+        # ---- relay board with a hole in each corner: a flat frame under its outline, a post
+        #      under each hole and a peg in it; nothing around the board, so the pins of the
+        #      control end and the screw terminal stay free
+        rx0, ry0 = "relay_x0 - 0.25", "relay_y0 - 0.25"
+        o = b.box("Rly_o", "rly_pw + 2 * rly_t", "rly_pl + 2 * rly_t", "1.2", "%s - rly_t" % rx0, "%s - rly_t" % ry0, z0)
+        i = b.box("Rly_i", "rly_pw - 2 * relay_hole_edge - 3", "rly_pl - 2 * relay_hole_edge - 3", "3",
+                  "%s + relay_hole_edge + 1.5" % rx0, "%s + relay_hole_edge + 1.5" % ry0, "lens_z - 1")
+        solids = [b.cut("Rly_frame", o, [i])]
+        for k, (hx, hy) in enumerate(RELAY4_HOLES):
+            solids.append(b.cyl("Rly_post%d" % k, "relay_hole_d / 2 + 1.4", "relay_lift + 0.01", hx, hy, "lens_z + 1.19"))
+            solids.append(b.cyl("Rly_peg%d" % k, "relay_hole_d / 2 - 0.15", "2.4", hx, hy, "rly_z"))
+        parts["RelayMount"] = b.fuse("RelayMount", solids)
 
     # ---- cable duct: an open channel along the battery tray, in front of the camera
     #      board and up to the relay, with an arm behind the battery to the charger board.
@@ -893,15 +917,29 @@ def build_power(b, mode):
         b.box("Ref_bst_parts", "boost_l - 8", "boost_w - 3", "5.5", "boost_x0 + 4", "boost_y0 + 1.5", "lens_z + 1.6"),
     ])
     pcb = b.box("Ref_rly_pcb_o", "relay_w", "relay_l", "1.6", "relay_x0", "relay_y0", "rly_z")
-    holes = [b.cyl("Ref_rly_hole%d" % k, "relay_hole_d / 2", "3.6", "rly_xc + %d * relay_hole_pitch / 2" % sx, "rly_hy",
-                   "rly_z - 1") for k, sx in enumerate((-1, 1))]
+    if relay_holes == 2:
+        holes = [b.cyl("Ref_rly_hole%d" % k, "relay_hole_d / 2", "3.6", "rly_xc + %d * relay_hole_pitch / 2" % sx, "rly_hy",
+                       "rly_z - 1") for k, sx in enumerate((-1, 1))]
+    else:
+        holes = [b.cyl("Ref_rly_hole%d" % k, "relay_hole_d / 2", "3.6", hx, hy, "rly_z - 1")
+                 for k, (hx, hy) in enumerate(RELAY4_HOLES)]
     group("RefRelay", [
         b.cut("Ref_rly_pcb", pcb, holes),
         b.box("Ref_rly_body", "relay_w - 0.6", "19.5", "relay_h - 1.6", "relay_x0 + 0.3", "relay_y0 + 8", "rly_z + 1.6"),
-        b.box("Ref_rly_terminal", "relay_w - 1.2", "7.4", "10", "relay_x0 + 0.6", "relay_y0 + relay_l - 7.6", "rly_z + 1.6"),
+        # (between the holes of the corners on a board with four)
+        b.box("Ref_rly_terminal", "relay_w - 1.2" if relay_holes == 2 else "relay_w - 2 * relay_hole_edge - relay_hole_d - 1",
+              "7.4", "10", "relay_x0 + 0.6" if relay_holes == 2 else "relay_x0 + relay_hole_edge + relay_hole_d / 2 + 0.5",
+              "relay_y0 + relay_l - 7.6", "rly_z + 1.6"),
         b.box("Ref_rly_pins", "7.62", "2.54", "8.5", "rly_xc - 3.81", "relay_y0 + 1.0", "rly_z + 1.6"),
     ])
     return parts
+
+
+# The four holes of a relay board with a hole in each corner (relay_holes = 4)
+RELAY4_HOLES = [("relay_x0 + relay_hole_edge", "relay_y0 + relay_hole_edge"),
+                ("relay_x0 + relay_w - relay_hole_edge", "relay_y0 + relay_hole_edge"),
+                ("relay_x0 + relay_hole_edge", "relay_y0 + relay_l - relay_hole_edge"),
+                ("relay_x0 + relay_w - relay_hole_edge", "relay_y0 + relay_l - relay_hole_edge")]
 
 
 def build_pcb_socle(b, group):
@@ -1206,7 +1244,7 @@ def build_model(doc, overrides=None):
     ]
     if option(overrides, "deck_battery"):
         h_marks.append(outline("Hat_mark_tray", "tray_x0 - rim_t", "tray_y0 - rim_t", "tray_x + 2 * rim_t", "tray_y + 2 * rim_t"))
-    if power_on(overrides):
+    if usbc_panel_on(overrides):
         # the USB-C mount is placed by its wall, flush with the back face: its outline stops short of it
         h_marks.append(outline("Hat_mark_usbc", "usbm_x0", "usbm_y0", "usbm_w", "13 - 2.5"))
     if power_on(overrides) == 1:
@@ -1241,7 +1279,7 @@ def build_model(doc, overrides=None):
     parts["TopPanel"] = build_panel(b, overrides)
     parts["BoardClamp"] = clamp
     if power_on(overrides):
-        parts.update(build_power(b, power_on(overrides)))
+        parts.update(build_power(b, power_on(overrides), usbc_panel_on(overrides), option(overrides, "relay_holes")))
 
     doc.recompute()
     return sh, parts
@@ -1491,8 +1529,20 @@ def check_design(sh):
                 errors.append("the power board would sit on the clamp of the camera board: hdr_h is too small")
             if p("pcb_y0") > p("bd_y0") or p("pcb_y0") + p("pcb_l") < p("bd_y1"):
                 errors.append("the power board does not cover the pins of the camera board")
+        panel = p("deck_power") == 2 or (p("deck_power") == 1 and p("usbc_panel") == 1)
+        if int(round(p("usbc_panel"))) not in (0, 1) or int(round(p("relay_holes"))) not in (2, 4):
+            errors.append("usbc_panel must be 0 or 1 and relay_holes 2 or 4")
         if p("deck_power") == 1:
             # power modules on the lid
+            relay4 = int(round(p("relay_holes"))) == 4
+            if relay4 and p("relay_x0") + p("relay_w") + p("rly_t") + 0.25 > p("outer_x") - p("deck_rest") - 0.5 and \
+                    p("relay_y0") + p("relay_l") > p("outer_y") - p("deck_rest") - 1:
+                errors.append("the relay mount runs into a corner block of the deck: reduce relay_dx or relay_y0")
+            if relay4 and p("relay_x0") + p("relay_w") + p("rly_t") + 0.25 > p("outer_x") - 1:
+                errors.append("the relay board sticks out of the lid: reduce relay_dx or relay_w")
+            if relay4 and 2 * p("relay_hole_edge") + 4 > min(p("relay_w"), p("relay_l")):
+                errors.append("relay_hole_edge too large for the relay board")
+        if p("deck_power") == 1 and panel:
             if p("usbm_x0") < p("chg_x0") + p("chg_pw") + p("rim_t") + 0.5:
                 errors.append("the USB-C mount runs into the charger pocket: increase usbc_x")
             if p("usbm_x0") + p("usbm_w") > p("bd_xc") - p("usb_notch") / 2 - 1:
@@ -1505,6 +1555,7 @@ def check_design(sh):
                 errors.append("usbc_z too high for the deck")
             if not 0.8 <= p("usbc_panel_t") <= 3:
                 errors.append("usbc_panel_t must be between 0.8 and 3 mm")
+        if p("deck_power") == 1:
             if p("dct_lx") < p("tray_x0") + p("tray_x") + p("rim_t") + 0.1 or \
                     p("dct_lx") + p("dct_o") > p("hold_x0") - 0.1:
                 errors.append("the cable duct does not fit between the battery tray and the board holder: "
@@ -1521,10 +1572,11 @@ def check_design(sh):
                 errors.append("the relay stands under the control panel: increase relay_y0")
             if p("lens_z") + 1.2 + p("relay_lift") + p("relay_h") > p("deck_top_z") - 3:
                 errors.append("the relay is too tall for the deck: raise deck_h")
-            if p("relay_hole_pitch") + p("relay_hole_d") > p("relay_w") - 1:
+            if not relay4 and p("relay_hole_pitch") + p("relay_hole_d") > p("relay_w") - 1:
                 errors.append("relay_hole_pitch does not fit on the relay board")
-            if p("deck_sound") == 1 and p("snd_x") - p("buzzer_d") / 2 - 1.6 < p("relay_x0") + p("relay_w") + 2:
-                errors.append("the buzzer ring hangs over the relay: reduce sound_x")
+            if p("deck_sound") == 1 and p("snd_x") - p("buzzer_d") / 2 - 1.6 < p("relay_x0") + p("relay_w") + 2 and \
+                    p("lens_z") + 1.2 + p("relay_lift") + p("relay_h") > p("deck_top_z") - 8.5 - 1:  # the buzzer: 8.5 mm under the top
+                errors.append("the buzzer hangs over the relay: reduce sound_x")
             if p("led_cable") == 1 and (p("led_hy") - p("cable_d") / 2 < p("relay_y0") + p("rly_pl") + p("rly_t") + 1):
                 errors.append("the hole of the LED wires is under the relay mount: increase relay_y0 or reduce relay_l")
     # sled switch

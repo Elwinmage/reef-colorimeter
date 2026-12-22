@@ -354,9 +354,8 @@ schakelaar.
 
 ![Onder het dek](../img/top-deck-inside.png)
 
-*Het dek geopend: de accu in zijn bak, het laderprintje erachter, de
-USB-C-paneelaansluiting in de achterwand, de omvormer voor het camerabord, het
-relais rechts.*
+*Het dek open: de accu in zijn bak, de laadprint erachter, zijn USB-C-bus in
+de achterwand, de step-up voor de camerakaart, het relais rechts.*
 
 **De accu**: een platte LiPo van één cel (3,7 V). De bak is gemaakt voor een
 103450 (52 x 35 x 10 mm, ongeveer 2000 mAh); `batt_l` en `batt_w` passen hem
@@ -364,7 +363,7 @@ aan een andere aan.
 
 **Met het Freenove-bord**, dat geen lader heeft, zijn twee modules nodig:
 
-- een **TP4056 USB-C-lader, met beveiliging** (28 x 17 mm);
+- een **TP4056 USB-C-lader, met beveiliging** (28 x 17,5 mm);
 - een **5 V-omvormer**: een MT3608, of een omvormer met een vaste uitgang van
   5 V en minstens 1 A.
 
@@ -393,55 +392,58 @@ verbindt ze (`deck_power` = 1, de standaard):
 
 ![De voeding op het deksel, van boven gezien](../img/power-layout.png)
 
-*Van boven gezien, dek verwijderd. 1 USB-C-paneelaansluiting, 2 lader, 3 accu,
-4 omvormer, 5 relais van het licht, 6 kabelgoot, 7 gat voor de draden van de
-ledstrip, 8 camerabord. Oranje: accukant (3,7 V); rood: 5 V; geel: ledstrip;
-blauw gestreept: signaal van het relais. Elke kleur is een draadpaar (`+` en
-GND), behalve het signaal.*
+*Van boven, zonder dek. 1 USB-C-aansluiting (de bus van de laadprint),
+2 laadprint, 3 accu, 4 step-up, 5 relais van het licht, 6 kabelgoot, 7 gat
+voor de draden van de ledstrip, 8 camerakaart. Oranje: accukant (3,7 V); rood:
+5 V; geel: ledstrip; blauw gestippeld: stuursignaal van het relais. Elke kleur
+is een paar draden (`+` en GND), behalve het stuursignaal.*
 
 ![Hetzelfde in perspectief](../img/power-modules.png)
 
-- **USB-C-paneelaansluiting** (`13`): via haar wordt alles gevoed en
-  opgeladen. Ze klikt in het gat van onderdeel `13`, gelijmd aan de achterrand
-  van het deksel; haar flens zit in een uitsparing van het dek die onderaan
-  open is, zodat het dek eraf kan zonder haar te raken. Haar twee draden gaan
-  naar `IN+` en `IN-` van de lader (de eigen USB-C-aansluiting van de lader
-  wordt niet meer gebruikt), door een uitsparing in de wand van zijn vak.
-  Onderdeel `13` wordt liggend op zijn achterkant geprint.
-- **Lader**: in zijn vak achter de accu, zoals voorheen.
-- **MT3608-omvormer** (`14`): in een frame voor het camerabord, onder het
-  paneel.
-- **Relais** (`15`): rechts van het bord, stuurpinnen naar voren,
-  schroefklem naar achteren. Twee nokjes gaan in zijn gaten; een druppel
-  hotmelt houdt het definitief vast. Volgens de foto zitten zijn gaten 2 mm
-  van het eind van het printje: meet ze (`relay_hole_edge`).
-- **Kabelgoot** (`16`): één onderdeel, van achter de accu naar de omvormer en
-  door naar het relais. Lipjes houden de draden binnen; waar nodig verlaten ze
-  de goot over de wand.
+- **USB-C-aansluiting**: de bus van de laadprint zelf. Hij steekt iets uit
+  de achterkant van de hoed, in een van onderen open uitsparing van het dek:
+  het dek gaat eraf zonder hem te raken. Alles wordt erdoor gevoed en
+  geladen. (`usbc_panel` = 1 brengt een paneelbus terug in een eigen deel,
+  `13`, bedraad naar `IN+` / `IN-` van de laadprint.)
+- **Laadprint**: in zijn vak achter de accu, bus naar achteren.
+- **Step-up MT3608** (`14`, 30 x 17,5 mm): in een raam voor de camerakaart,
+  onder het paneel. Zijn ingang (`VIN`, de kant van zijn eigen USB-C-bus, die
+  ongebruikt blijft) links, naar de laadprint; zijn uitgang rechts; zijn
+  trimpotmeter naar achteren.
+- **Relais** (`15`): rechts van de camerakaart, pinnen `S + -` naar voren,
+  schroefklem naar achteren. Voor een print met een gat in elke hoek (relais
+  JQC3F, `relay_holes` = 4): vier staanders met een pen in elk gat; een druppel
+  hete lijm houdt hem voorgoed vast. Zijn maten komen van een foto
+  (26 x 34 mm, gaten 3 mm van de randen): **meet de print** voor je deel `15`
+  print (`relay_w`, `relay_l`, `relay_hole_edge`). De smalle print met
+  optocoupler en twee gaten is `relay_holes` = 2.
+- **Kabelgoot** (`16`): één deel, van achter de accu naar de step-up en
+  verder naar het relais. Lipjes houden de draden vast; waar nodig gaan ze
+  over de wand eruit.
 - **Draden van de ledstrip**: ze komen omhoog door een gat van 6 mm in het
-  deksel, vlak achter de schroefklem van het relais (`led_cable` = 1), in
-  plaats van achteraan uit de hoed te komen.
-- **Zoemer**: in zijn ring onder het dek, verplaatst naar 20 mm van de
-  rechterrand om plaats te laten voor het relais.
+  deksel, net achter de schroefklem van het relais (`led_cable` = 1), in
+  plaats van achter uit de hoed te gaan.
+- **Zoemer**: in zijn ring onder het dek, 20 mm van de rechterrand: hij blijft
+  3 mm boven het relais.
 
 **Bedrading** (de kleuren van de tekening):
 
-1. USB-C-paneelaansluiting naar `IN+` / `IN-` van de lader;
-2. accu naar `B+` / `B-`;
-3. `OUT+` / `OUT-` van de lader naar de ingang van de omvormer, door de goot;
-4. uitgang van de omvormer (ingesteld op 5,0-5,1 V voordat er iets
-   aangesloten wordt) naar `5V` en `GND` van het bord, door de goot (deze twee
-   pinnen zitten aan het eind van de linkerrij, USB-kant); en naar `V` / `G`
-   van het relais, en naar zijn contact `COM`;
-5. contact `NO` van het relais naar de `+` van de strip; de `-` van de strip
-   naar GND;
-6. `T` van het relais naar de lichtpin (GPIO14 op de Freenove);
+1. niets te bedraden voor de USB: de bus van de laadprint is de aansluiting;
+2. accu op `B+` / `B-`;
+3. `OUT+` / `OUT-` van de laadprint op `VIN+` / `VIN-` van de step-up, door de
+   goot;
+4. `OUT+` / `OUT-` van de step-up (ingesteld op 5,0-5,1 V voor er iets wordt
+   aangesloten) op `5V` en `GND` van de kaart, door de goot (deze twee pinnen
+   zitten aan het eind van de linkerrij, USB-kant); en op `+` / `-` van het
+   relais, en op zijn contact `COM`;
+5. contact `NO` van het relais op de `+` van de strip; de `-` van de strip op
+   GND;
+6. `S` van het relais op de pin van het licht (GPIO14 op de Freenove);
 7. spanningsdeler van de accu op GPIO2, zoals hierboven.
 
-> **De paneelaansluiting met twee draden.** Gebeurt er niets met een
-> USB-C-lader en een C-naar-C-kabel, dan mist de aansluiting de weerstanden die
-> een apparaat bij de lader aanmelden: gebruik een A-naar-C-kabel, die werkt
-> altijd.
+> **Met een paneelbus** (`usbc_panel` = 1): gebeurt er niets met een
+> USB-C-lader en een C-C-kabel, dan ontbreken aan de bus de weerstanden die
+> een apparaat bij de lader aanmelden: neem een A-C-kabel, die werkt altijd.
 
 **Relais in plaats van MOSFET.** Een relais doet alleen aan en uit, en het
 klikt bij elke foto; zijn spoel trekt zo'n 70 mA zolang het licht aan is. In
@@ -612,10 +614,10 @@ voor het printen. Geen enkel is al met het apparaat uitgeprobeerd.
 | | of ronde drukknoppen | **PBS-33B** (gat van 12 mm) | 1 tot 3 |
 | | of draaiknop | encoder EC11, of module KY-040 (het paneel heeft er geen gat voor) | 1 |
 | Accu | accu | LiPo **103450**, 3,7 V, 2000 mAh, met beveiligingscircuit; bijvoorbeeld Jauch LP103450JH+PCM+PTC | 1 |
-| | lader (Freenove) | **TP4056 USB-C-module met beveiliging** (chips TC4056A en DW01A), 28 x 17 mm | 1 |
-| | 5 V-omvormer | module **MT3608** (in te stellen), of vaste 5 V-omvormer van 1 A of meer | 1 |
-| | paneelaansluiting | **inklikbare vrouwelijke USB-C-aansluiting, 2 draden** (gat 13,5 x 5,45 mm, flens 17,7 x 9,4 mm) | 1 |
-| | in plaats van de MOSFET | **5 V-relaismodule met optocoupler**, 1 kanaal (relais SRD-05VDC-SL-C, 35,2 x 16,2 mm, pinnen V G T) | 1 |
+| | lader (Freenove) | **TP4056 USB-C-module met beveiliging** (chips TC4056A en DW01A), 28 x 17,5 mm: zijn bus is de aansluiting van het apparaat | 1 |
+| | 5 V-omvormer | **MT3608**-module met USB-C-ingang, 30 x 17,5 mm (in te stellen), of vaste 5 V-step-up van 1 A of meer | 1 |
+| | paneelaansluiting | **inklikbare vrouwelijke USB-C-aansluiting, 2 draden** (gat 13,5 x 5,45 mm, flens 17,7 x 9,4 mm) (alleen met `usbc_panel` = 1) | 1 |
+| | in plaats van de MOSFET | **5 V-relaisprint, 1 kanaal**, met een gat in elke hoek (relais JQC3F-05VDC-C, pinnen S + -); of de smalle met optocoupler (SRD-05VDC-SL-C, 35,2 x 16,2 mm, pinnen V G T, `relay_holes` = 2) | 1 |
 | | spanningsdeler | weerstanden van 100 kΩ | 2 |
 | Geluid | zoemer | TDK **PS1240P02BT**: passieve piëzo van 12,2 x 6,5 mm, rechtstreeks op de pin | 1 |
 | | of „12085"-zoemer | passieve magnetische zoemer van 12 x 8,5 mm, met transistor S8050 of 2N2222, 1 kΩ en diode 1N4148 | 1 |

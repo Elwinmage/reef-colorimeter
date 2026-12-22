@@ -344,9 +344,8 @@ Jeśli urządzenie ma leżeć tygodniami, odłącz akumulator wyłącznikiem.
 
 ![Pod pokładem](../img/top-deck-inside.png)
 
-*Pokład otwarty: akumulator w koszyku, płytka ładowarki za nim, panelowe
-gniazdo USB-C w tylnej ścianie, przetwornica przed płytką kamery, przekaźnik
-po prawej.*
+*Pokład otwarty: akumulator w swojej tacce, ładowarka za nim, jej gniazdo
+USB-C w tylnej ściance, przetwornica przed płytką kamery, przekaźnik po prawej.*
 
 **Akumulator**: płaski jednoogniwowy LiPo (3,7 V). Koszyk jest zrobiony na
 103450 (52 x 35 x 10 mm, około 2000 mAh); `batt_l` i `batt_w` dopasowują go do
@@ -354,7 +353,7 @@ innego.
 
 **Z płytką Freenove**, która nie ma ładowarki, potrzebne są dwa moduły:
 
-- **ładowarka TP4056 USB-C, z zabezpieczeniem** (28 x 17 mm);
+- **ładowarka TP4056 USB-C, z zabezpieczeniem** (28 x 17,5 mm);
 - **przetwornica 5 V**: MT3608 albo przetwornica ze stałym wyjściem 5 V co
   najmniej 1 A.
 
@@ -381,52 +380,57 @@ pokrywie, wewnątrz wygrawerowanego obrysu, a łączy je korytko kablowe
 
 ![Zasilanie na pokrywie, widok z góry](../img/power-layout.png)
 
-*Widok z góry, bez pokładu. 1 panelowe gniazdo USB-C, 2 ładowarka,
-3 akumulator, 4 przetwornica, 5 przekaźnik światła, 6 korytko kablowe,
-7 otwór na przewody taśmy LED, 8 płytka kamery. Pomarańczowy: strona
-akumulatora (3,7 V); czerwony: 5 V; żółty: taśma LED; niebieski przerywany:
-sygnał przekaźnika. Każdy kolor to para przewodów (`+` i GND), oprócz
-sygnału.*
+*Widok z góry, bez pokładu. 1 gniazdo USB-C (gniazdo ładowarki),
+2 ładowarka, 3 akumulator, 4 przetwornica, 5 przekaźnik oświetlenia,
+6 korytko na kable, 7 otwór na przewody taśmy LED, 8 płytka kamery.
+Pomarańczowy: strona akumulatora (3,7 V); czerwony: 5 V; żółty: taśma LED;
+niebieski przerywany: sterowanie przekaźnikiem. Każdy kolor to para przewodów
+(`+` i GND), oprócz sterowania.*
 
 ![To samo w perspektywie](../img/power-modules.png)
 
-- **Panelowe gniazdo USB-C** (`13`): przez nie wszystko jest zasilane i
-  ładowane. Wpina się w otwór części `13`, przyklejonej przy tylnej krawędzi
-  pokrywy; jego kołnierz siedzi w wycięciu pokładu, otwartym od dołu, więc
-  pokład zdejmuje się bez dotykania go. Jego dwa przewody idą do `IN+` i
-  `IN-` ładowarki (własne gniazdo USB-C ładowarki nie jest już używane), przez
-  wycięcie w ścianie jej gniazda. Część `13` drukuje się leżącą na tylnej
-  powierzchni.
-- **Ładowarka**: w swoim gnieździe za akumulatorem, jak wcześniej.
-- **Przetwornica MT3608** (`14`): w ramce przed płytką kamery, pod panelem.
-- **Przekaźnik** (`15`): na prawo od płytki, piny sterujące do przodu, zacisk
-  śrubowy do tyłu. Dwa bolce wchodzą w jego otwory; kropla kleju na gorąco
-  trzyma go na stałe. Według zdjęcia jego otwory są 2 mm od końca płytki:
-  zmierzyć je (`relay_hole_edge`).
-- **Korytko kablowe** (`16`): jedna część, od tyłu akumulatora do
-  przetwornicy i dalej do przekaźnika. Języczki trzymają przewody; tam, gdzie
-  trzeba, wychodzą one nad ścianką.
-- **Przewody taśmy LED**: wychodzą przez otwór 6 mm w pokrywie, tuż za
-  zaciskiem przekaźnika (`led_cable` = 1), zamiast wychodzić tyłem kapelusza.
-- **Brzęczyk**: w swoim pierścieniu pod pokładem, przesunięty na 20 mm od
-  prawej krawędzi, by zrobić miejsce na przekaźnik.
+- **Gniazdo USB-C**: gniazdo samej ładowarki. Wystaje nieco poza tylną
+  ściankę kapelusza, w wycięcie pokładu otwarte od dołu: pokład zdejmuje się
+  bez dotykania go. Przez nie wszystko jest zasilane i ładowane.
+  (`usbc_panel` = 1 przywraca gniazdo panelowe we własnej części, `13`,
+  podłączone do `IN+` / `IN-` ładowarki.)
+- **Ładowarka**: w swojej kieszeni za akumulatorem, gniazdem do tyłu.
+- **Przetwornica MT3608** (`14`, 30 x 17,5 mm): w ramce przed płytką kamery,
+  pod panelem. Jej wejście (`VIN`, strona jej własnego gniazda USB-C, które
+  pozostaje nieużywane) po lewej, w stronę ładowarki; wyjście po prawej;
+  potencjometr do tyłu.
+- **Przekaźnik** (`15`): na prawo od płytki kamery, piny `S + -` do przodu,
+  złącze śrubowe do tyłu. Dla płytki z otworem w każdym rogu (przekaźnik
+  JQC3F, `relay_holes` = 4): cztery słupki z kołkiem w każdym otworze; kropla
+  kleju na gorąco trzyma ją na dobre. Jej wymiary pochodzą ze zdjęcia
+  (26 x 34 mm, otwory 3 mm od krawędzi): **zmierz płytkę** przed wydrukiem
+  części `15` (`relay_w`, `relay_l`, `relay_hole_edge`). Wąska płytka z
+  transoptorem i dwoma otworami to `relay_holes` = 2.
+- **Korytko na kable** (`16`): jedna część, zza akumulatora do przetwornicy i
+  dalej do przekaźnika. Języczki trzymają przewody; wychodzą one górą ścianki
+  tam, gdzie trzeba.
+- **Przewody taśmy LED**: wchodzą na górę przez otwór 6 mm w pokrywie, tuż za
+  złączem śrubowym przekaźnika (`led_cable` = 1), zamiast wychodzić z tyłu
+  kapelusza.
+- **Brzęczyk**: w swoim pierścieniu pod pokładem, 20 mm od prawej krawędzi:
+  zostaje 3 mm nad przekaźnikiem.
 
-**Okablowanie** (kolory rysunku):
+**Okablowanie** (kolory z rysunku):
 
-1. panelowe gniazdo USB-C do `IN+` / `IN-` ładowarki;
+1. nic do podłączenia dla USB: gniazdo ładowarki jest gniazdem urządzenia;
 2. akumulator do `B+` / `B-`;
-3. `OUT+` / `OUT-` ładowarki do wejścia przetwornicy, przez korytko;
-4. wyjście przetwornicy (ustawione na 5,0-5,1 V, zanim cokolwiek zostanie
-   podłączone) do `5V` i `GND` płytki, przez korytko (te dwa piny są na końcu
-   lewego rzędu, od strony USB); oraz do `V` / `G` przekaźnika i do jego styku
-   `COM`;
+3. `OUT+` / `OUT-` ładowarki do `VIN+` / `VIN-` przetwornicy, przez korytko;
+4. `OUT+` / `OUT-` przetwornicy (ustawionej na 5,0-5,1 V przed podłączeniem
+   czegokolwiek) do `5V` i `GND` płytki, przez korytko (te dwa piny są na końcu
+   lewego rzędu, od strony USB); oraz do `+` / `-` przekaźnika i do jego
+   styku `COM`;
 5. styk `NO` przekaźnika do `+` taśmy; `-` taśmy do GND;
-6. `T` przekaźnika do pinu światła (GPIO14 na Freenove);
+6. `S` przekaźnika do pinu oświetlenia (GPIO14 na Freenove);
 7. dzielnik akumulatora na GPIO2, jak wyżej.
 
-> **Dwuprzewodowe gniazdo panelowe.** Jeśli z ładowarką USB-C i kablem C-C nic
-> się nie dzieje, w gnieździe brakuje rezystorów, które zgłaszają ładowarce
-> urządzenie: użyć kabla A-C, który działa zawsze.
+> **Z gniazdem panelowym** (`usbc_panel` = 1): jeśli z ładowarką USB-C i
+> kablem C-C nic się nie dzieje, gniazdu brakuje rezystorów, które zgłaszają
+> urządzenie ładowarce: użyj kabla A-C, który działa zawsze.
 
 **Przekaźnik zamiast MOSFET-a.** Przekaźnik umie tylko włącz i wyłącz, i
 klika przy każdym zdjęciu; jego cewka pobiera około 70 mA, gdy światło jest
@@ -594,10 +598,10 @@ wymiary przed drukiem. Żadna nie została jeszcze wypróbowana z urządzeniem.
 | | lub okrągłe przyciski | **PBS-33B** (otwór 12 mm) | 1 do 3 |
 | | lub pokrętło | enkoder EC11 lub moduł KY-040 (panel nie ma na nie otworu) | 1 |
 | Akumulator | akumulator | LiPo **103450**, 3,7 V, 2000 mAh, z układem zabezpieczającym; na przykład Jauch LP103450JH+PCM+PTC | 1 |
-| | ładowarka (Freenove) | **moduł TP4056 USB-C z zabezpieczeniem** (układy TC4056A i DW01A), 28 x 17 mm | 1 |
-| | przetwornica 5 V | moduł **MT3608** (do ustawienia) lub stała przetwornica 5 V, 1 A lub więcej | 1 |
-| | gniazdo panelowe | **wpinane żeńskie gniazdo USB-C, 2 przewody** (otwór 13,5 x 5,45 mm, kołnierz 17,7 x 9,4 mm) | 1 |
-| | zamiast MOSFET-a | **moduł przekaźnika 5 V z transoptorem**, 1 kanał (przekaźnik SRD-05VDC-SL-C, 35,2 x 16,2 mm, piny V G T) | 1 |
+| | ładowarka (Freenove) | **moduł TP4056 USB-C z zabezpieczeniem** (układy TC4056A i DW01A), 28 x 17,5 mm: jego gniazdo jest gniazdem urządzenia | 1 |
+| | przetwornica 5 V | moduł **MT3608** z wejściem USB-C, 30 x 17,5 mm (do ustawienia), lub przetwornica ze stałym 5 V, 1 A lub więcej | 1 |
+| | gniazdo panelowe | **wpinane żeńskie gniazdo USB-C, 2 przewody** (otwór 13,5 x 5,45 mm, kołnierz 17,7 x 9,4 mm) (tylko z `usbc_panel` = 1) | 1 |
+| | zamiast MOSFET-a | **płytka przekaźnika 5 V, 1 kanał**, z otworem w każdym rogu (przekaźnik JQC3F-05VDC-C, piny S + -); lub wąska z transoptorem (SRD-05VDC-SL-C, 35,2 x 16,2 mm, piny V G T, `relay_holes` = 2) | 1 |
 | | dzielnik | rezystory 100 kΩ | 2 |
 | Dźwięk | brzęczyk | TDK **PS1240P02BT**: pasywne piezo 12,2 x 6,5 mm, podłączone wprost do pinu | 1 |
 | | lub brzęczyk „12085" | pasywny brzęczyk magnetyczny 12 x 8,5 mm, z tranzystorem S8050 lub 2N2222, 1 kΩ i diodą 1N4148 | 1 |

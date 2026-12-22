@@ -449,12 +449,12 @@ def check_board(sh, doc, shapes, label):
 def check_power(sh, doc, shapes, label):
     """Power modules on the lid: the modules (drawn for reference) sit on their parts and
     touch nothing else, the socket flange is in its notch, the LED wires have their hole."""
-    if "UsbMount" not in shapes:
+    if not any(n in shapes for n in ("UsbMount", "BoostTray", "PcbSocle")):
         return
     before = len(failures)
     g = lambda n: float(sh.get(n))
     others = [s for n, s in shapes.items()]
-    homes = [("RefUsbC", "UsbMount")]
+    homes = [("RefUsbC", "UsbMount")] if "UsbMount" in shapes else []
     homes += [("RefPcb", "PcbSocle")] if "PcbSocle" in shapes else [("RefBoost", "BoostTray"), ("RefRelay", "RelayMount")]
     for ref, home in homes:
         obj = doc.getObject(ref)
@@ -495,7 +495,21 @@ def check_power(sh, doc, shapes, label):
                 fail("[%s] nothing holds the relay board when it moves 1 mm along %s" % (label, mv))
         if overlap(relay.Shape.Solids, [shapes["RelayMount"]], lambda s: s.translate(App.Vector(0, 0, -0.3))) < 1e-3:
             fail("[%s] the relay board does not rest on its posts" % label)
-    usb = doc.getObject("RefUsbC")
+    usb = doc.getObject("RefUsbC") if "UsbMount" in shapes else None
+    if usb is None and "TopDeck" in shapes:
+        # the charger board's own socket is the port: a USB-C socket (9 x 3.3 mm, sticking
+        # out 0.8 mm past the board) at the back end of the charger board, in its notch
+        x, z = g("chg_x"), g("lens_z") + 1.6
+        sock = Part.makeBox(9.0, 7.5, 3.3, App.Vector(x - 4.5, g("chg_y0") + g("board_clr") + g("chg_board_l") - 6.7, z))
+        if sock.BoundBox.YMax < g("outer_y"):
+            fail("[%s] the USB-C socket of the charger board does not reach the back face" % label)
+        hit = [n for n, s_ in shapes.items() if s_.common(sock).Volume > 1e-3]
+        if hit:
+            fail("[%s] the USB-C socket of the charger board hits %s" % (label, ", ".join(hit)))
+        plug = Part.makeBox(12.0, 20.0, 6.5, App.Vector(x - 6.0, sock.BoundBox.YMax, z - 1.6))
+        hit = [n for n, s_ in shapes.items() if s_.common(plug).Volume > 1e-3]
+        if hit:
+            fail("[%s] a USB-C plug cannot reach the charger board: %s is in the way" % (label, ", ".join(hit)))
     if usb is not None:
         if overlap(usb.Shape.Solids, [shapes["UsbMount"]], lambda s: s.translate(App.Vector(0, -1.5, 0))) < 1e-3:
             fail("[%s] nothing stops the USB-C socket when it is pushed in" % label)
@@ -516,8 +530,9 @@ def check_power(sh, doc, shapes, label):
         ok("[%s] power board: USB-C socket in its mount and its flange in the notch of the deck, the board on its "
            "posts and on the pin strips, touching nothing else, sound hole above its buzzer, LED wires through the lid" % label)
     elif len(failures) == before:
-        ok("[%s] power modules: USB-C socket in its mount and its flange in the notch of the deck, step-up board "
-           "and relay board in place and touching nothing else, relay held by its pegs, LED wires through the lid" % label)
+        ok("[%s] power modules: USB-C port (%s) reachable, step-up board "
+           "and relay board in place and touching nothing else, relay held by its pegs, LED wires through the lid"
+           % (label, "panel socket in its mount" if usb is not None else "socket of the charger board"))
 
 
 def set_param(sh, name, value):

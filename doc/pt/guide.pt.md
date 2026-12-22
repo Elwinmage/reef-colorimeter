@@ -347,9 +347,9 @@ um aparelho guardado durante semanas, corte a bateria com um interruptor.
 
 ![Sob a plataforma](../img/top-deck-inside.png)
 
-*A plataforma aberta: a bateria no seu suporte, a placa do carregador atrás
-dela, a ficha USB-C de painel na parede traseira, o elevador à frente da placa
-da câmara, o relé à direita.*
+*A plataforma aberta: a bateria no seu tabuleiro, o carregador atrás, a sua
+ficha USB-C na parede traseira, o elevador à frente da placa da câmara, o
+relé à direita.*
 
 **A bateria**: uma LiPo plana de uma célula (3,7 V). O suporte é feito para
 uma 103450 (52 x 35 x 10 mm, cerca de 2000 mAh); `batt_l` e `batt_w` adaptam-no
@@ -357,7 +357,7 @@ a outra.
 
 **Com a placa Freenove**, que não tem carregador, são precisos dois módulos:
 
-- um **carregador TP4056 USB-C, com proteção** (28 x 17 mm);
+- um **carregador TP4056 USB-C, com proteção** (28 x 17,5 mm);
 - um **elevador de 5 V**: um MT3608, ou um elevador de saída fixa de 5 V de
   pelo menos 1 A.
 
@@ -383,51 +383,53 @@ colada na tampa, dentro de um contorno gravado, e uma calha de cabos liga-os
 
 ![A alimentação na tampa, vista de cima](../img/power-layout.png)
 
-*Vista de cima, sem a plataforma. 1 ficha USB-C de painel, 2 carregador,
-3 bateria, 4 elevador, 5 relé da luz, 6 calha de cabos, 7 furo dos fios da
-fita LED, 8 placa da câmara. Laranja: lado da bateria (3,7 V); vermelho: 5 V;
-amarelo: fita LED; azul tracejado: sinal do relé. Cada cor é um par de fios
-(`+` e GND), exceto o sinal.*
+*Visto de cima, sem a plataforma. 1 ficha USB-C (a do carregador),
+2 carregador, 3 bateria, 4 elevador, 5 relé da luz, 6 calha, 7 furo dos fios
+da fita LED, 8 placa da câmara. Laranja: lado da bateria (3,7 V); vermelho:
+5 V; amarelo: fita LED; azul tracejado: comando do relé. Cada cor é um par de
+fios (`+` e GND), exceto o comando.*
 
 ![O mesmo em perspetiva](../img/power-modules.png)
 
-- **Ficha USB-C de painel** (`13`): tudo é alimentado e carregado por ela.
-  Encaixa no furo da peça `13`, colada no bordo traseiro da tampa; a sua flange
-  fica num entalhe da plataforma, aberto em baixo, por isso a plataforma sai
-  sem lhe tocar. Os seus dois fios vão para `IN+` e `IN-` do carregador (a
-  ficha USB-C própria do carregador deixa de ser usada), por um entalhe na
-  parede do seu alojamento. A peça `13` imprime-se deitada sobre a face
-  traseira.
-- **Carregador**: no seu alojamento atrás da bateria, como antes.
-- **Elevador MT3608** (`14`): numa moldura à frente da placa da câmara, sob o
-  painel.
-- **Relé** (`15`): à direita da placa, pinos de comando para a frente, borne
-  de parafuso para trás. Dois pinos entram nos seus furos; uma gota de cola
-  quente fixa-o de vez. Segundo a foto os seus furos estão a 2 mm da ponta da
-  placa: meça-os (`relay_hole_edge`).
-- **Calha de cabos** (`16`): uma só peça, desde trás da bateria até ao
-  elevador e depois até ao relé. Umas patilhas retêm os fios; saem por cima da
-  parede onde for preciso.
-- **Fios da fita LED**: sobem por um furo de 6 mm na tampa, mesmo atrás do
-  borne do relé (`led_cable` = 1), em vez de saírem pela traseira do chapéu.
-- **Besouro**: no seu anel sob a plataforma, deslocado para 20 mm do bordo
-  direito para dar lugar ao relé.
+- **Ficha USB-C**: a do próprio carregador. Sai um pouco além da face
+  traseira do chapéu, num entalhe da plataforma aberto em baixo: a plataforma
+  sai sem lhe tocar. Tudo é alimentado e carregado por ela. (`usbc_panel` = 1
+  repõe uma ficha de painel numa peça própria, `13`, ligada a `IN+` / `IN-`
+  do carregador.)
+- **Carregador**: no seu alojamento atrás da bateria, ficha para trás.
+- **Elevador MT3608** (`14`, 30 x 17,5 mm): numa moldura à frente da placa da
+  câmara, sob o painel. A sua entrada (`VIN`, o lado da sua própria ficha
+  USB-C, que fica sem uso) à esquerda, para o carregador; a saída à direita;
+  o trimmer para trás.
+- **Relé** (`15`): à direita da placa da câmara, pinos `S + -` para a frente,
+  borne de parafuso para trás. Para uma placa com um furo em cada canto (relé
+  JQC3F, `relay_holes` = 4): quatro pilares com um pino em cada furo; uma gota
+  de cola quente segura-a de vez. As suas medidas vêm de uma foto (26 x 34 mm,
+  furos a 3 mm das bordas): **meça a placa** antes de imprimir a peça `15`
+  (`relay_w`, `relay_l`, `relay_hole_edge`). A placa estreita com
+  optoacoplador e dois furos é `relay_holes` = 2.
+- **Calha** (`16`): uma só peça, de trás da bateria ao elevador e depois ao
+  relé. Linguetas seguram os fios; saem por cima da parede onde for preciso.
+- **Fios da fita LED**: sobem por um furo de 6 mm na tampa, logo atrás do
+  borne do relé (`led_cable` = 1), em vez de saírem por trás do chapéu.
+- **Besouro**: no seu anel sob a plataforma, a 20 mm da borda direita: fica
+  3 mm acima do relé.
 
 **Ligações** (as cores do desenho):
 
-1. ficha USB-C de painel a `IN+` / `IN-` do carregador;
+1. nada a ligar para o USB: a ficha do carregador é a do aparelho;
 2. bateria a `B+` / `B-`;
-3. `OUT+` / `OUT-` do carregador à entrada do elevador, pela calha;
-4. saída do elevador (ajustada para 5,0-5,1 V antes de ligar seja o que for) a
-   `5V` e `GND` da placa, pela calha (estes dois pinos estão no fim da fila da
-   esquerda, do lado USB); e a `V` / `G` do relé, e ao seu contacto `COM`;
+3. `OUT+` / `OUT-` do carregador a `VIN+` / `VIN-` do elevador, pela calha;
+4. `OUT+` / `OUT-` do elevador (regulado para 5,0-5,1 V antes de ligar seja o
+   que for) a `5V` e `GND` da placa, pela calha (estes dois pinos estão no fim
+   da fila esquerda, lado USB); e a `+` / `-` do relé, e ao seu contacto `COM`;
 5. contacto `NO` do relé ao `+` da fita; o `-` da fita a GND;
-6. `T` do relé ao pino da luz (GPIO14 na Freenove);
+6. `S` do relé ao pino da luz (GPIO14 na Freenove);
 7. divisor da bateria em GPIO2, como acima.
 
-> **A ficha de painel de dois fios.** Se nada acontecer com um carregador
-> USB-C e um cabo C-C, faltam à ficha as resistências que anunciam um
-> aparelho ao carregador: use um cabo A-C, que funciona sempre.
+> **Com uma ficha de painel** (`usbc_panel` = 1), se nada acontecer com um
+> carregador USB-C e um cabo C-C, faltam à ficha as resistências que anunciam
+> um aparelho ao carregador: use um cabo A-C, que funciona sempre.
 
 **Relé no lugar do MOSFET.** Um relé só faz ligado e desligado, e dá um
 estalido a cada foto; a sua bobina consome cerca de 70 mA enquanto a luz está
@@ -597,10 +599,10 @@ medidas antes de imprimir. Nenhuma foi ainda experimentada com o aparelho.
 | | ou botões redondos | **PBS-33B** (furo de 12 mm) | 1 a 3 |
 | | ou botão rotativo | codificador EC11, ou módulo KY-040 (o painel não tem furo para ele) | 1 |
 | Bateria | bateria | LiPo **103450**, 3,7 V, 2000 mAh, com circuito de proteção; por exemplo Jauch LP103450JH+PCM+PTC | 1 |
-| | carregador (Freenove) | **módulo TP4056 USB-C com proteção** (chips TC4056A e DW01A), 28 x 17 mm | 1 |
-| | elevador de 5 V | módulo **MT3608** (a ajustar), ou elevador fixo de 5 V de 1 A ou mais | 1 |
-| | ficha de painel | **ficha USB-C fêmea de encaixe, 2 fios** (furo de 13,5 x 5,45 mm, flange de 17,7 x 9,4 mm) | 1 |
-| | no lugar do MOSFET | **módulo de relé de 5 V com optoacoplador**, 1 canal (relé SRD-05VDC-SL-C, 35,2 x 16,2 mm, pinos V G T) | 1 |
+| | carregador (Freenove) | **módulo TP4056 USB-C com proteção** (chips TC4056A e DW01A), 28 x 17,5 mm: a sua ficha é a do aparelho | 1 |
+| | elevador de 5 V | módulo **MT3608** com entrada USB-C, 30 x 17,5 mm (a regular), ou elevador de 5 V fixo de 1 A ou mais | 1 |
+| | ficha de painel | **ficha USB-C fêmea de encaixe, 2 fios** (furo de 13,5 x 5,45 mm, flange de 17,7 x 9,4 mm) (só com `usbc_panel` = 1) | 1 |
+| | no lugar do MOSFET | **placa de relé de 5 V, 1 canal**, com um furo em cada canto (relé JQC3F-05VDC-C, pinos S + -); ou a estreita com optoacoplador (SRD-05VDC-SL-C, 35,2 x 16,2 mm, pinos V G T, `relay_holes` = 2) | 1 |
 | | divisor | resistências de 100 kΩ | 2 |
 | Som | besouro | TDK **PS1240P02BT**: piezo passivo de 12,2 x 6,5 mm, ligado diretamente ao pino | 1 |
 | | ou besouro «12085» | besouro magnético passivo de 12 x 8,5 mm, com transístor S8050 ou 2N2222, 1 kΩ e díodo 1N4148 | 1 |

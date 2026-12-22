@@ -2,6 +2,19 @@
 
 ## 0.4.0 - not released
 
+- **Hat: the charger's own USB-C is the port again.** The charger board
+  (TP4056, measured 28 x 17.5 mm) lies behind the battery, its socket
+  sticking out about 0.5 mm past the back face of the hat, in a notch of the
+  deck: no more USB-C panel socket to wire (option `usbc_panel` = 1 brings
+  it back, part `13`). The step-up frame follows the measured MT3608 board
+  with a USB-C input (30 x 17.5 mm; input on the left, towards the charger,
+  trimmer towards the back, `boost_gap` keeps the duct 4 mm away from its
+  screw). The relay mount takes a 1-channel board with a hole in each corner
+  (JQC3F relay, `relay_holes` = 4: four posts and their pegs); its sizes are
+  estimated from a photo, to be measured. The slim board with optocoupler is
+  `relay_holes` = 2. Checked by `validate_chamber.py` (the charger socket
+  reaches the back face and a plug reaches it), pictures and guide updated.
+
 - **Fix: endless restarts on the first start.** Formatting the empty storage
   partition (2 MB, about 20 s) ran under the task watchdog (5 s): the device
   restarted during the format, formatted again at the next start, and ended

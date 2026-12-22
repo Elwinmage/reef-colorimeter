@@ -359,9 +359,9 @@ trennen.
 
 ![Unter dem Deck](../img/top-deck-inside.png)
 
-*Das Deck geöffnet: der Akku in seinem Halter, die Ladeplatine dahinter, die
-USB-C-Einbaubuchse in der Rückwand, der Aufwärtswandler vor dem Kamera-Board,
-das Relais rechts.*
+*Das Deck offen: der Akku in seiner Schale, die Ladeplatine dahinter, ihre
+USB-C-Buchse in der Rückwand, der Aufwärtswandler vor der Kameraplatine, das
+Relais rechts.*
 
 **Der Akku**: ein flacher einzelliger LiPo (3,7 V). Der Halter ist für einen
 103450 gemacht (52 x 35 x 10 mm, etwa 2000 mAh); `batt_l` und `batt_w` passen
@@ -369,7 +369,7 @@ ihn an einen anderen an.
 
 **Mit dem Freenove-Board**, das keinen Lader hat, braucht es zwei Module:
 
-- einen **TP4056-USB-C-Lader mit Schutzschaltung** (28 x 17 mm);
+- einen **TP4056-USB-C-Lader mit Schutzschaltung** (28 x 17,5 mm);
 - einen **5-V-Aufwärtswandler**: einen MT3608 oder einen Wandler mit festem
   5-V-Ausgang und mindestens 1 A.
 
@@ -398,54 +398,60 @@ verbindet sie (`deck_power` = 1, der Standard):
 
 ![Stromversorgung auf dem Deckel, von oben](../img/power-layout.png)
 
-*Von oben gesehen, Deck abgenommen. 1 USB-C-Einbaubuchse, 2 Lader, 3 Akku,
-4 Aufwärtswandler, 5 Relais des Lichts, 6 Kabelkanal, 7 Loch für die Drähte
-des LED-Streifens, 8 Kamera-Board. Orange: Akkuseite (3,7 V); Rot: 5 V; Gelb:
-LED-Streifen; Blau gestrichelt: Signal des Relais. Jede Farbe ist ein
-Drahtpaar (`+` und GND), außer dem Signal.*
+*Von oben, ohne Deck. 1 USB-C-Anschluss (die Buchse der Ladeplatine),
+2 Ladeplatine, 3 Akku, 4 Aufwärtswandler, 5 Relais der Beleuchtung,
+6 Kabelkanal, 7 Loch für die Drähte des LED-Streifens, 8 Kameraplatine.
+Orange: Akkuseite (3,7 V); rot: 5 V; gelb: LED-Streifen; blau gestrichelt:
+Steuerung des Relais. Jede Farbe ist ein Drahtpaar (`+` und GND), außer der
+Steuerung.*
 
 ![Dasselbe in Perspektive](../img/power-modules.png)
 
-- **USB-C-Einbaubuchse** (`13`): Darüber wird alles versorgt und geladen. Sie
-  rastet in das Loch des Teils `13` ein, das an der hinteren Kante des Deckels
-  aufgeklebt ist; ihr Flansch sitzt in einer unten offenen Aussparung des
-  Decks, so lässt sich das Deck abnehmen, ohne sie zu berühren. Ihre beiden
-  Drähte gehen an `IN+` und `IN-` des Laders (die eigene USB-C-Buchse des
-  Laders wird nicht mehr benutzt), durch eine Aussparung in der Wand seiner
-  Tasche. Teil `13` wird auf seiner Rückseite liegend gedruckt.
-- **Lader**: in seiner Tasche hinter dem Akku, wie bisher.
-- **MT3608-Aufwärtswandler** (`14`): in einem Rahmen vor dem Kamera-Board,
-  unter der Blende.
-- **Relais** (`15`): rechts vom Board, Steuerpins nach vorn, Schraubklemme
-  nach hinten. Zwei Zapfen greifen in seine Löcher; ein Tropfen Heißkleber
-  hält es endgültig. Seine Löcher liegen laut Foto 2 mm vom Ende der Platine:
-  nachmessen (`relay_hole_edge`).
-- **Kabelkanal** (`16`): ein Teil, von hinter dem Akku bis zum Wandler und
-  weiter bis zum Relais. Laschen halten die Drähte; wo nötig, verlassen sie
-  ihn über die Wand.
-- **Drähte des LED-Streifens**: Sie kommen durch ein 6-mm-Loch im Deckel
-  herauf, direkt hinter der Schraubklemme des Relais (`led_cable` = 1), statt
-  hinten aus dem Hut zu führen.
-- **Summer**: in seinem Ring unter dem Deck, auf 20 mm vom rechten Rand
-  versetzt, um Platz für das Relais zu lassen.
+- **USB-C-Anschluss**: die Buchse der Ladeplatine selbst. Sie ragt etwas über
+  die Rückseite des Hutes hinaus, in eine unten offene Kerbe des Decks: Das
+  Deck lässt sich abnehmen, ohne sie zu berühren. Alles wird über sie versorgt
+  und geladen. (`usbc_panel` = 1 bringt eine Einbaubuchse in einem eigenen
+  Teil, `13`, zurück, an `IN+` / `IN-` der Ladeplatine verdrahtet.)
+- **Ladeplatine**: in ihrer Tasche hinter dem Akku, Buchse nach hinten.
+- **Aufwärtswandler MT3608** (`14`, 30 x 17,5 mm): in einem Rahmen vor der
+  Kameraplatine, unter dem Bedienfeld. Sein Eingang (`VIN`, das Ende mit seiner
+  eigenen USB-C-Buchse, die unbenutzt bleibt) links, zur Ladeplatine hin; sein
+  Ausgang rechts; sein Trimmer nach hinten.
+- **Relais** (`15`): rechts der Kameraplatine, Stifte `S + -` nach vorn,
+  Schraubklemme nach hinten. Für eine Platine mit einem Loch in jeder Ecke
+  (Relais JQC3F, `relay_holes` = 4): vier Säulen mit einem Zapfen in jedem
+  Loch; ein Tropfen Heißkleber hält sie endgültig. Ihre Maße stammen von einem
+  Foto (26 x 34 mm, Löcher 3 mm von den Rändern): **die Platine messen**, bevor
+  Teil `15` gedruckt wird (`relay_w`, `relay_l`, `relay_hole_edge`). Die
+  schmale Platine mit Optokoppler und zwei Löchern ist `relay_holes` = 2.
+- **Kabelkanal** (`16`): ein Teil, von hinter dem Akku zum Aufwärtswandler und
+  weiter zum Relais. Laschen halten die Drähte; sie verlassen ihn, wo nötig,
+  über die Wand.
+- **Drähte des LED-Streifens**: Sie kommen durch ein 6-mm-Loch im Deckel nach
+  oben, direkt hinter der Schraubklemme des Relais (`led_cable` = 1), statt
+  hinten aus dem Hut zu gehen.
+- **Summer**: in seinem Ring unter dem Deck, 20 mm vom rechten Rand: Er bleibt
+  3 mm über dem Relais.
 
 **Verdrahtung** (die Farben der Zeichnung):
 
-1. USB-C-Einbaubuchse an `IN+` / `IN-` des Laders;
+1. für USB nichts zu verdrahten: Die Buchse der Ladeplatine ist der Anschluss;
 2. Akku an `B+` / `B-`;
-3. `OUT+` / `OUT-` des Laders an den Eingang des Wandlers, durch den Kanal;
-4. Ausgang des Wandlers (auf 5,0-5,1 V eingestellt, bevor irgendetwas
-   angeschlossen wird) an `5V` und `GND` des Boards, durch den Kanal (diese
-   beiden Pins liegen am Ende der linken Reihe, auf der USB-Seite); und an
-   `V` / `G` des Relais und an seinen Kontakt `COM`;
+3. `OUT+` / `OUT-` der Ladeplatine an `VIN+` / `VIN-` des Aufwärtswandlers,
+   durch den Kanal;
+4. `OUT+` / `OUT-` des Aufwärtswandlers (vor jedem Anschluss auf 5,0-5,1 V
+   eingestellt) an `5V` und `GND` der Platine, durch den Kanal (diese beiden
+   Stifte liegen am Ende der linken Reihe, USB-Seite); und an `+` / `-` des
+   Relais und an seinen Kontakt `COM`;
 5. Kontakt `NO` des Relais an das `+` des Streifens; das `-` des Streifens an
    GND;
-6. `T` des Relais an den Licht-Pin (GPIO14 beim Freenove);
-7. Akku-Teiler an GPIO2, wie oben.
+6. `S` des Relais an den Pin der Beleuchtung (GPIO14 auf der Freenove);
+7. Spannungsteiler des Akkus an GPIO2, wie oben.
 
-> **Die zweiadrige Einbaubuchse.** Passiert mit einem USB-C-Ladegerät und
-> einem C-auf-C-Kabel nichts, fehlen der Buchse die Widerstände, die dem
-> Ladegerät ein Gerät melden: ein A-auf-C-Kabel nehmen, das geht immer.
+> **Mit einer Einbaubuchse** (`usbc_panel` = 1): Passiert mit einem
+> USB-C-Ladegerät und einem C-C-Kabel nichts, fehlen der Buchse die
+> Widerstände, die dem Ladegerät ein Gerät melden: ein A-C-Kabel nehmen, das
+> funktioniert immer.
 
 **Relais statt MOSFET.** Ein Relais kann nur ein und aus, und es klickt bei
 jedem Bild; seine Spule zieht etwa 70 mA, solange das Licht an ist. Im YAML
@@ -618,10 +624,10 @@ prüfen. Noch keines wurde mit dem Gerät ausprobiert.
 | | oder runde Taster | **PBS-33B** (12-mm-Loch) | 1 bis 3 |
 | | oder Drehknopf | Drehgeber EC11 oder Modul KY-040 (die Blende hat kein Loch dafür) | 1 |
 | Akku | Akku | LiPo **103450**, 3,7 V, 2000 mAh, mit Schutzschaltung; zum Beispiel Jauch LP103450JH+PCM+PTC | 1 |
-| | Lader (Freenove) | **TP4056-USB-C-Modul mit Schutzschaltung** (Chips TC4056A und DW01A), 28 x 17 mm | 1 |
-| | 5-V-Wandler | Modul **MT3608** (einzustellen) oder fester 5-V-Wandler mit 1 A oder mehr | 1 |
-| | Einbaubuchse | **einrastende USB-C-Buchse, 2 Drähte** (Loch 13,5 x 5,45 mm, Flansch 17,7 x 9,4 mm) | 1 |
-| | statt des MOSFET | **5-V-Relaismodul mit Optokoppler**, 1 Kanal (Relais SRD-05VDC-SL-C, 35,2 x 16,2 mm, Pins V G T) | 1 |
+| | Lader (Freenove) | **TP4056-USB-C-Modul mit Schutzschaltung** (Chips TC4056A und DW01A), 28 x 17,5 mm: seine Buchse ist der Anschluss des Geräts | 1 |
+| | 5-V-Wandler | **MT3608**-Modul mit USB-C-Eingang, 30 x 17,5 mm (einzustellen), oder fester 5-V-Aufwärtswandler mit 1 A oder mehr | 1 |
+| | Einbaubuchse | **einrastende USB-C-Buchse, 2 Drähte** (Loch 13,5 x 5,45 mm, Flansch 17,7 x 9,4 mm) (nur mit `usbc_panel` = 1) | 1 |
+| | statt des MOSFET | **5-V-Relaisplatine, 1 Kanal**, mit einem Loch in jeder Ecke (Relais JQC3F-05VDC-C, Stifte S + -); oder die schmale mit Optokoppler (SRD-05VDC-SL-C, 35,2 x 16,2 mm, Stifte V G T, `relay_holes` = 2) | 1 |
 | | Teiler | Widerstände 100 kΩ | 2 |
 | Ton | Summer | TDK **PS1240P02BT**: passiver Piezo 12,2 x 6,5 mm, direkt an den Pin | 1 |
 | | oder „12085"-Summer | passiver magnetischer Summer 12 x 8,5 mm, mit Transistor S8050 oder 2N2222, 1 kΩ und Diode 1N4148 | 1 |

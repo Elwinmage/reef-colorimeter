@@ -335,16 +335,16 @@ device put away for weeks, cut the cell with a switch.
 
 ![Under the deck](../img/top-deck-inside.png)
 
-*The deck opened: the battery in its tray, the charger board behind it, the
-USB-C panel socket in the back wall, the step-up in front of the camera board,
-the relay on the right.*
+*The deck opened: the battery in its tray, the charger board behind it, its
+USB-C socket in the back wall, the step-up in front of the camera board, the
+relay on the right.*
 
 **The battery**: a flat single-cell LiPo (3.7 V). The tray is made for a
 103450 (52 x 35 x 10 mm, about 2000 mAh); `batt_l` and `batt_w` fit another.
 
 **With the Freenove board**, which has no charger, two modules are needed:
 
-- a **TP4056 USB-C charger, with protection** (28 x 17 mm);
+- a **TP4056 USB-C charger, with protection** (28 x 17.5 mm);
 - a **5 V booster**: an MT3608, or a booster with a fixed 5 V output of at
   least 1 A.
 
@@ -372,52 +372,57 @@ glued on the lid, inside an engraved outline, and a cable duct links them
 
 ![Power on the lid, seen from above](../img/power-layout.png)
 
-*Seen from above, deck removed. 1 USB-C panel socket, 2 charger, 3 battery,
-4 step-up, 5 relay of the light, 6 cable duct, 7 hole of the LED strip wires,
-8 camera board. Orange: battery side (3.7 V); red: 5 V; yellow: LED strip;
-dashed blue: signal of the relay. Each colour is a pair of wires (`+` and GND),
-except the signal.*
+*Seen from above, deck removed. 1 USB-C port (the socket of the charger),
+2 charger, 3 battery, 4 step-up, 5 relay of the light, 6 cable duct, 7 hole of
+the LED strip wires, 8 camera board. Orange: battery side (3.7 V); red: 5 V;
+yellow: LED strip; dashed blue: signal of the relay. Each colour is a pair of
+wires (`+` and GND), except the signal.*
 
 ![The same in perspective](../img/power-modules.png)
 
-- **USB-C panel socket** (`13`): everything is powered and charged through
-  it. It snaps into the hole of part `13`, glued at the back edge of the lid;
-  its flange sits in a notch of the deck, open at the bottom, so the deck
-  comes off without touching it. Its two wires go to `IN+` and `IN-` of the
-  charger (the charger's own USB-C socket is no longer used), through a notch
-  in the wall of its pocket. Part `13` is printed lying on its back face.
-- **Charger**: in its pocket behind the battery, as before.
-- **MT3608 step-up** (`14`): in a frame in front of the camera board, under the
-  panel.
-- **Relay** (`15`): right of the board, control pins to the front, screw
-  terminal to the back. Two pegs go into its holes; a drop of hot glue holds
-  it for good. Its holes are 2 mm from the end of the board according to the
-  photo: measure them (`relay_hole_edge`).
+- **USB-C port**: the socket of the charger board itself. It sticks out a
+  little past the back face of the hat, in a notch of the deck open at the
+  bottom: the deck comes off without touching it. Everything is powered and
+  charged through it. (`usbc_panel` = 1 gives back a panel socket in a part of
+  its own, `13`, wired to `IN+` / `IN-` of the charger.)
+- **Charger**: in its pocket behind the battery, its socket towards the back.
+- **MT3608 step-up** (`14`, 30 x 17.5 mm): in a frame in front of the camera
+  board, under the panel. Its input (`VIN`, the end of its own USB-C socket,
+  which stays unused) on the left, towards the charger; its output on the
+  right; its trimmer towards the back.
+- **Relay** (`15`): right of the camera board, `S + -` pins to the front, screw
+  terminal to the back. For a board with a hole in each corner (JQC3F relay,
+  `relay_holes` = 4): four posts with a peg in each hole; a drop of hot glue
+  holds it for good. Its sizes come from a photo (26 x 34 mm, holes 3 mm from
+  the edges): **measure the board** before printing part `15` (`relay_w`,
+  `relay_l`, `relay_hole_edge`). The slim board with an optocoupler and two
+  holes is `relay_holes` = 2.
 - **Cable duct** (`16`): one part, from behind the battery to the step-up and
   on to the relay. Tabs keep the wires in; they leave it over the wall where
   needed.
 - **LED strip wires**: they come up through a 6 mm hole in the lid, just
   behind the screw terminal of the relay (`led_cable` = 1), instead of leaving
   through the back of the hat.
-- **Buzzer**: in its ring under the deck, moved to 20 mm from the right edge to
-  leave room for the relay.
+- **Buzzer**: in its ring under the deck, 20 mm from the right edge: it stays
+  3 mm above the relay.
 
 **Wiring** (the colours of the drawing):
 
-1. USB-C panel socket to `IN+` / `IN-` of the charger;
+1. nothing to wire for the USB: the charger's own socket is the port;
 2. battery to `B+` / `B-`;
-3. `OUT+` / `OUT-` of the charger to the input of the step-up, through the duct;
-4. output of the step-up (set to 5.0-5.1 V before anything is connected) to
-   `5V` and `GND` of the board, through the duct (these two pins are at the end
-   of the left row, USB side); and to `V` / `G` of the relay, and to its `COM`
-   contact;
+3. `OUT+` / `OUT-` of the charger to `VIN+` / `VIN-` of the step-up, through the
+   duct;
+4. `OUT+` / `OUT-` of the step-up (set to 5.0-5.1 V before anything is
+   connected) to `5V` and `GND` of the board, through the duct (these two pins
+   are at the end of the left row, USB side); and to `+` / `-` of the relay,
+   and to its `COM` contact;
 5. `NO` contact of the relay to the `+` of the strip; the `-` of the strip to GND;
-6. `T` of the relay to the light pin (GPIO14 on the Freenove);
+6. `S` of the relay to the light pin (GPIO14 on the Freenove);
 7. battery divider on GPIO2, as above.
 
-> **The two-wire panel socket.** If nothing happens with a USB-C charger and a
-> C-to-C cable, the socket lacks the resistors that announce a device to the
-> charger: use an A-to-C cable, which always works.
+> **With a panel socket** (`usbc_panel` = 1), if nothing happens with a USB-C
+> charger and a C-to-C cable, the socket lacks the resistors that announce a
+> device to the charger: use an A-to-C cable, which always works.
 
 **Relay instead of MOSFET.** A relay only does on and off, and it clicks for
 every picture; its coil draws about 70 mA while the light is on. In the YAML,
@@ -583,10 +588,10 @@ printing. None has been tried with the device yet.
 | | or round push buttons | **PBS-33B** (12 mm hole) | 1 to 3 |
 | | or knob | EC11 encoder, or KY-040 module (the panel has no hole for it) | 1 |
 | Battery | battery | **103450** LiPo, 3.7 V, 2000 mAh, with protection circuit; for instance Jauch LP103450JH+PCM+PTC | 1 |
-| | charger (Freenove) | **TP4056 USB-C module with protection** (TC4056A and DW01A chips), 28 x 17 mm | 1 |
-| | 5 V booster | **MT3608** module (to be set), or a fixed 5 V booster of 1 A or more | 1 |
-| | panel socket | **snap-in USB-C female socket, 2 wires** (13.5 x 5.45 mm hole, 17.7 x 9.4 mm flange) | 1 |
-| | instead of the MOSFET | **5 V relay module with optocoupler**, 1 channel (SRD-05VDC-SL-C relay, 35.2 x 16.2 mm, V G T pins) | 1 |
+| | charger (Freenove) | **TP4056 USB-C module with protection** (TC4056A and DW01A chips), 28 x 17.5 mm: its socket is the port of the device | 1 |
+| | 5 V booster | **MT3608** module with a USB-C input, 30 x 17.5 mm (to be set), or a fixed 5 V booster of 1 A or more | 1 |
+| | panel socket | **snap-in USB-C female socket, 2 wires** (13.5 x 5.45 mm hole, 17.7 x 9.4 mm flange) (only with `usbc_panel` = 1) | 1 |
+| | instead of the MOSFET | **1-channel 5 V relay board** with a hole in each corner (JQC3F-05VDC-C relay, S + - pins); or the slim one with an optocoupler (SRD-05VDC-SL-C, 35.2 x 16.2 mm, V G T pins, `relay_holes` = 2) | 1 |
 | | divider | 100 kΩ resistors | 2 |
 | Sound | buzzer | TDK **PS1240P02BT**: passive piezo of 12.2 x 6.5 mm, wired straight to the pin | 1 |
 | | or "12085" buzzer | passive magnetic buzzer of 12 x 8.5 mm, with an S8050 or 2N2222 transistor, 1 kΩ and a 1N4148 diode | 1 |

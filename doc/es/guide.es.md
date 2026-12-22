@@ -349,9 +349,9 @@ interruptor.
 
 ![Bajo la bandeja](../img/top-deck-inside.png)
 
-*La bandeja abierta: la batería en su soporte, la placa del cargador detrás,
-la toma USB-C de panel en la pared trasera, el elevador delante de la placa de
-la cámara, el relé a la derecha.*
+*La bandeja abierta: la batería en su bandeja, el cargador detrás, su toma
+USB-C en la pared trasera, el elevador delante de la placa de la cámara, el
+relé a la derecha.*
 
 **La batería**: una LiPo plana de una celda (3,7 V). El soporte está hecho
 para una 103450 (52 x 35 x 10 mm, unos 2000 mAh); `batt_l` y `batt_w` lo
@@ -359,7 +359,7 @@ adaptan a otra.
 
 **Con la placa Freenove**, que no tiene cargador, hacen falta dos módulos:
 
-- un **cargador TP4056 USB-C, con protección** (28 x 17 mm);
+- un **cargador TP4056 USB-C, con protección** (28 x 17,5 mm);
 - un **elevador de 5 V**: un MT3608, o un elevador de salida fija de 5 V de al
   menos 1 A.
 
@@ -386,52 +386,58 @@ pegada en la tapa, dentro de un contorno grabado, y una canaleta los une
 
 ![La alimentación en la tapa, vista desde arriba](../img/power-layout.png)
 
-*Vista desde arriba, sin la bandeja. 1 toma USB-C de panel, 2 cargador,
-3 batería, 4 elevador, 5 relé de la luz, 6 canaleta, 7 agujero de los cables
-de la tira LED, 8 placa de la cámara. Naranja: lado de la batería (3,7 V);
-rojo: 5 V; amarillo: tira LED; azul discontinuo: señal del relé. Cada color es
-un par de cables (`+` y GND), salvo la señal.*
+*Visto desde arriba, sin la bandeja. 1 toma USB-C (la del cargador),
+2 cargador, 3 batería, 4 elevador, 5 relé de la luz, 6 canaleta, 7 agujero de
+los cables de la tira LED, 8 placa de la cámara. Naranja: lado batería
+(3,7 V); rojo: 5 V; amarillo: tira LED; azul discontinuo: señal del relé. Cada
+color es un par de cables (`+` y GND), salvo la señal.*
 
 ![Lo mismo en perspectiva](../img/power-modules.png)
 
-- **Toma USB-C de panel** (`13`): todo se alimenta y se carga por ella. Se
-  encaja en el agujero de la pieza `13`, pegada en el borde trasero de la
-  tapa; su pletina se aloja en una muesca de la bandeja, abierta por abajo,
-  así que la bandeja sale sin tocarla. Sus dos cables van a `IN+` e `IN-` del
-  cargador (la toma USB-C propia del cargador ya no se usa), por una muesca de
-  la pared de su alojamiento. La pieza `13` se imprime tumbada sobre su cara
-  trasera.
-- **Cargador**: en su alojamiento detrás de la batería, como antes.
-- **Elevador MT3608** (`14`): en un marco delante de la placa de la cámara,
-  bajo el panel.
-- **Relé** (`15`): a la derecha de la placa, pines de control hacia delante,
-  borne de tornillo hacia atrás. Dos tetones entran en sus agujeros; una gota
-  de cola caliente lo fija definitivamente. Según la foto sus agujeros están a
-  2 mm del extremo de la placa: mídalos (`relay_hole_edge`).
-- **Canaleta** (`16`): una sola pieza, desde detrás de la batería hasta el
-  elevador y luego hasta el relé. Unas pestañas retienen los cables; salen por
-  encima de la pared donde hace falta.
+- **Toma USB-C**: la del propio cargador. Sobresale un poco de la cara
+  trasera del sombrero, en una muesca de la bandeja abierta por abajo: la
+  bandeja se quita sin tocarla. Todo se alimenta y se carga por ella.
+  (`usbc_panel` = 1 devuelve una toma de panel en una pieza propia, `13`,
+  cableada a `IN+` / `IN-` del cargador.)
+- **Cargador**: en su alojamiento detrás de la batería, con la toma hacia
+  atrás.
+- **Elevador MT3608** (`14`, 30 x 17,5 mm): en un marco delante de la placa de
+  la cámara, bajo el panel. Su entrada (`VIN`, el extremo de su propia toma
+  USB-C, que no se usa) a la izquierda, hacia el cargador; su salida a la
+  derecha; su potenciómetro hacia atrás.
+- **Relé** (`15`): a la derecha de la placa de la cámara, pines `S + -` hacia
+  delante, borne de tornillo hacia atrás. Para una placa con un agujero en cada
+  esquina (relé JQC3F, `relay_holes` = 4): cuatro postes con un tetón en cada
+  agujero; una gota de cola caliente la sujeta del todo. Sus medidas vienen de
+  una foto (26 x 34 mm, agujeros a 3 mm de los bordes): **mida la placa** antes
+  de imprimir la pieza `15` (`relay_w`, `relay_l`, `relay_hole_edge`). La placa
+  estrecha con optoacoplador y dos agujeros es `relay_holes` = 2.
+- **Canaleta** (`16`): una sola pieza, de detrás de la batería al elevador y
+  luego al relé. Unas pestañas retienen los cables; salen por encima de la
+  pared donde haga falta.
 - **Cables de la tira LED**: suben por un agujero de 6 mm en la tapa, justo
-  detrás del borne del relé (`led_cable` = 1), en lugar de salir por la parte
-  trasera del sombrero.
-- **Zumbador**: en su anillo bajo la bandeja, desplazado a 20 mm del borde
-  derecho para dejar sitio al relé.
+  detrás del borne del relé (`led_cable` = 1), en lugar de salir por detrás
+  del sombrero.
+- **Zumbador**: en su anillo bajo la bandeja, a 20 mm del borde derecho: queda
+  3 mm por encima del relé.
 
 **Cableado** (los colores del dibujo):
 
-1. toma USB-C de panel a `IN+` / `IN-` del cargador;
+1. nada que cablear para el USB: la toma del cargador es la toma del aparato;
 2. batería a `B+` / `B-`;
-3. `OUT+` / `OUT-` del cargador a la entrada del elevador, por la canaleta;
-4. salida del elevador (ajustada a 5,0-5,1 V antes de conectar nada) a `5V` y
-   `GND` de la placa, por la canaleta (esos dos pines están al final de la
-   fila izquierda, lado USB); y a `V` / `G` del relé, y a su contacto `COM`;
+3. `OUT+` / `OUT-` del cargador a `VIN+` / `VIN-` del elevador, por la
+   canaleta;
+4. `OUT+` / `OUT-` del elevador (ajustado a 5,0-5,1 V antes de conectar nada)
+   a `5V` y `GND` de la placa, por la canaleta (estos dos pines están al final
+   de la fila izquierda, lado USB); y a `+` / `-` del relé, y a su contacto
+   `COM`;
 5. contacto `NO` del relé al `+` de la tira; el `-` de la tira a GND;
-6. `T` del relé al pin de la luz (GPIO14 en la Freenove);
+6. `S` del relé al pin de la luz (GPIO14 en la Freenove);
 7. divisor de la batería en GPIO2, como arriba.
 
-> **La toma de panel de dos cables.** Si no pasa nada con un cargador USB-C y
-> un cable C-C, a la toma le faltan las resistencias que anuncian un aparato
-> al cargador: use un cable A-C, que siempre funciona.
+> **Con una toma de panel** (`usbc_panel` = 1), si no pasa nada con un
+> cargador USB-C y un cable C-C, a la toma le faltan las resistencias que
+> anuncian un aparato al cargador: use un cable A-C, que siempre funciona.
 
 **Relé en lugar del MOSFET.** Un relé solo hace encendido y apagado, y hace
 clic en cada foto; su bobina consume unos 70 mA mientras la luz está
@@ -603,10 +609,10 @@ antes de imprimir. Ninguna se ha probado todavía con el aparato.
 | | o pulsadores redondos | **PBS-33B** (agujero de 12 mm) | 1 a 3 |
 | | o mando | codificador EC11, o módulo KY-040 (el panel no tiene agujero para él) | 1 |
 | Batería | batería | LiPo **103450**, 3,7 V, 2000 mAh, con circuito de protección; por ejemplo Jauch LP103450JH+PCM+PTC | 1 |
-| | cargador (Freenove) | **módulo TP4056 USB-C con protección** (chips TC4056A y DW01A), 28 x 17 mm | 1 |
-| | elevador de 5 V | módulo **MT3608** (a ajustar), o elevador fijo de 5 V de 1 A o más | 1 |
-| | toma de panel | **toma USB-C hembra a presión, 2 cables** (agujero de 13,5 x 5,45 mm, pletina de 17,7 x 9,4 mm) | 1 |
-| | en lugar del MOSFET | **módulo de relé de 5 V con optoacoplador**, 1 canal (relé SRD-05VDC-SL-C, 35,2 x 16,2 mm, pines V G T) | 1 |
+| | cargador (Freenove) | **módulo TP4056 USB-C con protección** (chips TC4056A y DW01A), 28 x 17,5 mm: su toma es la del aparato | 1 |
+| | elevador de 5 V | módulo **MT3608** con entrada USB-C, 30 x 17,5 mm (a ajustar), o elevador de 5 V fijo de 1 A o más | 1 |
+| | toma de panel | **toma USB-C hembra a presión, 2 cables** (agujero de 13,5 x 5,45 mm, pletina de 17,7 x 9,4 mm) (solo con `usbc_panel` = 1) | 1 |
+| | en lugar del MOSFET | **placa de relé de 5 V, 1 canal**, con un agujero en cada esquina (relé JQC3F-05VDC-C, pines S + -); o la estrecha con optoacoplador (SRD-05VDC-SL-C, 35,2 x 16,2 mm, pines V G T, `relay_holes` = 2) | 1 |
 | | divisor | resistencias de 100 kΩ | 2 |
 | Sonido | zumbador | TDK **PS1240P02BT**: piezo pasivo de 12,2 x 6,5 mm, cableado directamente al pin | 1 |
 | | o zumbador «12085» | zumbador magnético pasivo de 12 x 8,5 mm, con transistor S8050 o 2N2222, 1 kΩ y diodo 1N4148 | 1 |

@@ -359,9 +359,9 @@ batteria con un interruttore.
 
 ![Sotto il ripiano](../img/top-deck-inside.png)
 
-*Il ripiano aperto: la batteria nel suo vassoio, la scheda del caricatore
-dietro, la presa USB-C da pannello nella parete posteriore, l'elevatore
-davanti alla scheda della fotocamera, il relè a destra.*
+*Il ripiano aperto: la batteria nel suo vassoio, il caricatore dietro, la sua
+presa USB-C nella parete posteriore, l'elevatore davanti alla scheda della
+fotocamera, il relè a destra.*
 
 **La batteria**: una LiPo piatta a una cella (3,7 V). Il vassoio è fatto per
 una 103450 (52 x 35 x 10 mm, circa 2000 mAh); `batt_l` e `batt_w` lo adattano
@@ -369,7 +369,7 @@ a un'altra.
 
 **Con la scheda Freenove**, che non ha caricatore, servono due moduli:
 
-- un **caricatore TP4056 USB-C, con protezione** (28 x 17 mm);
+- un **caricatore TP4056 USB-C, con protezione** (28 x 17,5 mm);
 - un **elevatore a 5 V**: un MT3608, o un elevatore con uscita fissa a 5 V da
   almeno 1 A.
 
@@ -397,53 +397,60 @@ sul coperchio, dentro un contorno inciso, e una canalina li collega
 
 ![L'alimentazione sul coperchio, vista dall'alto](../img/power-layout.png)
 
-*Vista dall'alto, ripiano tolto. 1 presa USB-C da pannello, 2 caricatore,
-3 batteria, 4 elevatore, 5 relè della luce, 6 canalina, 7 foro dei fili della
-striscia LED, 8 scheda della fotocamera. Arancione: lato batteria (3,7 V);
-rosso: 5 V; giallo: striscia LED; blu tratteggiato: segnale del relè. Ogni
-colore è una coppia di fili (`+` e GND), tranne il segnale.*
+*Visto dall'alto, senza ripiano. 1 presa USB-C (quella del caricatore),
+2 caricatore, 3 batteria, 4 elevatore, 5 relè della luce, 6 canalina, 7 foro
+dei fili della striscia LED, 8 scheda della fotocamera. Arancione: lato
+batteria (3,7 V); rosso: 5 V; giallo: striscia LED; blu tratteggiato: comando
+del relè. Ogni colore è una coppia di fili (`+` e GND), tranne il comando.*
 
 ![Lo stesso in prospettiva](../img/power-modules.png)
 
-- **Presa USB-C da pannello** (`13`): tutto si alimenta e si ricarica da lì.
-  Si incastra nel foro del pezzo `13`, incollato sul bordo posteriore del
-  coperchio; la sua flangia sta in un intaglio del ripiano, aperto in basso,
-  così il ripiano si toglie senza toccarla. I suoi due fili vanno a `IN+` e
-  `IN-` del caricatore (la presa USB-C propria del caricatore non si usa
-  più), attraverso un intaglio nella parete del suo alloggiamento. Il pezzo
-  `13` si stampa coricato sulla sua faccia posteriore.
-- **Caricatore**: nel suo alloggiamento dietro la batteria, come prima.
-- **Elevatore MT3608** (`14`): in una cornice davanti alla scheda della
-  fotocamera, sotto il pannello.
-- **Relè** (`15`): a destra della scheda, pin di comando in avanti, morsetto a
-  vite indietro. Due perni entrano nei suoi fori; una goccia di colla a caldo
-  lo fissa definitivamente. Secondo la foto i suoi fori sono a 2 mm
-  dall'estremità della scheda: misurarli (`relay_hole_edge`).
-- **Canalina** (`16`): un solo pezzo, da dietro la batteria fino
-  all'elevatore e poi fino al relè. Delle linguette trattengono i fili; escono
-  sopra la parete dove serve.
-- **Fili della striscia LED**: risalgono da un foro da 6 mm nel coperchio,
-  proprio dietro il morsetto del relè (`led_cable` = 1), invece di uscire dal
+- **Presa USB-C**: quella del caricatore stesso. Sporge un poco dalla faccia
+  posteriore del cappello, in una tacca del ripiano aperta in basso: il
+  ripiano si toglie senza toccarla. Tutto si alimenta e si ricarica da lì.
+  (`usbc_panel` = 1 rimette una presa da pannello in un pezzo suo, `13`,
+  cablata su `IN+` / `IN-` del caricatore.)
+- **Caricatore**: nel suo alloggio dietro la batteria, presa verso il retro.
+- **Elevatore MT3608** (`14`, 30 x 17,5 mm): in una cornice davanti alla
+  scheda della fotocamera, sotto il pannello. Il suo ingresso (`VIN`, il lato
+  della sua presa USB-C, che resta inutilizzata) a sinistra, verso il
+  caricatore; l'uscita a destra; il trimmer verso il retro.
+- **Relè** (`15`): a destra della scheda della fotocamera, pin `S + -` in
+  avanti, morsettiera a vite indietro. Per una scheda con un foro in ogni
+  angolo (relè JQC3F, `relay_holes` = 4): quattro colonnine con un perno in
+  ogni foro; una goccia di colla a caldo la tiene per sempre. Le sue misure
+  vengono da una foto (26 x 34 mm, fori a 3 mm dai bordi): **misurate la
+  scheda** prima di stampare il pezzo `15` (`relay_w`, `relay_l`,
+  `relay_hole_edge`). La scheda stretta con optoisolatore e due fori è
+  `relay_holes` = 2.
+- **Canalina** (`16`): un solo pezzo, da dietro la batteria all'elevatore e
+  poi al relè. Delle linguette trattengono i fili; escono sopra la parete
+  dove serve.
+- **Fili della striscia LED**: salgono da un foro di 6 mm nel coperchio,
+  subito dietro la morsettiera del relè (`led_cable` = 1), invece di uscire dal
   retro del cappello.
-- **Cicalino**: nel suo anello sotto il ripiano, spostato a 20 mm dal bordo
-  destro per lasciare spazio al relè.
+- **Cicalino**: nel suo anello sotto il ripiano, a 20 mm dal bordo destro:
+  resta 3 mm sopra il relè.
 
 **Cablaggio** (i colori del disegno):
 
-1. presa USB-C da pannello a `IN+` / `IN-` del caricatore;
-2. batteria a `B+` / `B-`;
-3. `OUT+` / `OUT-` del caricatore all'ingresso dell'elevatore, nella canalina;
-4. uscita dell'elevatore (regolata a 5,0-5,1 V prima di collegare qualsiasi
-   cosa) a `5V` e `GND` della scheda, nella canalina (questi due pin sono alla
-   fine della fila di sinistra, lato USB); e a `V` / `G` del relè, e al suo
-   contatto `COM`;
-5. contatto `NO` del relè al `+` della striscia; il `-` della striscia a GND;
-6. `T` del relè al pin della luce (GPIO14 sulla Freenove);
+1. niente da cablare per l'USB: la presa del caricatore è quella
+   dell'apparecchio;
+2. batteria su `B+` / `B-`;
+3. `OUT+` / `OUT-` del caricatore su `VIN+` / `VIN-` dell'elevatore, nella
+   canalina;
+4. `OUT+` / `OUT-` dell'elevatore (regolato a 5,0-5,1 V prima di collegare
+   qualsiasi cosa) su `5V` e `GND` della scheda, nella canalina (questi due pin
+   sono in fondo alla fila di sinistra, lato USB); e su `+` / `-` del relè, e
+   sul suo contatto `COM`;
+5. contatto `NO` del relè sul `+` della striscia; il `-` della striscia a GND;
+6. `S` del relè sul pin della luce (GPIO14 sulla Freenove);
 7. partitore della batteria su GPIO2, come sopra.
 
-> **La presa da pannello a due fili.** Se non succede nulla con un caricatore
-> USB-C e un cavo C-C, alla presa mancano le resistenze che annunciano un
-> apparecchio al caricatore: usare un cavo A-C, che funziona sempre.
+> **Con una presa da pannello** (`usbc_panel` = 1), se non succede nulla con
+> un caricatore USB-C e un cavo C-C, alla presa mancano le resistenze che
+> annunciano un apparecchio al caricatore: usate un cavo A-C, che funziona
+> sempre.
 
 **Relè al posto del MOSFET.** Un relè fa solo acceso e spento, e scatta a ogni
 foto; la sua bobina assorbe circa 70 mA mentre la luce è accesa. Nel YAML, il
@@ -618,10 +625,10 @@ misure prima di stampare. Nessuno è ancora stato provato con l'apparecchio.
 | | o pulsanti rotondi | **PBS-33B** (foro da 12 mm) | da 1 a 3 |
 | | o manopola | encoder EC11, o modulo KY-040 (il pannello non ha un foro per essa) | 1 |
 | Batteria | batteria | LiPo **103450**, 3,7 V, 2000 mAh, con circuito di protezione; per esempio Jauch LP103450JH+PCM+PTC | 1 |
-| | caricatore (Freenove) | **modulo TP4056 USB-C con protezione** (chip TC4056A e DW01A), 28 x 17 mm | 1 |
-| | elevatore a 5 V | modulo **MT3608** (da regolare), o elevatore fisso a 5 V da 1 A o più | 1 |
-| | presa da pannello | **presa USB-C femmina a scatto, 2 fili** (foro 13,5 x 5,45 mm, flangia 17,7 x 9,4 mm) | 1 |
-| | al posto del MOSFET | **modulo relè 5 V con optoisolatore**, 1 canale (relè SRD-05VDC-SL-C, 35,2 x 16,2 mm, pin V G T) | 1 |
+| | caricatore (Freenove) | **modulo TP4056 USB-C con protezione** (chip TC4056A e DW01A), 28 x 17,5 mm: la sua presa è quella dell'apparecchio | 1 |
+| | elevatore a 5 V | modulo **MT3608** con ingresso USB-C, 30 x 17,5 mm (da regolare), o elevatore a 5 V fisso da 1 A o più | 1 |
+| | presa da pannello | **presa USB-C femmina a scatto, 2 fili** (foro 13,5 x 5,45 mm, flangia 17,7 x 9,4 mm) (solo con `usbc_panel` = 1) | 1 |
+| | al posto del MOSFET | **scheda relè 5 V, 1 canale**, con un foro in ogni angolo (relè JQC3F-05VDC-C, pin S + -); o quella stretta con optoisolatore (SRD-05VDC-SL-C, 35,2 x 16,2 mm, pin V G T, `relay_holes` = 2) | 1 |
 | | partitore | resistenze da 100 kΩ | 2 |
 | Suono | cicalino | TDK **PS1240P02BT**: piezo passivo da 12,2 x 6,5 mm, collegato direttamente al pin | 1 |
 | | o cicalino «12085» | cicalino magnetico passivo da 12 x 8,5 mm, con transistor S8050 o 2N2222, 1 kΩ e diodo 1N4148 | 1 |
