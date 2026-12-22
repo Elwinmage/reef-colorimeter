@@ -827,7 +827,7 @@ czytają ostatni test.
 **Odpowiedź wraca do urządzenia.** W tym samym wywołaniu reeftank mówi, jak
 wartość ma się do poprzedniej, i pyta pompy dozujące tego akwarium, co z niej
 wynika: głowica ReefDose (integracja redsea) lub kanał Reefdoser EVO
-(integracja aquamedic) w **dozowaniu wspomaganym** dla tego parametru
+(integracja aquamedic), albo głowica Chihiros (integracja reeftank), w **dozowaniu wspomaganym** dla tego parametru
 przelicza swoją dawkę z nową wartością. Ekran, strona i karta Lovelace
 pokazują wtedy:
 

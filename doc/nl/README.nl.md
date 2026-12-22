@@ -54,7 +54,7 @@ over. Engelse ondertitels, ook [in het Frans](../img/video-fr.webp).
   sinds de vorige en met de dosis die elke doseerpomp in geassisteerd doseren
   ervan voorstelt ([redsea](https://github.com/Elwinmage/ha-reefbeat-component)
   ReefDose, [aquamedic](https://github.com/Elwinmage/ha-aquamedic-component)
-  Reefdoser EVO): „jodium 50 ppb, 10 lager; dosis 2,1 → 2,5 mL per dag". Ja
+  Reefdoser EVO, reeftank Chihiros): „jodium 50 ppb, 10 lager; dosis 2,1 → 2,5 mL per dag". Ja
   stelt ze in op de pomp, nee laat ze openstaan: op het scherm, de pagina en de
   kaart.
 
@@ -134,8 +134,14 @@ De ReefTech-projecten grijpen in elkaar: de integraties brengen uw apparatuur in
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><b>reef-colorimeter</b><br /><i>(deze repository)</i></td>
-    <td>Een 3D-geprinte kamer en een ESP32-S3-camera die colorimetrische watertests (nitraat, nitriet, jodium…) lezen in plaats van het oog, zelfstandig of vanuit Home Assistant. Waarden vastgelegd in ha-reeftank-component, met hun trend en de dosis die een ReefDose of Reefdoser EVO in geassisteerd doseren ervan voorstelt, toegepast na uw ja.</td>
-    <td>ha-reeftank-component, en ha-reefbeat-component of ha-aquamedic-component voor geassisteerd doseren</td>
+    <td>🚧 <b>In ontwikkeling.</b> Een 3D-geprinte kamer en een ESP32-S3-camera die colorimetrische watertests (nitraat, nitriet, jodium…) lezen in plaats van het oog, zelfstandig of vanuit Home Assistant. Waarden vastgelegd in ha-reeftank-component, met hun trend en de dosis die een ReefDose, Reefdoser EVO of Chihiros-pomp in geassisteerd doseren ervan voorstelt, toegepast na uw ja.</td>
+    <td>ha-reeftank-component, en ha-reefbeat-component of ha-aquamedic-component voor geassisteerd doseren (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>In ontwikkeling.</b> Een 3D-geprinte CO₂-scrubber met recirculatie (natronkalk): de lucht uit de beker van de afschuimer gaat weer door de natronkalk in plaats van de kamer in. Met een waterafscheider en opvolging in Home Assistant: verbruik van de natronkalk gezien door een camera, luchtstroom en niveau van de afscheider, een eigen Lovelace-kaart en een blueprint voor de drie meldingen.</td>
+    <td>zelfstandig: de Lovelace-kaart en de blueprint zitten erbij</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>

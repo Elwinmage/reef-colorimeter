@@ -54,7 +54,7 @@ Napisy po angielsku, także [po francusku](../img/video-fr.webp).
   wspomaganym z niej wylicza
   ([redsea](https://github.com/Elwinmage/ha-reefbeat-component) ReefDose,
   [aquamedic](https://github.com/Elwinmage/ha-aquamedic-component) Reefdoser
-  EVO): „jod 50 ppb, o 10 mniej; dawka 2,1 → 2,5 mL dziennie". Tak ustawia ją
+  EVO, reeftank Chihiros): „jod 50 ppb, o 10 mniej; dawka 2,1 → 2,5 mL dziennie". Tak ustawia ją
   na pompie, nie zostawia ją do decyzji: na ekranie, na stronie i na karcie.
 
 > **Stan: 0.4.0, jeszcze niewypróbowany na prawdziwym sprzęcie.** Firmware
@@ -133,8 +133,14 @@ Projekty ReefTech uzupełniają się: integracje wprowadzają sprzęt do Home As
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><b>reef-colorimeter</b><br /><i>(to repozytorium)</i></td>
-    <td>Komora wydrukowana w 3D i kamera ESP32-S3, które zamiast oka odczytują kolorymetryczne testy wody (azotany, azotyny, jod…), samodzielnie lub z Home Assistant. Wartości zapisywane w ha-reeftank-component, z trendem i dawką, którą proponuje z nich ReefDose lub Reefdoser EVO w dozowaniu wspomaganym, stosowaną po twoim „tak”.</td>
-    <td>ha-reeftank-component, oraz ha-reefbeat-component lub ha-aquamedic-component do dozowania wspomaganego</td>
+    <td>🚧 <b>W trakcie tworzenia.</b> Komora wydrukowana w 3D i kamera ESP32-S3, które zamiast oka odczytują kolorymetryczne testy wody (azotany, azotyny, jod…), samodzielnie lub z Home Assistant. Wartości zapisywane w ha-reeftank-component, z trendem i dawką, którą proponuje z nich ReefDose, Reefdoser EVO lub pompa Chihiros w dozowaniu wspomaganym, stosowaną po twoim „tak”.</td>
+    <td>ha-reeftank-component, oraz ha-reefbeat-component lub ha-aquamedic-component do dozowania wspomaganego (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>W trakcie tworzenia.</b> Wydrukowany w 3D pochłaniacz CO₂ z recyrkulacją (wapno sodowane): powietrze z kubka odpieniacza wraca przez wapno sodowane, zamiast trafiać do pokoju. Z łapaczem wody i nadzorem w Home Assistant: zużycie wapna sodowanego widziane przez kamerę, przepływ powietrza i poziom łapacza, własna karta Lovelace i blueprint trzech alertów.</td>
+    <td>samodzielnie: karta Lovelace i blueprint są w zestawie</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>

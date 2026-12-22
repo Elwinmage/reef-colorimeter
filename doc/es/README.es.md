@@ -55,7 +55,7 @@ Subtítulos en inglés, también [en francés](../img/video-fr.webp).
   propone a partir de él
   ([redsea](https://github.com/Elwinmage/ha-reefbeat-component) ReefDose,
   [aquamedic](https://github.com/Elwinmage/ha-aquamedic-component) Reefdoser
-  EVO): «yodo 50 ppb, 10 menos; dosis 2,1 → 2,5 mL al día». Sí la ajusta en la
+  EVO, reeftank Chihiros): «yodo 50 ppb, 10 menos; dosis 2,1 → 2,5 mL al día». Sí la ajusta en la
   bomba, no la deja pendiente: en la pantalla, la página y la tarjeta.
 
 > **Estado: 0.4.0, aún no probado en hardware real.** El firmware compila para
@@ -133,8 +133,14 @@ Los proyectos ReefTech encajan entre sí: las integraciones traen tu equipo a Ho
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><b>reef-colorimeter</b><br /><i>(este repositorio)</i></td>
-    <td>Una cámara impresa en 3D y una cámara ESP32-S3 que leen en lugar del ojo los tests colorimétricos del agua (nitrato, nitrito, yodo…), solas o desde Home Assistant. Valores registrados en ha-reeftank-component, con su tendencia y la dosis que una ReefDose o una Reefdoser EVO en dosificación asistida propone a partir de ellos, aplicada tras su sí.</td>
-    <td>ha-reeftank-component, y ha-reefbeat-component o ha-aquamedic-component para la dosificación asistida</td>
+    <td>🚧 <b>En desarrollo.</b> Una cámara impresa en 3D y una cámara ESP32-S3 que leen en lugar del ojo los tests colorimétricos del agua (nitrato, nitrito, yodo…), solas o desde Home Assistant. Valores registrados en ha-reeftank-component, con su tendencia y la dosis que una ReefDose, una Reefdoser EVO o una bomba Chihiros en dosificación asistida propone a partir de ellos, aplicada tras su sí.</td>
+    <td>ha-reeftank-component, y ha-reefbeat-component o ha-aquamedic-component para la dosificación asistida (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>En desarrollo.</b> Un depurador de CO₂ con recirculación (cal sodada) impreso en 3D: el aire del vaso del skimmer vuelve a pasar por la cal sodada en lugar de salir a la habitación. Con su trampa de agua y su seguimiento en Home Assistant: desgaste de la cal sodada visto por una cámara, caudal de aire y nivel de la trampa, su propia tarjeta Lovelace y un blueprint para las tres alertas.</td>
+    <td>por su cuenta: incluye su tarjeta Lovelace y su blueprint</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>

@@ -845,7 +845,7 @@ laatste test lezen.
 **Het antwoord komt terug naar het apparaat.** In dezelfde aanroep zegt
 reeftank hoe de waarde zich verhoudt tot de vorige, en vraagt het de
 doseerpompen van dat aquarium wat ze ermee doen: een ReefDose-kop (integratie
-redsea) of een Reefdoser EVO-kanaal (integratie aquamedic) in **geassisteerd
+redsea) of een Reefdoser EVO-kanaal (integratie aquamedic), of een Chihiros-kop (integratie reeftank), in **geassisteerd
 doseren** op die parameter berekent zijn dosis opnieuw met de nieuwe waarde.
 Scherm, pagina en Lovelace-kaart tonen dan:
 

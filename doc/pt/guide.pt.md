@@ -826,7 +826,7 @@ leem o último teste.
 **A resposta volta ao aparelho.** Na mesma chamada, o reeftank diz como o
 valor se compara com o anterior, e pergunta às bombas doseadoras desse aquário
 o que concluem dele: uma cabeça ReefDose (integração redsea) ou um canal
-Reefdoser EVO (integração aquamedic) em **doseamento assistido** nesse
+Reefdoser EVO (integração aquamedic), ou uma cabeça Chihiros (integração reeftank), em **doseamento assistido** nesse
 parâmetro recalcula a sua dose com o novo valor. O ecrã, a página e o cartão
 Lovelace mostram então:
 

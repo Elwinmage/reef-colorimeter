@@ -859,7 +859,7 @@ leggono l'ultimo test.
 **La risposta torna all'apparecchio.** Nella stessa chiamata, reeftank dice
 come il valore si confronta con il precedente, e chiede alle pompe dosatrici di
 quell'acquario cosa ne ricavano: una testa ReefDose (integrazione redsea) o un
-canale Reefdoser EVO (integrazione aquamedic) in **dosaggio assistito** su
+canale Reefdoser EVO (integrazione aquamedic), o una testa Chihiros (integrazione reeftank), in **dosaggio assistito** su
 quel parametro ricalcola la sua dose con il nuovo valore. Schermo, pagina e
 card Lovelace mostrano allora:
 

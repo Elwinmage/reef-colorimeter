@@ -855,7 +855,7 @@ der andere Integrationen den letzten Test lesen.
 **Die Antwort kommt zum Gerät zurück.** Im selben Aufruf sagt reeftank, wie
 sich der Wert zum vorigen verhält, und fragt die Dosierpumpen dieses Aquariums,
 was sie daraus machen: Ein ReefDose-Kopf (Integration redsea) oder ein
-Reefdoser-EVO-Kanal (Integration aquamedic) in **assistierter Dosierung** für
+Reefdoser-EVO-Kanal (Integration aquamedic), oder ein Chihiros-Kopf (Integration reeftank), in **assistierter Dosierung** für
 diesen Parameter berechnet seine Dosis mit dem neuen Wert neu. Display, Seite
 und Lovelace-Karte zeigen dann:
 

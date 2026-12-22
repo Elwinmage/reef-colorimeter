@@ -812,7 +812,7 @@ the last test.
 **The answer comes back to the device.** In the same call, reeftank tells how
 the value compares with the one before, and asks the dosing pumps of that
 aquarium what they make of it: a ReefDose head (redsea integration) or a
-Reefdoser EVO channel (aquamedic integration) in **assisted dosing** on that
+Reefdoser EVO channel (aquamedic integration), or a Chihiros head (reeftank integration), in **assisted dosing** on that
 chemistry works out its dose again with the new value. The screen, the page
 and the Lovelace card then show:
 
