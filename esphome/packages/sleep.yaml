@@ -57,7 +57,12 @@ switch:
     name: Automatic sleep
     icon: mdi:sleep
     entity_category: config
-    lambda: return id(colorimeter).sleep_after() > 0;
+    # The setting is kept by the component: nothing to restore. The default mode
+    # would switch it off at each start, before the component is ready.
+    restore_mode: DISABLED
+    lambda: |-
+      if (!id(colorimeter).is_ready()) return {};
+      return id(colorimeter).sleep_after() > 0;
     turn_on_action:
       - lambda: |-
           if (id(sleep_delay) <= 0) id(sleep_delay) = 300;
@@ -80,6 +85,7 @@ number:
     update_interval: 2s
     # Follows the menu and the page; only publishes what changed
     lambda: |-
+      if (!id(colorimeter).is_ready()) return {};
       const int now = id(colorimeter).sleep_after();
       if (now > 0) id(sleep_delay) = now;
       if (id(sleep_delay) <= 0) id(sleep_delay) = 300;

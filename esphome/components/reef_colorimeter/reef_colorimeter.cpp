@@ -274,6 +274,11 @@ void ReefColorimeter::worker_task_(void *arg) {
 }
 
 void ReefColorimeter::post_(Job job) {
+  // Called by an automation before setup(): nothing is there yet
+  if (this->queue_lock_ == nullptr) {
+    ESP_LOGW(TAG, "Not ready yet, request ignored");
+    return;
+  }
   xSemaphoreTake(this->queue_lock_, portMAX_DELAY);
   this->worker_jobs_.push_back(std::move(job));
   xSemaphoreGive(this->queue_lock_);
@@ -282,6 +287,8 @@ void ReefColorimeter::post_(Job job) {
 }
 
 void ReefColorimeter::defer_main_(Job job) {
+  if (this->queue_lock_ == nullptr)
+    return;
   xSemaphoreTake(this->queue_lock_, portMAX_DELAY);
   this->main_jobs_.push_back(std::move(job));
   xSemaphoreGive(this->queue_lock_);
@@ -497,6 +504,9 @@ void ReefColorimeter::power_off(const std::string &reason) {
 }
 
 void ReefColorimeter::change_settings_(std::function<void(rc::Settings &)> fn) {
+  // Before setup() the saved settings are not read yet: they would be overwritten
+  if (this->queue_lock_ == nullptr)
+    return;
   // At once for the main loop, then saved by the worker, which owns the settings
   fn(this->main_settings_);
   this->post_([this, fn]() {
