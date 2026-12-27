@@ -133,14 +133,14 @@ class PageRelay {
     this.closed = false;
   }
 
-  // Answers { code, type, bytes }
-  request(path, body, post) {
-    const job = this.queue.then(() => this._run(path, body || "", !!post));
+  // Answers { code, type, bytes }; progress receives 0 to 1
+  request(path, body, post, progress) {
+    const job = this.queue.then(() => this._run(path, body || "", !!post, progress || (() => {})));
     this.queue = job.catch(() => {});
     return job;
   }
 
-  async _run(path, body, post) {
+  async _run(path, body, post, progress) {
     const request = Math.random().toString(36).slice(2, 12);
     // A message to the device is limited to 32 KB
     const parts = body.match(/[\s\S]{1,8000}/g) || [""];
@@ -148,7 +148,7 @@ class PageRelay {
       await this._action("page_request", { request, path, post, body: parts[i], last: i === parts.length - 1 });
     }
     const read = async (offset) => {
-      const a = await this._action("page_read", { request, offset }, true);
+      const a = await this._read({ request, offset });
       return { a, piece: Uint8Array.from(atob(a.data || ""), (c) => c.charCodeAt(0)) };
     };
     const start = Date.now();
@@ -160,20 +160,31 @@ class PageRelay {
         await pause(Date.now() - start < 2000 ? 150 : 500);
         continue;
       }
-      // The first piece gives the size: the others are asked a few at a time
+      // One piece at a time: ESPHome drops an answer while the one before is still being sent
       const pieces = [piece];
-      const offsets = [];
-      for (let at = piece.length; piece.length && at < a.size; at += piece.length) offsets.push(at);
-      const worker = async () => {
-        while (offsets.length && !this.closed) {
-          const at = offsets.shift();
-          pieces[at / piece.length] = (await read(at)).piece;
-        }
-      };
-      await Promise.all([worker(), worker(), worker(), worker()]);
+      let got = piece.length;
+      while (got < a.size && !this.closed) {
+        progress(got / a.size);
+        const next = (await read(got)).piece;
+        if (!next.length) break;
+        pieces.push(next);
+        got += next.length;
+      }
       const bytes = new Blob(pieces, { type: a.type });
       if (bytes.size !== a.size) break;
       return { code: a.code, type: a.type, bytes };
+    }
+    throw new Error("no answer");
+  }
+
+  // An answer can still be lost (the device was sending something else): reading
+  // again is harmless, and quicker than the 30 s Home Assistant waits
+  async _read(data) {
+    for (let i = 0; i < 8 && !this.closed; i++) {
+      const call = this._action("page_read", data, true);
+      call.catch(() => {});
+      const a = await Promise.race([call, pause(3000 + 1000 * i)]);
+      if (a) return a;
     }
     throw new Error("no answer");
   }
@@ -240,7 +251,10 @@ const openPage = (hass, device, tab, name, onClose) => {
   box.showModal();
   (async () => {
     try {
-      const page = await relay.request("/");
+      const page = await relay.request("/", "", false, (part) => {
+        const info = box.querySelector(".info");
+        if (info) info.textContent = `${t("loading")} ${Math.round(part * 100)} %`;
+      });
       const html = await new Response(page.bytes.stream().pipeThrough(new DecompressionStream("gzip"))).text();
       if (relay.closed) return;
       frame = document.createElement("iframe");

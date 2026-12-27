@@ -36,7 +36,7 @@
   asked. Needs the firmware and the card of the same version.
 - **Fix: the station and the calibration did not open from the card** ("Invalid
   JSON response"): ESPHome cuts the answer of an action at 5 KB, the pages come
-  by smaller pieces. The state for the card is lighter too.
+  by smaller pieces, one at a time, asked again when the device drops one. The state for the card is lighter too.
 - **Automatic sleep from Home Assistant**: a switch (*Automatic sleep*) and a
   number (*Sleep after*, 1 to 120 min), in step with the menu and the page.
 - **The Lovelace card finds the colorimeters by itself**: nothing to configure

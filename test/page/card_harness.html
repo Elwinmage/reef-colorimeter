@@ -56,6 +56,17 @@
       (window.asked ||= []).push(msg.service);
       const action = msg.service.replace("reef_colorimeter_", "");
       if (action.startsWith("page_")) {
+        // As ESPHome does: an answer is dropped, without a word, while another one is being sent
+        if (action === "page_read") {
+          window.reads = (window.reads || 0) + 1;
+          if (window.sending || window.reads % 9 === 5) {
+            window.dropped = (window.dropped || 0) + 1;
+            return new Promise(() => {});
+          }
+          window.sending = true;
+          await new Promise((ok) => setTimeout(ok, 20));
+          window.sending = false;
+        }
         const response = await page(action, msg.service_data);
         // As ESPHome does: the JSON answer of an action is cut at 5119 bytes
         if (JSON.stringify(response).length > 5119) throw new Error("Invalid JSON response: unexpected end of data");
