@@ -833,6 +833,10 @@ Während einer Messung bewirkt sie nichts. Im Schlaf ist das Gerät nicht im
 Netzwerk: nur Taste A (der Druck auf den Drehknopf) weckt es, nicht Home
 Assistant.
 
+Zwei Einstellungen des Pakets `sleep` sind auch da: *Automatic sleep* (aus: das
+Gerät schläft nur auf Anforderung) und *Sleep after*, 1 bis 120 Minuten ohne
+Aktivität. Sie folgen dem Menü und der Seite.
+
 **Aktionen** (`esphome.<name>_...`): `measure` (test: eine ID, `auto` oder
 leer für den gewählten Test), `timer_start` (test, seconds: 0 = die Zeit des
 Tests), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
@@ -873,11 +877,13 @@ device: reef_colorimeter   # optional
 Sie zeigt die Timer, startet die Messung, fragt nach, wenn zwei Tests dieselbe
 Farbe haben, und zeigt das letzte Ergebnis mit seiner Tendenz und der Dosis,
 die eine Pumpe daraus vorschlägt (*Anwenden* / *Nicht jetzt*, siehe unten).
-Station und Kalibrierung bleiben auf der Seite des Geräts (dort muss auf einem
-Bild gezeichnet werden).
 
 Der Knopf ⏻ oben versetzt das Gerät nach Rückfrage in den Tiefschlaf (Paket
 `sleep` oder `battery`).
+
+**Station und Kalibrierung über die Karte.** Der Knopf ◎ öffnet diese beiden
+Ansichten der Seite in einem Fenster. Sie laufen über Home Assistant: Das
+funktioniert mit HTTPS und von unterwegs, ohne das Passwort der Seite.
 
 ![Die vorgeschlagene Dosis, auf der Karte](../img/card-dose.png)
 

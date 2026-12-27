@@ -48,6 +48,8 @@ pre { white-space:pre-wrap; word-break:break-all; font-size:12px; background:var
 .advice .trend { font-size:15px; } .advice .trend b { font-size:17px; }
 .dose { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
 .dose .doses { font-size:20px; font-weight:700; } .dose .doses .arrow { color:var(--mute); font-weight:400; }
+/* Shown by the Lovelace card: only the station and the calibration */
+body.embed header, body.embed [data-tab=measure], body.embed [data-tab=settings], body.embed [data-tab=debug] { display:none; }
 </style>
 </head>
 <body>
@@ -455,7 +457,10 @@ const T = {
     r_patches_missing:"some patches are not in this calibration"
   }
 };
-const LANG = (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
+// Set by the Lovelace card that shows this page inside Home Assistant: {lang, tab}.
+// The page then cannot reach the device, its requests go through the card.
+const EMBED = window.REEF_EMBED || null;
+const LANG = ((EMBED && EMBED.lang) || navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
 const t = k => (T[LANG][k] !== undefined ? T[LANG][k] : k);
 document.documentElement.lang = LANG;
 document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
@@ -465,10 +470,29 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtTime = s => !s ? "" : (s > 1600000000 ? new Date(s * 1000).toLocaleString() : `+${s}s`);
 function msg(el, text, kind = "err") { $(el).innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; }
+const relayed = {};
+let relayCount = 0;
+if (EMBED) window.addEventListener("message", e => {
+  if (e.source !== window.parent || !e.data || !relayed[e.data.reefAnswer]) return;
+  const [ok, ko] = relayed[e.data.reefAnswer];
+  delete relayed[e.data.reefAnswer];
+  if (e.data.error) ko(new Error(e.data.error)); else ok(e.data);
+});
+// Answers {code, type, text} or, for a picture, {code, type, url}
+const relay = (path, body, post) => new Promise((ok, ko) => {
+  relayed[++relayCount] = [ok, ko];
+  window.parent.postMessage({ reefRequest: relayCount, path, body, post }, "*");
+});
 async function api(path, opts = {}) {
   const o = { method: opts.method || (opts.body !== undefined ? "POST" : "GET"), headers: {} };
   if (opts.body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(opts.body); }
   if (opts.form) { o.method = "POST"; o.body = opts.form; }
+  if (EMBED) {
+    const a = await relay(path, o.body || "", o.method === "POST");
+    const d = JSON.parse(a.text || "{}");
+    if (a.code >= 400) throw new Error(d.error || `HTTP ${a.code}`);
+    return d;
+  }
   const r = await fetch(path, o);
   const ct = r.headers.get("content-type") || "";
   const data = ct.includes("json") ? await r.json() : await r.text();
@@ -479,7 +503,15 @@ async function busy(btn, fn) {
   btn.disabled = true;
   try { return await fn(); } finally { btn.disabled = false; }
 }
-function loadImage(url) {
+async function loadImage(url) {
+  if (EMBED) {
+    const a = await relay(url, "", false);
+    if (!a.url) throw new Error(`HTTP ${a.code}`);
+    const i = new Image();
+    i.src = a.url;
+    await i.decode();
+    return i;
+  }
   return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(); });
 }
 const chip = hex => `<span class="chip" style="background:${esc(hex)}"></span>`;
@@ -1115,7 +1147,13 @@ async function showArchiveTest() {
 }
 $("a_test").onchange = showArchiveTest;
 
-loadHistory();
+if (EMBED) {
+  document.body.classList.add("embed");
+  document.querySelector(`#tabs [data-tab=${EMBED.tab === "calib" ? "calib" : "station"}]`).click();
+} else {
+  loadHistory();
+}
+// Also keeps a battery device awake while somebody works on the page
 setInterval(loadStatus, 30000);
 </script>
 </body>

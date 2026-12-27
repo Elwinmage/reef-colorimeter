@@ -19,8 +19,10 @@
  *   url: http://192.168.1.50            # link to the page of the device
  *   title: Colorimeter
  *
- * Station and calibration are done on the page of the device (they need to
- * draw on a picture).
+ * Station and calibration need to draw on a picture: the card opens these two
+ * screens of the page of the device in a window. The page is read through Home
+ * Assistant too (actions _page_request and _page_read), so this works away from
+ * home and over HTTPS, where the browser could not open the device itself.
  */
 const VERSION = "0.4.0";
 
@@ -29,13 +31,14 @@ const TEXT = {
     power_off: "Power off", power_off_ask: "Put the device to sleep? Only its button wakes it up.", timers_lost: "Running timers will be lost.",
     asleep: "The device is asleep. Press its button to wake it up.", maybe_asleep: "The device does not answer. If it is asleep, press its button.",
     power_off_failed: "Power off failed: is the firmware of the device up to date?",
+    setup: "Station and calibration", set_up: "Set up", calibrate: "Calibrate", close: "Close", loading: "Opening the page of the device…", no_answer_page: "The device did not answer",
     no_device: "No colorimeter found. Is it added to the ESPHome integration of Home Assistant?", device: "Colorimeter", detect: "Automatic (the first one found)",
     card_title: "Title (optional)",
-    title: "Reef colorimeter", unavailable: "The device does not answer.", no_test: "No calibrated test yet: open the page of the device.",
+    title: "Reef colorimeter", unavailable: "The device does not answer.", no_test: "No calibrated test yet.",
     auto: "Automatic (by colour)", measure: "Measure", measuring: "Measuring…", start: "Start", cancel: "Cancel", dismiss: "Dismiss",
     ready: "ready", which: "This colour fits several tests. Which one is it?", drop: "Drop", sent: "sent to Home Assistant",
     queued: "waiting for Home Assistant", not_sent: "not sent", waiting: "{n} value(s) waiting for Home Assistant", send: "Send now",
-    page: "Page of the device", sled_open: "The sled is open.", ask_minutes: "Reaction time of this test, in minutes?", ago: "{t} ago", station: "Set up the station on the page of the device first.",
+    page: "Page of the device", sled_open: "The sled is open.", ask_minutes: "Reaction time of this test, in minutes?", ago: "{t} ago", station: "Set up the station first: where the vial is, and the exposure.",
     by_timer: "recognised thanks to its timer", by_colour: "recognised by its colour", by_user: "chosen", by_fixed: "", by_closest: "closest chart",
     up: "rising", down: "falling", stable: "stable", against: "against {v}", local: "values kept by the device", asking: "Home Assistant is working out the dose…",
     no_answer: "No answer from reeftank about the dose", dose: "Dose", per_day: "a day", limited: "change capped by the pump", apply: "Apply", not_now: "Not now",
@@ -48,13 +51,14 @@ const TEXT = {
     power_off: "Mettre en veille", power_off_ask: "Mettre le boîtier en veille ? Seul son bouton le réveille.", timers_lost: "Les minuteries en cours seront perdues.",
     asleep: "Le boîtier est en veille. Appuyez sur son bouton pour le réveiller.", maybe_asleep: "Le boîtier ne répond pas. S'il est en veille, appuyez sur son bouton.",
     power_off_failed: "Mise en veille impossible : le firmware du boîtier est-il à jour ?",
+    setup: "Poste et étalonnage", set_up: "Configurer", calibrate: "Étalonner", close: "Fermer", loading: "Ouverture de la page du boîtier…", no_answer_page: "Le boîtier n'a pas répondu",
     no_device: "Aucun colorimètre trouvé. Est-il ajouté à l'intégration ESPHome de Home Assistant ?", device: "Colorimètre", detect: "Automatique (le premier trouvé)",
     card_title: "Titre (facultatif)",
-    title: "Colorimètre récifal", unavailable: "Le boîtier ne répond pas.", no_test: "Aucun test étalonné : ouvrez la page du boîtier.",
+    title: "Colorimètre récifal", unavailable: "Le boîtier ne répond pas.", no_test: "Aucun test étalonné pour l'instant.",
     auto: "Automatique (à la couleur)", measure: "Mesurer", measuring: "Mesure…", start: "Lancer", cancel: "Annuler", dismiss: "Retirer",
     ready: "prêt", which: "Cette couleur correspond à plusieurs tests. Lequel est-ce ?", drop: "Abandonner", sent: "envoyé à Home Assistant",
     queued: "en attente de Home Assistant", not_sent: "non envoyé", waiting: "{n} valeur(s) en attente de Home Assistant", send: "Envoyer",
-    page: "Page du boîtier", sled_open: "Le tiroir est ouvert.", ask_minutes: "Temps de réaction de ce test, en minutes ?", ago: "il y a {t}", station: "Configurez d'abord le poste sur la page du boîtier.",
+    page: "Page du boîtier", sled_open: "Le tiroir est ouvert.", ask_minutes: "Temps de réaction de ce test, en minutes ?", ago: "il y a {t}", station: "Configurez d'abord le poste : place de la fiole et exposition.",
     by_timer: "reconnu grâce à la minuterie", by_colour: "reconnu à la couleur", by_user: "choisi", by_fixed: "", by_closest: "nuancier le plus proche",
     up: "en hausse", down: "en baisse", stable: "stable", against: "par rapport à {v}", local: "valeurs gardées par le boîtier", asking: "Home Assistant calcule la dose…",
     no_answer: "Pas de réponse de reeftank sur la dose", dose: "Dose", per_day: "par jour", limited: "variation plafonnée par la pompe", apply: "Appliquer", not_now: "Pas maintenant",
@@ -116,6 +120,128 @@ const findColorimeters = (hass) => {
       entity: entity ? entity.entity_id : "",
     };
   });
+};
+
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// The requests of the page of the device, through Home Assistant: one at a time
+class PageRelay {
+  constructor(hass, device) {
+    this.hass = hass;  // a function: the current hass
+    this.device = device;
+    this.queue = Promise.resolve();
+    this.closed = false;
+  }
+
+  // Answers { code, type, bytes }
+  request(path, body, post) {
+    const job = this.queue.then(() => this._run(path, body || "", !!post));
+    this.queue = job.catch(() => {});
+    return job;
+  }
+
+  async _run(path, body, post) {
+    const request = Math.random().toString(36).slice(2, 12);
+    // A message to the device is limited to 32 KB
+    const parts = body.match(/[\s\S]{1,8000}/g) || [""];
+    for (let i = 0; i < parts.length; i++) {
+      await this._action("page_request", { request, path, post, body: parts[i], last: i === parts.length - 1 });
+    }
+    const pieces = [];
+    let got = 0;
+    const start = Date.now();
+    // Pictures and exposure take a while: up to two minutes
+    while (!this.closed && Date.now() - start < 120000) {
+      const a = await this._action("page_read", { request, offset: got }, true);
+      if (a.unknown) break;
+      if (!a.done) {
+        await pause(Date.now() - start < 2000 ? 150 : 500);
+        continue;
+      }
+      const piece = Uint8Array.from(atob(a.data || ""), (c) => c.charCodeAt(0));
+      pieces.push(piece);
+      got += piece.length;
+      if (got >= a.size) return { code: a.code, type: a.type, bytes: new Blob(pieces, { type: a.type }) };
+      if (!piece.length) break;
+    }
+    throw new Error("no answer");
+  }
+
+  async _action(action, data, answer) {
+    const r = await this.hass().callWS({
+      type: "call_service", domain: "esphome", service: `${this.device}_${action}`, service_data: data, ...(answer ? { return_response: true } : {}),
+    });
+    return answer ? r.response || r : r;
+  }
+}
+
+// Station and calibration, in a window over the dashboard
+const openPage = (hass, device, tab, name, onClose) => {
+  const t = (k) => translate(hass(), k);
+  const relay = new PageRelay(hass, device);
+  const box = document.createElement("dialog");
+  box.className = "reef-colorimeter-page";
+  box.innerHTML = `
+    <style>
+      dialog.reef-colorimeter-page { padding: 0; border: none; border-radius: 12px; width: min(1000px, 96vw); height: 92vh; height: 92dvh; max-width: none; max-height: none;
+        background: var(--card-background-color, #fff); color: var(--primary-text-color, #222); overflow: hidden; }
+      dialog.reef-colorimeter-page[open] { display: flex; flex-direction: column; }
+      dialog.reef-colorimeter-page::backdrop { background: #0008; }
+      .reef-colorimeter-page .bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; font-weight: 500; }
+      .reef-colorimeter-page .bar span { flex: 1; }
+      .reef-colorimeter-page .bar button { border: none; background: none; color: inherit; font-size: 20px; line-height: 1; padding: 10px; cursor: pointer; }
+      .reef-colorimeter-page .info { padding: 16px; }
+      .reef-colorimeter-page iframe { flex: 1; width: 100%; border: none; }
+    </style>
+    <div class="bar"><span>${esc(name)} · ${esc(t("setup"))}</span><button aria-label="${esc(t("close"))}" title="${esc(t("close"))}">✕</button></div>
+    <div class="info">${esc(t("loading"))}</div>`;
+  const toUrl = (blob) => new Promise((ok, ko) => {
+    const reader = new FileReader();
+    reader.onload = () => ok(reader.result);
+    reader.onerror = () => ko(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  let frame = null;
+  const listen = async (e) => {
+    if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.reefRequest) return;
+    const { reefRequest, path, body, post } = e.data;
+    const answer = { reefAnswer: reefRequest };
+    try {
+      if (!String(path).startsWith("/api/")) throw new Error("not available here");
+      const r = await relay.request(String(path), body, post);
+      answer.code = r.code;
+      if (r.type.startsWith("image/")) answer.url = await toUrl(r.bytes);
+      else answer.text = await r.bytes.text();
+    } catch (err) {
+      answer.error = `${t("no_answer_page")} (${(err && err.message) || err})`;
+    }
+    if (frame.contentWindow) frame.contentWindow.postMessage(answer, "*");
+  };
+  window.addEventListener("message", listen);
+  box.querySelector("button").addEventListener("click", () => box.close());
+  box.addEventListener("close", () => {
+    relay.closed = true;
+    window.removeEventListener("message", listen);
+    box.remove();
+    onClose();
+  });
+  document.body.appendChild(box);
+  box.showModal();
+  (async () => {
+    try {
+      const page = await relay.request("/");
+      const html = await new Response(page.bytes.stream().pipeThrough(new DecompressionStream("gzip"))).text();
+      if (relay.closed) return;
+      frame = document.createElement("iframe");
+      // Its own origin: the page of the device sees nothing of Home Assistant but what goes through listen()
+      frame.setAttribute("sandbox", "allow-scripts allow-modals");
+      const lang = String(hass().language || "en").replace(/[^A-Za-z-]/g, "");
+      frame.srcdoc = html.replace("<head>", `<head><script>window.REEF_EMBED = ${JSON.stringify({ lang, tab })};</scr` + `ipt>`);
+      box.querySelector(".info").replaceWith(frame);
+    } catch (err) {
+      if (!relay.closed) box.querySelector(".info").textContent = `${t("no_answer_page")} (${(err && err.message) || err})`;
+    }
+  })();
 };
 
 class ReefColorimeterCard extends HTMLElement {
@@ -206,7 +332,8 @@ class ReefColorimeterCard extends HTMLElement {
   }
 
   async _refresh() {
-    if (!this._hass || this._refreshing) return;
+    // The window of the page has the device for itself
+    if (!this._hass || this._refreshing || this._pageOpen) return;
     const device = this._device;
     if (!device) return this._render();
     this._refreshing = true;
@@ -276,6 +403,22 @@ class ReefColorimeterCard extends HTMLElement {
     this._render();
   }
 
+  // The firmware relays its page (0.4.0 of December 2026 or later)
+  _hasPage() {
+    const actions = (this._hass && this._hass.services && this._hass.services.esphome) || {};
+    return !!(actions[`${this._device}_page_request`] && actions[`${this._device}_page_read`]);
+  }
+
+  _openPage(tab) {
+    if (this._pageOpen) return;
+    this._pageOpen = true;
+    const known = (this._found || []).find((c) => c.id === this._device);
+    openPage(() => this._hass, this._device, tab, (known && known.name) || this._config.title || this._t("title"), () => {
+      this._pageOpen = false;
+      this._refresh();
+    });
+  }
+
   _left(timer) {
     return timer.remaining_s - (Date.now() - this._stateAt) / 1000;
   }
@@ -310,8 +453,11 @@ class ReefColorimeterCard extends HTMLElement {
       const measuring = st.state === "measuring" || this._busy;
       if (this._sleepFailed) body += `<div class="note err">${esc(t("power_off_failed"))}</div>`;
       if (st.sled === "open") body += `<div class="note">${esc(t("sled_open"))}</div>`;
-      if (!st.station) body += `<div class="note warn">${esc(t("station"))}</div>`;
-      else if (!tests.length) body += `<div class="note">${esc(t("no_test"))}</div>`;
+      // Straight to the screen that is missing, or to the page of an older firmware
+      const go = (tab, label) => this._hasPage() ? `<div class="row end"><button data-page="${tab}">${esc(t(label))}</button></div>`
+        : this._url ? `<div class="row end"><a class="open" href="${esc(this._url)}" target="_blank" rel="noopener">${esc(t("page"))}</a></div>` : "";
+      if (!st.station) body += `<div class="note warn">${esc(t("station"))}</div>${go("station", "set_up")}`;
+      else if (!tests.length) body += `<div class="note">${esc(t("no_test"))}</div>${go("calib", "calibrate")}`;
 
       // Reaction timers
       if (tests.length) {
@@ -368,6 +514,8 @@ class ReefColorimeterCard extends HTMLElement {
     // Only when the firmware has the deep sleep (package sleep or battery)
     const power = st && st.can_power_off
       ? `<button class="icon" id="power" title="${esc(t("power_off"))}" aria-label="${esc(t("power_off"))}" ${st.state === "measuring" || this._busy ? "disabled" : ""}>⏻</button>` : "";
+    const setup = st && this._hasPage()
+      ? `<button class="icon" data-page="${st.station ? "calib" : "station"}" title="${esc(t("setup"))}" aria-label="${esc(t("setup"))}" ${st.state === "measuring" || this._busy ? "disabled" : ""}>◎</button>` : "";
     // Several colorimeters and none in the configuration: choice on the card
     const found = this._found || [];
     const choice = !this._config.device && found.length > 1
@@ -378,6 +526,7 @@ class ReefColorimeterCard extends HTMLElement {
         .head { display: flex; align-items: center; gap: 8px; font-size: 1.2em; font-weight: 500; margin-bottom: 8px; }
         .head .grow, .grow { flex: 1; }
         .head a { text-decoration: none; color: var(--secondary-text-color); font-size: 1.1em; }
+        a.open { color: var(--primary-color); }
         table.timers { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
         table.timers td { padding: 6px 4px; border-bottom: 1px solid var(--divider-color, #ddd); vertical-align: middle; }
         td.label { font-weight: 700; white-space: nowrap; }
@@ -411,7 +560,7 @@ class ReefColorimeterCard extends HTMLElement {
         .row.end { justify-content: flex-end; }
       </style>
       <ha-card>
-        <div class="head"><span class="grow">${esc(title)}</span>${link}${power}</div>
+        <div class="head"><span class="grow">${esc(title)}</span>${setup}${link}${power}</div>
         ${choice}
         ${body}
       </ha-card>`;
@@ -489,6 +638,7 @@ class ReefColorimeterCard extends HTMLElement {
     on("[data-cancel]", (el) => this._call("timer_cancel", { test: el.dataset.cancel }));
     on("[data-choose]", (el) => this._call("choose", { test: el.dataset.choose }));
     on("#power", () => this._powerOff());
+    on("[data-page]", (el) => this._openPage(el.dataset.page));
     on("#drop", () => this._call("discard"));
     on("#send", () => this._call("send_waiting"));
     on("[data-dose]", (el) => this._call("dose_answer", { advice: el.dataset.dose, apply: !!el.dataset.apply }));

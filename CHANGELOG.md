@@ -29,6 +29,13 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Station and calibration from the Lovelace card.** The card opens these two
+  screens of the page in a window, relayed by Home Assistant (new actions
+  `page_request` and `page_read`): it works over HTTPS and away from home. Whoever
+  may run actions in Home Assistant can use them, the password of the page is not
+  asked. Needs the firmware and the card of the same version.
+- **Automatic sleep from Home Assistant**: a switch (*Automatic sleep*) and a
+  number (*Sleep after*, 1 to 120 min), in step with the menu and the page.
 - **The Lovelace card finds the colorimeters by itself**: nothing to configure
   with one device, a list on the card with several, and an editor to choose one.
   The link to the page and the status sensor are found too. Existing

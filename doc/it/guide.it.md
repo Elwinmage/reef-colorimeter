@@ -837,6 +837,10 @@ dispositivo a riposo, senza conferma: i timer in corso vanno persi. Non fa
 nulla durante una misura. A riposo il dispositivo non è in rete: solo il
 pulsante A (la pressione della manopola) lo risveglia, non Home Assistant.
 
+Ci sono anche due impostazioni del pacchetto `sleep`: *Automatic sleep* (spento:
+il dispositivo va a riposo solo su richiesta) e *Sleep after*, da 1 a 120 minuti
+senza attività. Seguono il menu e la pagina.
+
 **Azioni** (`esphome.<nome>_...`): `measure` (test: un id, `auto`, o vuoto per
 il test selezionato), `timer_start` (test, seconds: 0 = il tempo del test),
 `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer` (advice:
@@ -874,12 +878,14 @@ device: reef_colorimeter   # facoltativo
 
 Mostra i timer, avvia la misura, chiede quando due test hanno lo stesso
 colore, e mostra l'ultimo risultato con la sua tendenza e la dose che una
-pompa ne ricava (*Applica* / *Non ora*, vedere sotto). Postazione e
-calibrazione restano sulla pagina dell'apparecchio (bisogna disegnare su una
-foto).
+pompa ne ricava (*Applica* / *Non ora*, vedere sotto).
 
 Il pulsante ⏻, in alto, mette il dispositivo a riposo dopo conferma (pacchetto
 `sleep` o `battery`).
+
+**Postazione e calibrazione dalla card.** Il pulsante ◎ apre queste due
+schermate della pagina in una finestra. Passano per Home Assistant: funziona in
+HTTPS e fuori casa, senza chiedere la password della pagina.
 
 ![La dose proposta, sulla card](../img/card-dose.png)
 

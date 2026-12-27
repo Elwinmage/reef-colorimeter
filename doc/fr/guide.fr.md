@@ -854,6 +854,10 @@ Il est sans effet pendant une mesure. En veille, le boîtier n'est plus sur le
 réseau : seul le bouton A (le poussoir de la molette) le réveille, pas Home
 Assistant.
 
+Deux réglages du paquet `sleep` y sont aussi : *Automatic sleep* (coupé : le
+boîtier ne s'endort que si on le demande) et *Sleep after*, de 1 à 120 minutes
+sans activité. Ils suivent le menu et la page.
+
 **Actions** (`esphome.<nom>_...`, le nom du boîtier avec des `_`) :
 `measure` (test : un identifiant, `auto`, ou vide pour le test sélectionné),
 `timer_start` (test, seconds : 0 = le temps du test), `timer_cancel`,
@@ -898,11 +902,14 @@ device: reef_colorimeter   # facultatif
 Elle montre les minuteries, lance la mesure, pose la question quand deux tests
 ont la même couleur et affiche le dernier résultat, avec sa tendance et la
 dose qu'une pompe en déduit (*Appliquer* / *Pas maintenant*, voir plus bas).
-Le poste et l'étalonnage restent sur la page du boîtier (il faut dessiner sur
-une photo).
 
 Le bouton ⏻, en haut, met le boîtier en veille après confirmation (paquet
 `sleep` ou `battery`).
+
+**Poste et étalonnage depuis la carte.** Le bouton ◎ (ou *Configurer*,
+*Étalonner* tant qu'il manque quelque chose) ouvre ces deux écrans de la page
+dans une fenêtre. Ils passent par Home Assistant : cela marche en HTTPS et à
+distance, sans demander le mot de passe de la page.
 
 ![La dose proposée, sur la carte](../img/card-dose.png)
 

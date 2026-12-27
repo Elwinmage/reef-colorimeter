@@ -6,7 +6,7 @@
 CXX ?= g++
 CXXFLAGS ?= -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined
 CORE := ../../esphome/components/reef_colorimeter
-SRC := $(addprefix $(CORE)/,color.cpp image.cpp drift.cpp scale.cpp analysis.cpp zipread.cpp timers.cpp ui.cpp)
+SRC := $(addprefix $(CORE)/,color.cpp image.cpp drift.cpp scale.cpp analysis.cpp zipread.cpp timers.cpp ui.cpp relay.cpp)
 RC := $(addprefix $(CORE)/,rc_store.cpp rc_catalog.cpp rc_archive.cpp rc_engine.cpp rc_advice.cpp)
 DATA := $(abspath data)
 

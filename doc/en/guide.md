@@ -790,6 +790,10 @@ to sleep at once, without asking: running timers are lost. It does nothing
 during a measurement. Asleep, the device is off the network: only button A (the
 push of the knob) wakes it up, not Home Assistant.
 
+Two settings of the `sleep` package are there too: *Automatic sleep* (off: the
+device only sleeps when asked) and *Sleep after*, 1 to 120 minutes without any
+activity. They follow the menu and the page.
+
 **Actions** (`esphome.<name>_...`): `measure` (test: an id, `auto`, or empty
 for the selected test), `timer_start` (test, seconds: 0 = the time of the
 test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
@@ -826,11 +830,15 @@ device: reef_colorimeter   # optional
 
 It shows the timers, starts the measurement, asks when two tests have the same
 colour, and shows the last result with its trend and the dose a pump proposes
-from it (*Apply* / *Not now*, see below). Station and calibration stay on the
-page of the device (they need to draw on a picture).
+from it (*Apply* / *Not now*, see below).
 
 The ⏻ button at the top puts the device to sleep, once confirmed (package
 `sleep` or `battery`).
+
+**Station and calibration from the card.** The ◎ button (or *Set up*, *Calibrate*
+while something is missing) opens these two screens of the page in a window.
+They go through Home Assistant: this works over HTTPS and away from home, and
+does not ask for the password of the page.
 
 ![The dose proposed, on the card](../img/card-dose.png)
 

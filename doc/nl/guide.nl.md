@@ -823,6 +823,10 @@ in slaapstand, zonder bevestiging: lopende timers gaan verloren. Tijdens een
 meting doet hij niets. In slaapstand is het apparaat niet op het netwerk:
 alleen knop A (de druk op de draaiknop) wekt het, niet Home Assistant.
 
+Twee instellingen van het pakket `sleep` staan er ook: *Automatic sleep* (uit:
+het apparaat slaapt alleen op verzoek) en *Sleep after*, 1 tot 120 minuten
+zonder activiteit. Ze volgen het menu en de pagina.
+
 **Acties** (`esphome.<naam>_...`): `measure` (test: een id, `auto`, of leeg
 voor de geselecteerde test), `timer_start` (test, seconds: 0 = de tijd van de
 test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
@@ -860,11 +864,14 @@ device: reef_colorimeter   # optioneel
 
 Ze toont de timers, start de meting, vraagt het als twee tests dezelfde kleur
 hebben, en toont het laatste resultaat met zijn trend en de dosis die een pomp
-ervan voorstelt (*Toepassen* / *Niet nu*, zie onder). Opstelling en kalibratie
-blijven op de pagina van het apparaat (daar moet op een foto getekend worden).
+ervan voorstelt (*Toepassen* / *Niet nu*, zie onder).
 
 De knop ⏻ bovenaan zet het apparaat na bevestiging in slaapstand (pakket
 `sleep` of `battery`).
+
+**Opstelling en kalibratie vanaf de kaart.** De knop ◎ opent deze twee schermen
+van de pagina in een venster. Ze lopen via Home Assistant: dat werkt met HTTPS
+en buitenshuis, zonder het wachtwoord van de pagina te vragen.
 
 ![De voorgestelde dosis, op de kaart](../img/card-dose.png)
 

@@ -42,6 +42,55 @@ button:
                 level: WARN
                 format: "Power off ignored: measurement running"
 
+# Sleep by itself, from Home Assistant: a switch to allow it or not, and the
+# idle time. The delay is remembered while the switch is off. Same setting as
+# Settings > Sleep after in the menu (Never = switch off) and as the page.
+globals:
+  - id: sleep_delay
+    type: int
+    restore_value: true
+    initial_value: "${sleep_after}"
+
+switch:
+  - platform: template
+    id: auto_sleep
+    name: Automatic sleep
+    icon: mdi:sleep
+    entity_category: config
+    lambda: return id(colorimeter).sleep_after() > 0;
+    turn_on_action:
+      - lambda: |-
+          if (id(sleep_delay) <= 0) id(sleep_delay) = 300;
+          id(colorimeter).set_sleep_after_setting(id(sleep_delay));
+    turn_off_action:
+      - lambda: id(colorimeter).set_sleep_after_setting(0);
+
+number:
+  - platform: template
+    id: sleep_after_number
+    name: Sleep after
+    icon: mdi:timer-sand
+    entity_category: config
+    device_class: duration
+    unit_of_measurement: min
+    mode: box
+    min_value: 1
+    max_value: 120
+    step: 1
+    update_interval: 2s
+    # Follows the menu and the page; only publishes what changed
+    lambda: |-
+      const int now = id(colorimeter).sleep_after();
+      if (now > 0) id(sleep_delay) = now;
+      if (id(sleep_delay) <= 0) id(sleep_delay) = 300;
+      const float minutes = clamp(roundf(id(sleep_delay) / 60.0f), 1.0f, 120.0f);
+      if (id(sleep_after_number).has_state() && id(sleep_after_number).state == minutes) return {};
+      return minutes;
+    set_action:
+      - lambda: |-
+          id(sleep_delay) = static_cast<int>(x) * 60;
+          if (id(colorimeter).sleep_after() > 0) id(colorimeter).set_sleep_after_setting(id(sleep_delay));
+
 deep_sleep:
   id: sleeper
   wakeup_pin:

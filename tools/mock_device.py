@@ -94,7 +94,7 @@ S = {
     "station": {"frame_w": W, "frame_h": H, "exposure": {"aec": 289, "gain": 0, "set": True},
                 "vial": {"cx": W / 2, "cy": H / 2, "r": 90, "inner": 0.6}, "white": {"x": 150, "y": 60, "w": 120, "h": 80},
                 "patches": [{"name": "A", "roi": {"x": 65, "y": 65, "w": 50, "h": 30}}], "updated": 0},
-    "cal": {}, "results": [], "debug": [], "timers": {}, "candidates": [], "pending": None, "queue": 0, "can_power_off": False,
+    "cal": {}, "results": [], "debug": [], "timers": {}, "candidates": [], "pending": None, "queue": 0, "can_power_off": False, "station_ok": True,
     "selected": "auto", "result": None, "ha": False, "light": False,
     "settings": {"aquarium": "", "auto_send": True, "send_warnings": False, "frames": 3, "swap_rb": False,
                  "light_level": 1.0, "warmup_ms": 3000, "hold_s": 60, "identify_margin": 2.0,
@@ -227,7 +227,7 @@ def state():
     sel = S["selected"]
     return {
         "state": name, "revision": int(time.time()), "version": "mock", "selected": sel, "busy": False,
-        "station": True, "ha": S["ha"], "can_power_off": S["can_power_off"], "aquarium": S["settings"]["aquarium"], "queue": S["queue"], "clock": int(time.time()),
+        "station": S["station_ok"], "ha": S["ha"], "can_power_off": S["can_power_off"], "aquarium": S["settings"]["aquarium"], "queue": S["queue"], "clock": int(time.time()),
         "tests": [{"id": k, "label": test_def(k)["label"], "name": f'{CATALOG[k]["brand"]} {CATALOG[k]["name"]}',
                    "unit": test_def(k)["unit"], "wait_s": wait_s(k), "calibrated": calibrated(k)} for k in CATALOG],
         "timers": ts, "candidates": S["candidates"],
@@ -398,6 +398,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/station":
             S["station"].update({k: body[k] for k in ("vial", "white") if k in body})
             S["station"]["patches"] = [{"name": x["name"], "roi": {k: x[k] for k in "xywh"}} for x in body.get("patches", [])]
+            S["station_ok"] = True
             return self.send(200, {**S["station"], "calibrations_to_redo": []})
         if p == "/api/station/expose":
             return self.send(200, {"aec": 289, "gain": 0, "log": "aec 289 gain 0 -> 200.4", "recalibrate": False})
@@ -491,7 +492,7 @@ class Handler(BaseHTTPRequestHandler):
                     t["end"] = time.time() - 1
             return self.send(200, state())
         if p == "/mock/set":
-            S.update({k: v for k, v in body.items() if k in ("ha", "queue", "can_power_off", "apply_outcome", "dose_status")})
+            S.update({k: v for k, v in body.items() if k in ("ha", "queue", "can_power_off", "station_ok", "apply_outcome", "dose_status")})
             return self.send(200, state())
         self.send(404, {"error": "unknown request"})
 

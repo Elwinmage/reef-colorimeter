@@ -17,6 +17,26 @@
   const routes = { measure: "/api/measure", timer_start: "/api/timer/start", timer_cancel: "/api/timer/cancel", choose: "/api/choose",
                    discard: "/api/discard", send_waiting: "/api/queue/send", dose_answer: "/api/advice" };
   window.calls = [];
+  // The relay of the firmware: answers by pieces of 9000 bytes, the page gzipped
+  const relayed = {};
+  const page = async (action, d) => {
+    if (action === "page_request") {
+      const r = (relayed[d.request] ||= { body: "" });
+      r.body += d.body;
+      if (!d.last) return {};
+      (async () => {
+        const a = await fetch(device + d.path, d.post ? { method: "POST", headers: { "Content-Type": "application/json" }, body: r.body } : {});
+        let bytes = await a.arrayBuffer();
+        if (d.path === "/") bytes = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+        Object.assign(r, { code: a.status, type: a.headers.get("content-type"), bytes: new Uint8Array(bytes) });
+      })();
+      return {};
+    }
+    const r = relayed[d.request];
+    if (!r) return { unknown: true };
+    if (!r.bytes) return { done: false };
+    return { done: true, code: r.code, type: r.type, size: r.bytes.length, data: btoa(String.fromCharCode(...r.bytes.slice(d.offset, d.offset + 9000))) };
+  };
   const hass = {
     language: lang,
     states: {},
@@ -26,7 +46,7 @@
       const services = { pool_measure: {}, pool_get_state: {} }, devices = { p: { id: "p", name: "Pool", manufacturer: "Espressif", model: "esp32", connections: [["mac", "aa:aa:aa:aa:aa:aa"]] } };
       const entities = {};
       [["reef_colorimeter", "Reef colorimeter", "Colorimètre du salon", "11:22:33:44:55:66"], ["colo_ab12cd", "Second one", null, "11:22:33:ab:12:cd"]].slice(0, n).forEach(([id, name, name_by_user, mac]) => {
-        ["get_state", "measure", "timer_start", "send_waiting"].forEach((a) => (services[`${id}_${a}`] = {}));
+        ["get_state", "measure", "timer_start", "send_waiting", ...(new URLSearchParams(location.search).has("old") ? [] : ["page_request", "page_read"])].forEach((a) => (services[`${id}_${a}`] = {}));
         devices[id] = { id: "dev_" + id, name, name_by_user, manufacturer: "elwinmage", model: "reef-colorimeter", connections: [["mac", mac]], configuration_url: `http://${id}.local:80` };
         entities[`sensor.${id}_status`] = { entity_id: `sensor.${id}_status`, device_id: "dev_" + id };
       });
@@ -34,6 +54,8 @@
     })(),
     callWS: async (msg) => {
       (window.asked ||= []).push(msg.service);
+      const action = msg.service.replace("reef_colorimeter_", "");
+      if (action.startsWith("page_")) return { response: await page(action, msg.service_data) };
       if (window.asleep) throw new Error("not connected");
       return { response: await (await fetch(device + "/api/state")).json() };
     },

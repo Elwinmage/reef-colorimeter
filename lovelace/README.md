@@ -35,7 +35,8 @@ title: Colorimeter
 
 The card only calls the actions that the firmware registers in Home Assistant
 (`esphome.<device>_get_state`, `_measure`, `_timer_start`, `_timer_cancel`,
-`_choose`, `_discard`, `_send_waiting`, `_power_off`, `_dose_answer`): it works wherever Home
+`_choose`, `_discard`, `_send_waiting`, `_power_off`, `_dose_answer`, `_page_request`,
+`_page_read`): it works wherever Home
 Assistant does. Card and firmware go together: this card needs the 0.4.0
 firmware for the doses.
 It is in English or French, after the language of Home Assistant.

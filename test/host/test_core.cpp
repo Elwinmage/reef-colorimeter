@@ -11,6 +11,7 @@
 #include "drift.h"
 #include "image.h"
 #include "minitest.h"
+#include "relay.h"
 #include "scale.h"
 #include "timers.h"
 #include "ui.h"
@@ -983,6 +984,21 @@ TEST(zip_reads_catalog_entries) {
     zip_find(zip.data(), zip.size(), "water_test.json", big);
     CHECK(!zip_extract(zip.data(), zip.size(), big, json, 10));
   }
+}
+
+TEST(relay_path_and_base64) {
+  const RelayPath p = parse_path("/api/calibration/vial_point?test=red-sea-nitrate&value=2.5&x=a%20b%2Fc+d&empty=&on");
+  CHECK(p.url == "/api/calibration/vial_point");
+  CHECK(p.param("test") == "red-sea-nitrate");
+  CHECK(p.param("value") == "2.5");
+  CHECK(p.param("x") == "a b/c d");
+  CHECK(p.param("empty").empty() && p.param("on").empty() && p.param("tes").empty());
+  CHECK(parse_path("/").url == "/" && parse_path("/").param("test").empty());
+  CHECK(parse_path("/a?b=%zz%4").param("b") == "%zz%4");
+  const auto b64 = [](const std::string &s) { return base64(reinterpret_cast<const uint8_t *>(s.data()), s.size()); };
+  CHECK(b64("").empty());
+  CHECK(b64("f") == "Zg==" && b64("fo") == "Zm8=" && b64("foo") == "Zm9v" && b64("foobar") == "Zm9vYmFy");
+  CHECK(b64("\xff\xfe\xfd") == "//79");
 }
 
 int main() { return minitest::run_all(); }

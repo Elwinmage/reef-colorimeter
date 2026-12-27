@@ -93,6 +93,26 @@ api:
       then:
         - api.respond:
             data: !lambda "id(colorimeter).state_to_json(root);"
+    # Station and calibration in the card: the requests of the page of the
+    # device go through Home Assistant, the answers come back by pieces
+    - action: page_request
+      variables:
+        request: string
+        path: string
+        post: bool
+        body: string
+        last: bool
+      then:
+        - lambda: |-
+            id(colorimeter).page_request(std::string(request.c_str()), std::string(path.c_str()), post,
+                                         std::string(body.c_str()), last);
+    - action: page_read
+      variables:
+        request: string
+        offset: int
+      then:
+        - api.respond:
+            data: !lambda "id(colorimeter).page_read(std::string(request.c_str()), offset, root);"
 
 ota:
   - platform: esphome

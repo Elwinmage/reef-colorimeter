@@ -3,6 +3,8 @@
 // The web server task has a small stack and must not do the work: every
 // request is passed to the worker task, which answers with a JSON text.
 // Photos are the exception: they are sent from here, under the engine lock.
+#include <algorithm>
+#include <atomic>
 #include <cstring>
 
 #include <esp_heap_caps.h>
@@ -18,6 +20,7 @@
 #include "rc_archive.h"
 #include "rc_platform.h"
 #include "reef_colorimeter.h"
+#include "relay.h"
 
 namespace esphome::reef_colorimeter {
 
@@ -32,7 +35,31 @@ struct ReefColorimeter::HttpCall {
   std::string answer;
 };
 
+// A request of the page that came through Home Assistant, and its answer.
+// Written by the worker until `done`, then only read by the main loop.
+struct ReefColorimeter::RelayCall {
+  RelayCall() = default;
+  RelayCall(const RelayCall &) = delete;
+  RelayCall &operator=(const RelayCall &) = delete;
+  ~RelayCall() { rc::platform::big_free(this->photo); }
+  std::string id, path, body;
+  bool post = false;
+  bool complete = false;
+  int code = 200;
+  const char *type = "application/json";
+  std::string text;
+  uint8_t *photo = nullptr;
+  const uint8_t *data = nullptr;
+  size_t size = 0;
+  std::atomic<bool> done{false};
+};
+
 namespace {
+
+// Bytes per answer: once in base64 and JSON, well below the 32 KB of a message
+constexpr size_t RELAY_CHUNK = 9000;
+constexpr size_t RELAY_CALLS = 4;
+constexpr size_t MAX_BODY = 65536;
 
 bool starts_with(const std::string &s, const char *prefix) { return s.compare(0, strlen(prefix), prefix) == 0; }
 
@@ -89,32 +116,9 @@ void ReefColorimeter::handleRequest(AsyncWebServerRequest *request) {
   // Photos: a file or the last frame, sent as they are
   if (starts_with(url, "/api/photo/")) {
     const std::string kind = url.substr(11), test = param("test");
-    uint8_t *data = nullptr;
     size_t len = 0;
     xSemaphoreTake(this->engine_lock_, portMAX_DELAY);
-    if (kind == "last") {
-      const rc::Jpeg &last = this->engine_.last_frame();
-      if (last.data != nullptr && (data = rc::platform::big_alloc(last.len)) != nullptr) {
-        memcpy(data, last.data, last.len);
-        len = last.len;
-      }
-    } else if (kind == "card" && rc::store::safe_id(test)) {
-      data = rc::store::read_file(rc::store::card_photo(test), len);
-    } else if (kind == "plate" && rc::store::safe_id(test)) {
-      data = rc::store::read_file(rc::store::plate_photo(test), len);
-    } else if (kind == "debug") {
-      data = rc::store::read_file(rc::store::debug_photo(atoi(param("seq").c_str())), len);
-    } else if (rc::archive::available() && rc::store::safe_id(test)) {
-      // Memory card: a measurement, or the card and plate photos of a calibration
-      const int seq = atoi(param("seq").c_str());
-      if (kind == "archive") {
-        data = rc::store::read_at(rc::archive::measurement_photo(test, seq), len);
-      } else if (kind == "archive-card") {
-        data = rc::store::read_at(rc::archive::calibration_file(test, seq, "card.jpg"), len);
-      } else if (kind == "archive-plate") {
-        data = rc::store::read_at(rc::archive::calibration_file(test, seq, "plate.jpg"), len);
-      }
-    }
+    uint8_t *data = this->read_photo_(kind, test, param("seq"), len);
     xSemaphoreGive(this->engine_lock_);
     if (data == nullptr) {
       request->send(404, "application/json", "{\"error\":\"no picture\"}");
@@ -162,6 +166,125 @@ void ReefColorimeter::handleRequest(AsyncWebServerRequest *request) {
   auto *response = request->beginResponse(call->code, "application/json", call->answer);
   response->addHeader("Cache-Control", "no-store");
   request->send(response);
+}
+
+// Under the engine lock
+uint8_t *ReefColorimeter::read_photo_(const std::string &kind, const std::string &test, const std::string &seq,
+                                      size_t &len) {
+  uint8_t *data = nullptr;
+  len = 0;
+  if (kind == "last") {
+    const rc::Jpeg &last = this->engine_.last_frame();
+    if (last.data != nullptr && (data = rc::platform::big_alloc(last.len)) != nullptr) {
+      memcpy(data, last.data, last.len);
+      len = last.len;
+    }
+  } else if (kind == "card" && rc::store::safe_id(test)) {
+    data = rc::store::read_file(rc::store::card_photo(test), len);
+  } else if (kind == "plate" && rc::store::safe_id(test)) {
+    data = rc::store::read_file(rc::store::plate_photo(test), len);
+  } else if (kind == "debug") {
+    data = rc::store::read_file(rc::store::debug_photo(atoi(seq.c_str())), len);
+  } else if (rc::archive::available() && rc::store::safe_id(test)) {
+    // Memory card: a measurement, or the card and plate photos of a calibration
+    const int n = atoi(seq.c_str());
+    if (kind == "archive") {
+      data = rc::store::read_at(rc::archive::measurement_photo(test, n), len);
+    } else if (kind == "archive-card") {
+      data = rc::store::read_at(rc::archive::calibration_file(test, n, "card.jpg"), len);
+    } else if (kind == "archive-plate") {
+      data = rc::store::read_at(rc::archive::calibration_file(test, n, "plate.jpg"), len);
+    }
+  }
+  return data;
+}
+
+// ===================================================================== page relayed by Home Assistant
+
+void ReefColorimeter::page_request(const std::string &id, const std::string &path, bool post, const std::string &body,
+                                   bool last) {
+  this->touch_();
+  std::shared_ptr<RelayCall> r;
+  for (auto &x : this->relays_) {
+    if (x->id == id)
+      r = x;
+  }
+  if (r == nullptr) {
+    // The answers of the oldest requests are forgotten (a job still running keeps its own)
+    while (this->relays_.size() >= RELAY_CALLS)
+      this->relays_.pop_front();
+    r = std::make_shared<RelayCall>();
+    r->id = id;
+    r->path = path;
+    r->post = post;
+    this->relays_.push_back(r);
+  }
+  // Already given to the worker: the same call sent twice
+  if (r->complete)
+    return;
+  if (r->body.size() + body.size() <= MAX_BODY)
+    r->body += body;
+  if (!last)
+    return;
+  r->complete = true;
+  this->post_([this, r]() {
+    this->run_relay_(*r);
+    r->done = true;
+  });
+}
+
+// Worker, under the engine lock
+void ReefColorimeter::run_relay_(RelayCall &r) {
+  const colorcore::RelayPath path = colorcore::parse_path(r.path);
+  if (path.url == "/") {
+    r.type = "text/html";
+    r.data = this->page_;  // gzipped
+    r.size = this->page_len_;
+    return;
+  }
+  if (starts_with(path.url, "/api/photo/")) {
+    r.photo = this->read_photo_(path.url.substr(11), path.param("test"), path.param("seq"), r.size);
+    if (r.photo != nullptr) {
+      r.type = "image/jpeg";
+      r.data = r.photo;
+      return;
+    }
+    r.code = 404;
+    r.text = "{\"error\":\"no picture\"}";
+  } else {
+    HttpCall call;
+    call.post = r.post;
+    call.url = path.url;
+    call.test = path.param("test");
+    call.value = path.param("value");
+    call.seq = path.param("seq");
+    call.on = path.param("on");
+    call.body.swap(r.body);
+    this->handle_api_(call);
+    r.code = call.code;
+    r.text.swap(call.answer);
+  }
+  r.data = reinterpret_cast<const uint8_t *>(r.text.data());
+  r.size = r.text.size();
+}
+
+void ReefColorimeter::page_read(const std::string &id, int offset, JsonObject out) {
+  this->touch_();
+  for (const auto &r : this->relays_) {
+    if (r->id != id)
+      continue;
+    const bool done = r->done.load();
+    out["done"] = done;
+    if (!done)
+      return;
+    const size_t at = std::min<size_t>(offset > 0 ? offset : 0, r->size);
+    out["code"] = r->code;
+    out["type"] = r->type;
+    out["size"] = r->size;
+    out["data"] = colorcore::base64(r->data + at, std::min(RELAY_CHUNK, r->size - at));
+    return;
+  }
+  out["unknown"] = true;  // restarted since, or replaced by newer requests
 }
 
 // Settings changed from the page (worker)

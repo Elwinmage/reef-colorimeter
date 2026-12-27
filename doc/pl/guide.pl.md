@@ -805,6 +805,10 @@ bez potwierdzenia: trwające odliczania przepadają. Podczas pomiaru nic nie
 robi. Uśpione urządzenie nie jest w sieci: budzi je tylko przycisk A
 (naciśnięcie pokrętła), a nie Home Assistant.
 
+Są tam też dwa ustawienia pakietu `sleep`: *Automatic sleep* (wyłączone:
+urządzenie zasypia tylko na żądanie) i *Sleep after*, od 1 do 120 minut bez
+aktywności. Zgadzają się z menu i stroną.
+
 **Akcje** (`esphome.<nazwa>_...`): `measure` (test: identyfikator, `auto` lub
 puste dla wybranego testu), `timer_start` (test, seconds: 0 = czas testu),
 `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer` (advice:
@@ -842,11 +846,14 @@ device: reef_colorimeter   # opcjonalne
 
 Pokazuje liczniki czasu, uruchamia pomiar, pyta, gdy dwa testy mają ten sam
 kolor, i pokazuje ostatni wynik z jego trendem i dawką, którą proponuje z
-niego pompa (*Zastosuj* / *Nie teraz*, zobacz niżej). Stanowisko i kalibracja
-zostają na stronie urządzenia (trzeba rysować na zdjęciu).
+niego pompa (*Zastosuj* / *Nie teraz*, zobacz niżej).
 
 Przycisk ⏻ u góry usypia urządzenie po potwierdzeniu (pakiet `sleep` lub
 `battery`).
+
+**Stanowisko i kalibracja z karty.** Przycisk ◎ otwiera te dwa ekrany strony w
+oknie. Działają przez Home Assistant: także po HTTPS i poza domem, bez pytania
+o hasło strony.
 
 ![Proponowana dawka na karcie](../img/card-dose.png)
 

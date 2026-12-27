@@ -229,6 +229,15 @@ class ReefColorimeter : public Component,
   void draw(display::Display &it, display::BaseFont *small, display::BaseFont *big);
 #endif
 
+  // ----------------------------------------------------------- page relayed by Home Assistant (main loop)
+  // The Lovelace card shows the station and the calibration of the page
+  // without reaching the device: each request of the page comes through an
+  // action, the answer is fetched by pieces with another one (a photo is
+  // larger than a message of the API). `id` is chosen by the caller; the body
+  // may come in several calls, `last` tells when it is complete.
+  void page_request(const std::string &id, const std::string &path, bool post, const std::string &body, bool last);
+  void page_read(const std::string &id, int offset, JsonObject out);
+
   // ----------------------------------------------------------- web server
   bool canHandle(AsyncWebServerRequest *request) const override;
   void handleRequest(AsyncWebServerRequest *request) override;
@@ -247,6 +256,7 @@ class ReefColorimeter : public Component,
  protected:
   using Job = std::function<void()>;
   struct HttpCall;
+  struct RelayCall;
 
   // Tasks
   static void worker_task_(void *arg);
@@ -262,6 +272,9 @@ class ReefColorimeter : public Component,
   void refresh_tests_();
   void save_queue_();
   void handle_api_(HttpCall &call);
+  void run_relay_(RelayCall &r);
+  // A photo asked by the page, allocated with big_alloc; nullptr = none
+  uint8_t *read_photo_(const std::string &kind, const std::string &test, const std::string &seq, size_t &len);
   void api_status_(JsonObject out);
   bool api_settings_(JsonObjectConst in, JsonObject out);
 
@@ -363,6 +376,7 @@ class ReefColorimeter : public Component,
   std::atomic<uint32_t> light_off_at_{0};  // millis, 0 = no pending switch-off
 
   // Main loop state
+  std::deque<std::shared_ptr<RelayCall>> relays_;  // latest requests of a relayed page
   colorcore::TimerQueue timers_;
   colorcore::Ui ui_;
   std::vector<TestInfo> tests_;

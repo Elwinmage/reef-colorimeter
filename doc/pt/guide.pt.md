@@ -804,6 +804,10 @@ repouso de imediato, sem confirmação: os temporizadores em curso perdem-se.
 Não faz nada durante uma medição. Em repouso, o aparelho não está na rede: só o
 botão A (premir o botão rotativo) o acorda, não o Home Assistant.
 
+Há também dois ajustes do pacote `sleep`: *Automatic sleep* (desligado: o
+aparelho só entra em repouso a pedido) e *Sleep after*, de 1 a 120 minutos sem
+atividade. Seguem o menu e a página.
+
 **Ações** (`esphome.<nome>_...`): `measure` (test: um id, `auto`, ou vazio
 para o teste selecionado), `timer_start` (test, seconds: 0 = o tempo do
 teste), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
@@ -840,11 +844,14 @@ device: reef_colorimeter   # opcional
 
 Mostra os temporizadores, lança a medição, pergunta quando dois testes têm a
 mesma cor, e mostra o último resultado com a sua tendência e a dose que uma
-bomba propõe a partir dele (*Aplicar* / *Agora não*, veja abaixo). O posto e a
-calibração ficam na página do aparelho (é preciso desenhar numa foto).
+bomba propõe a partir dele (*Aplicar* / *Agora não*, veja abaixo).
 
 O botão ⏻, em cima, põe o aparelho em repouso após confirmação (pacote
 `sleep` ou `battery`).
+
+**Posto e calibração a partir do cartão.** O botão ◎ abre estes dois ecrãs da
+página numa janela. Passam pelo Home Assistant: funciona em HTTPS e fora de
+casa, sem pedir a palavra-passe da página.
 
 ![A dose proposta, no cartão](../img/card-dose.png)
 
