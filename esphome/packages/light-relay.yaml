@@ -16,6 +16,7 @@ output:
     pin:
       number: ${light_pin}
       inverted: ${light_relay_inverted}
+      hold_state: true   # keeps the relay off during deep sleep (the pin would float)
 
 light:
   - platform: binary

@@ -377,6 +377,10 @@ void ReefColorimeter::emit_(const Event &e) {
 }
 
 std::string ReefColorimeter::state_name() const {
+  // Going to sleep: the "SLEEP" notice is no result. Without this the status LED
+  // would light up (last result, or "error"), and an RGB LED keeps its colour asleep.
+  if (this->sleep_sent_)
+    return "idle";
   switch (this->ui_.state()) {
     case UiState::kMeasuring:
       return "measuring";

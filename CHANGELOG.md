@@ -29,6 +29,10 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Fix: the status LED stayed lit after Power off.** The "SLEEP" screen counted
+  as a result: the RGB LED took the colour of the last one (red when there was
+  none) and kept it during the deep sleep. It now goes off first. The pin of the
+  light relay is also held at its "off" level while asleep.
 - **Version of the firmware in the title of the menu** (`MENU v0.4.0`), besides
   *Settings > System*.
 - **Menu on the screen.** The list of tests ends with MENU: Measure (Auto and
