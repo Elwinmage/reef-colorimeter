@@ -643,7 +643,8 @@ std::string Ui::title_(const Level &level) const {
     return level.brand;
   switch (level.page) {
     case Page::kRoot:
-      return "MENU";
+      // The version of the firmware, seen as soon as the menu opens
+      return this->info_.version.empty() ? "MENU" : "MENU v" + this->info_.version;
     case Page::kMeasure:
       return "MEASURE";
     case Page::kTimers:

@@ -6,6 +6,7 @@ glyphs a little differently, the layout is the same.
 
     python3 tools/render_screens.py        -> doc/img/screen-096.png, screen-091.png, screen-menu.png
 """
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -59,10 +60,14 @@ def screen(w, h, header, big, line, footer, side1, side2, alert):
     return im
 
 
+# The version of the firmware, in the title of the menu
+VERSION = re.search(r'^VERSION = "([^"]+)"', (Path(__file__).resolve().parent.parent / "esphome" / "components" /
+                    "reef_colorimeter" / "__init__.py").read_text(), re.M).group(1)
+
 # Pages of the menu: title, "n/N", lines (text, value, active), cursor; as ReefColorimeter::draw_menu_()
 MENUS = [
     ("MENU entry, OK opens", None),
-    ("Menu", ("MENU", "1/6", [("Measure", "", 1), ("Timers", "1", 1), ("Results", "2", 1), ("Settings", "", 1),
+    ("Menu", ("MENU v" + VERSION, "1/6", [("Measure", "", 1), ("Timers", "1", 1), ("Results", "2", 1), ("Settings", "", 1),
                               ("Power off", "", 1), ("< Close", "", 1)], 0)),
     ("Measure", ("MEASURE", "3/5", [("Auto", "colour", 1), ("Red Sea NO3", "", 1), ("Red Sea NO2", "", 1),
                                     ("Colombo I", "", 1), ("< Back", "", 1)], 2)),

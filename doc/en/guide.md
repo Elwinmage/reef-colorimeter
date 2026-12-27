@@ -256,6 +256,7 @@ table, before it is screwed on. Sixteen panels are ready to print in
 `cad/exports/stl/panels/`: each screen (none, 0.96", 0.91", 1.3") with 0 to 3
 buttons. Measure your screen module before printing: the boards of these small
 screens differ from one maker to the next.
+Four more have the knob instead of the buttons (`panel_*_knob.stl`).
 
 ### 3.3 Screen
 
@@ -272,8 +273,10 @@ A small I2C OLED screen shows the selected test, the timers and the value.
 **Wiring**: VCC to 3V3, GND, SDA and SCL (GPIO21 / GPIO47 on the Freenove,
 GPIO5 / GPIO6 on the XIAO).
 
-**CAD**: the board of the screen sits in a small frame under the window of
-the panel, two drops of glue hold it.
+**CAD**: the 0.96" board is screwed under the window by its four holes (20 x
+22 mm apart) on four posts as high as its glass, with M2 x 4 self-tapping
+screws: the glass rests against the panel. The other screens sit in a small
+frame under the window, two drops of glue hold them.
 
 ### 3.4 Buttons
 
@@ -285,6 +288,18 @@ internal). Mechanical keyboard switches (Cherry MX style) are a good choice:
 they snap in the panel and take a key cap. Round 12 mm panel buttons work too
 (`deck_button_type` = 2). The knob is a rotary encoder with push button (EC11,
 KY-040), instead of the buttons.
+
+**The knob on the panel** (`deck_button_type` = 3, the default): its bushing
+goes through a 7.4 mm hole and its nut tightens it from above. Underneath, a
+shallow ring takes its small anti-rotation lug whichever way it is turned
+(`enc_lug_r`, 6 mm from the shaft: check yours, or cut the lug off and set
+`enc_lug_depth` = 0). Its body hangs 12 mm under the panel, clear of
+everything in the deck.
+
+![Panel with the screen and the knob, seen from underneath](../img/panel-knob.png)
+
+*Seen from underneath. 1 posts of the screen board, 2 screen board, 3 knob, 4
+ring of its lug around the hole of its bushing.*
 
 **Wiring the knob.** A bare EC11 has three pins on one side and two on the
 other. Of the three, the middle one (C) goes to GND and the two others (A, B)
@@ -586,7 +601,7 @@ printing. None has been tried with the device yet.
 | Screen | I2C OLED module with 4 pins | 0.96" SSD1306 128x64; or 0.91" SSD1306 128x32; or 1.3" SH1106 128x64 | 1 |
 | Buttons | keyboard switches | Cherry MX or compatible (Gateron, Kailh), plate mount, with their key caps | 1 to 3 |
 | | or round push buttons | **PBS-33B** (12 mm hole) | 1 to 3 |
-| | or knob | EC11 encoder, or KY-040 module (the panel has no hole for it) | 1 |
+| | or knob | EC11 encoder, or KY-040 module (nutted on the panel, `deck_button_type` = 3) | 1 |
 | Battery | battery | **103450** LiPo, 3.7 V, 2000 mAh, with protection circuit; for instance Jauch LP103450JH+PCM+PTC | 1 |
 | | charger (Freenove) | **TP4056 USB-C module with protection** (TC4056A and DW01A chips), 28 x 17.5 mm: its socket is the port of the device | 1 |
 | | 5 V booster | **MT3608** module with a USB-C input, 30 x 17.5 mm (to be set), or a fixed 5 V booster of 1 A or more | 1 |
@@ -742,7 +757,7 @@ It closes by itself after a minute without a button.
 ![Pages of the menu](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, then the tests (grouped by brand above 5)
 ├─ Timers         running ones (OK = cancel), Start... to start one
 ├─ Results        Send waiting · Dose to confirm · Last values

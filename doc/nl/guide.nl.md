@@ -271,6 +271,7 @@ plat op tafel, voordat het vastgeschroefd wordt. Zestien panelen liggen
 klaar om te printen in `cad/exports/stl/panels/`: elk scherm (geen, 0,96",
 0,91", 1,3") met 0 tot 3 knoppen. Meet uw schermmodule voor het printen: de
 printjes van deze kleine schermen verschillen van fabrikant tot fabrikant.
+Nog vier hebben de draaiknop in plaats van de knoppen (`panel_*_knob.stl`).
 
 ### 3.3 Scherm
 
@@ -287,8 +288,11 @@ Een klein I2C-OLED-scherm toont de gekozen test, de timers en de waarde.
 **Bedrading**: VCC naar 3V3, GND, SDA en SCL (GPIO21 / GPIO47 op de Freenove,
 GPIO5 / GPIO6 op de XIAO).
 
-**CAD**: het printje van het scherm zit in een klein frame onder het venster
-van het paneel, twee druppels lijm houden het vast.
+**CAD**: het printje van het 0,96"-scherm wordt met zijn vier gaten (20 x 22
+mm uit elkaar) onder het venster op vier staanders zo hoog als zijn glas
+geschroefd, met zelftappende schroeven M2 x 4: het glas ligt tegen het paneel.
+De andere schermen zitten in een klein frame onder het venster, twee druppels
+lijm houden ze vast.
 
 ### 3.4 Knoppen
 
@@ -300,6 +304,18 @@ Mechanische toetsenbordschakelaars (type Cherry MX) zijn een goede keuze: ze
 klikken in het paneel en nemen een toetskapje. Ronde paneeldrukknoppen van
 12 mm werken ook (`deck_button_type` = 2). De draaiknop is een
 draai-encoder met drukknop (EC11, KY-040), in plaats van de knoppen.
+
+**De draaiknop op het paneel** (`deck_button_type` = 3, de standaard): zijn
+bus gaat door een gat van 7,4 mm en zijn moer zet hem van boven vast. Eronder
+vangt een ondiepe ring zijn kleine anti-draainok op, hoe hij ook gedraaid is
+(`enc_lug_r`, 6 mm van de as: controleer de jouwe, of knip de nok af en zet
+`enc_lug_depth` = 0). Zijn lichaam hangt 12 mm onder het paneel, zonder iets
+in het dek te raken.
+
+![Paneel met het scherm en de draaiknop, van onderen](../img/panel-knob.png)
+
+*Van onderen. 1 staanders van het schermprintje, 2 schermprintje, 3 draaiknop,
+4 ring van zijn nok rond het gat van zijn bus.*
 
 **De draaiknop bedraden.** Een kale EC11 heeft drie pinnen aan de ene kant en
 twee aan de andere. Van de drie gaat de middelste (C) naar GND en de twee
@@ -612,7 +628,7 @@ voor het printen. Geen enkel is al met het apparaat uitgeprobeerd.
 | Scherm | I2C-OLED-module met 4 pinnen | 0,96" SSD1306 128x64; of 0,91" SSD1306 128x32; of 1,3" SH1106 128x64 | 1 |
 | Knoppen | toetsenbordschakelaars | Cherry MX of compatibel (Gateron, Kailh), plaatmontage, met hun toetskapjes | 1 tot 3 |
 | | of ronde drukknoppen | **PBS-33B** (gat van 12 mm) | 1 tot 3 |
-| | of draaiknop | encoder EC11, of module KY-040 (het paneel heeft er geen gat voor) | 1 |
+| | of draaiknop | encoder EC11, of module KY-040 (met zijn moer op het paneel, `deck_button_type` = 3) | 1 |
 | Accu | accu | LiPo **103450**, 3,7 V, 2000 mAh, met beveiligingscircuit; bijvoorbeeld Jauch LP103450JH+PCM+PTC | 1 |
 | | lader (Freenove) | **TP4056 USB-C-module met beveiliging** (chips TC4056A en DW01A), 28 x 17,5 mm: zijn bus is de aansluiting van het apparaat | 1 |
 | | 5 V-omvormer | **MT3608**-module met USB-C-ingang, 30 x 17,5 mm (in te stellen), of vaste 5 V-step-up van 1 A of meer | 1 |
@@ -774,7 +790,7 @@ Het sluit vanzelf na een minuut zonder knop.
 ![Pagina's van het menu](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, daarna de tests (per merk gegroepeerd boven 5)
 ├─ Timers         lopende (OK = annuleren), Start... om er een te starten
 ├─ Results        Send waiting · Dose to confirm · Last values

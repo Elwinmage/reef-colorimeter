@@ -265,6 +265,7 @@ mesa, antes de o aparafusar. Dezasseis painéis estão prontos a imprimir em
 `cad/exports/stl/panels/`: cada ecrã (nenhum, 0,96", 0,91", 1,3") com 0 a 3
 botões. Meça o seu módulo de ecrã antes de imprimir: as placas destes pequenos
 ecrãs mudam de um fabricante para outro.
+Outros quatro têm o botão rotativo em vez dos botões (`panel_*_knob.stl`).
 
 ### 3.3 Ecrã
 
@@ -282,8 +283,10 @@ valor.
 **Ligações**: VCC a 3V3, GND, SDA e SCL (GPIO21 / GPIO47 na Freenove,
 GPIO5 / GPIO6 na XIAO).
 
-**CAD**: a placa do ecrã encaixa numa pequena moldura sob a janela do painel,
-duas gotas de cola seguram-na.
+**CAD**: a placa do ecrã de 0,96" aparafusa-se sob a janela pelos seus quatro
+furos (a 20 x 22 mm) em quatro pilares da altura do seu vidro, com parafusos
+autorroscantes M2 x 4: o vidro fica contra o painel. Os outros ecrãs encaixam
+numa pequena moldura sob a janela, duas gotas de cola seguram-nos.
 
 ### 3.4 Botões
 
@@ -296,6 +299,18 @@ interno). Os interruptores de teclado mecânico (tipo Cherry MX) são uma boa
 escolha: encaixam no painel e levam uma tecla. Os botões redondos de painel de
 12 mm também servem (`deck_button_type` = 2). O botão rotativo é um
 codificador rotativo com botão de pressão (EC11, KY-040), no lugar dos botões.
+
+**O botão rotativo no painel** (`deck_button_type` = 3, por omissão): o seu
+casquilho passa num furo de 7,4 mm e a porca aperta-o por cima. Por baixo, um
+anel pouco fundo recebe o seu pequeno ressalto anti-rotação, seja qual for a
+posição (`enc_lug_r`, a 6 mm do eixo: confirme no seu, ou corte o ressalto e
+ponha `enc_lug_depth` = 0). O corpo desce 12 mm sob o painel, sem tocar em
+nada na plataforma.
+
+![Painel com o ecrã e o botão rotativo, visto de baixo](../img/panel-knob.png)
+
+*Visto de baixo. 1 pilares da placa do ecrã, 2 placa do ecrã, 3 botão
+rotativo, 4 anel do ressalto à volta do furo do casquilho.*
 
 **Ligar o botão rotativo.** Um EC11 nu tem três pinos de um lado e dois do
 outro. Dos três, o do meio (C) vai a GND e os outros dois (A, B) aos pinos da
@@ -597,7 +612,7 @@ medidas antes de imprimir. Nenhuma foi ainda experimentada com o aparelho.
 | Ecrã | módulo OLED I2C de 4 pinos | 0,96" SSD1306 128x64; ou 0,91" SSD1306 128x32; ou 1,3" SH1106 128x64 | 1 |
 | Botões | interruptores de teclado | Cherry MX ou compatíveis (Gateron, Kailh), montagem em placa, com as suas teclas | 1 a 3 |
 | | ou botões redondos | **PBS-33B** (furo de 12 mm) | 1 a 3 |
-| | ou botão rotativo | codificador EC11, ou módulo KY-040 (o painel não tem furo para ele) | 1 |
+| | ou botão rotativo | codificador EC11, ou módulo KY-040 (com a porca no painel, `deck_button_type` = 3) | 1 |
 | Bateria | bateria | LiPo **103450**, 3,7 V, 2000 mAh, com circuito de proteção; por exemplo Jauch LP103450JH+PCM+PTC | 1 |
 | | carregador (Freenove) | **módulo TP4056 USB-C com proteção** (chips TC4056A e DW01A), 28 x 17,5 mm: a sua ficha é a do aparelho | 1 |
 | | elevador de 5 V | módulo **MT3608** com entrada USB-C, 30 x 17,5 mm (a regular), ou elevador de 5 V fixo de 1 A ou mais | 1 |
@@ -756,7 +771,7 @@ Fecha-se sozinho ao fim de um minuto sem botões.
 ![Páginas do menu](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, depois os testes (agrupados por marca acima de 5)
 ├─ Timers         em curso (OK = cancelar), Start... para lançar um
 ├─ Results        Send waiting · Dose to confirm · Last values

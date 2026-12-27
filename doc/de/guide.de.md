@@ -275,6 +275,7 @@ Blenden liegen druckfertig in `cad/exports/stl/panels/`: jedes Display (keins,
 0,96", 0,91", 1,3") mit 0 bis 3 Tasten. Das eigene Displaymodul vor dem Druck
 messen: Die Platinen dieser kleinen Displays unterscheiden sich von Hersteller
 zu Hersteller.
+Vier weitere tragen den Drehknopf statt der Tasten (`panel_*_knob.stl`).
 
 ### 3.3 Display
 
@@ -291,8 +292,11 @@ Ein kleines I2C-OLED-Display zeigt den gewählten Test, die Timer und den Wert.
 **Verdrahtung**: VCC an 3V3, GND, SDA und SCL (GPIO21 / GPIO47 beim Freenove,
 GPIO5 / GPIO6 beim XIAO).
 
-**CAD**: Die Platine des Displays sitzt in einem kleinen Rahmen unter dem
-Fenster der Blende, zwei Tropfen Kleber halten sie.
+**CAD**: Die Platine des 0,96"-Displays wird mit ihren vier Löchern (Abstand
+20 x 22 mm) unter dem Fenster auf vier Säulen von der Höhe ihres Glases
+geschraubt, mit selbstschneidenden Schrauben M2 x 4: Das Glas liegt an der
+Blende an. Die anderen Displays sitzen in einem kleinen Rahmen unter dem
+Fenster, zwei Tropfen Kleber halten sie.
 
 ### 3.4 Tasten
 
@@ -305,6 +309,18 @@ Mechanische Tastaturschalter (Typ Cherry MX) sind eine gute Wahl: Sie rasten
 in die Blende ein und nehmen eine Tastenkappe auf. Runde 12-mm-Einbautaster
 gehen auch (`deck_button_type` = 2). Der Drehknopf ist ein Drehgeber mit
 Taster (EC11, KY-040), statt der Tasten.
+
+**Der Drehknopf an der Blende** (`deck_button_type` = 3, der Standard): Seine
+Gewindebuchse geht durch ein 7,4-mm-Loch, seine Mutter zieht ihn von oben
+fest. Darunter nimmt ein flacher Ring seinen kleinen Verdrehschutz-Zapfen auf,
+wie auch immer er gedreht ist (`enc_lug_r`, 6 mm von der Achse: an Ihrem
+prüfen, oder den Zapfen abschneiden und `enc_lug_depth` = 0 setzen). Sein
+Körper hängt 12 mm unter der Blende, ohne etwas im Deck zu berühren.
+
+![Blende mit Display und Drehknopf, von unten](../img/panel-knob.png)
+
+*Von unten. 1 Säulen der Displayplatine, 2 Displayplatine, 3 Drehknopf, 4 Ring
+seines Zapfens um das Loch seiner Buchse.*
 
 **Den Drehknopf verdrahten.** Ein nackter EC11 hat drei Pins auf einer Seite
 und zwei auf der anderen. Von den dreien geht der mittlere (C) an GND und die
@@ -622,7 +638,7 @@ prüfen. Noch keines wurde mit dem Gerät ausprobiert.
 | Display | I2C-OLED-Modul mit 4 Pins | 0,96" SSD1306 128x64; oder 0,91" SSD1306 128x32; oder 1,3" SH1106 128x64 | 1 |
 | Tasten | Tastaturschalter | Cherry MX oder kompatibel (Gateron, Kailh), Plattenmontage, mit Tastenkappen | 1 bis 3 |
 | | oder runde Taster | **PBS-33B** (12-mm-Loch) | 1 bis 3 |
-| | oder Drehknopf | Drehgeber EC11 oder Modul KY-040 (die Blende hat kein Loch dafür) | 1 |
+| | oder Drehknopf | Drehgeber EC11 oder Modul KY-040 (mit seiner Mutter an der Blende, `deck_button_type` = 3) | 1 |
 | Akku | Akku | LiPo **103450**, 3,7 V, 2000 mAh, mit Schutzschaltung; zum Beispiel Jauch LP103450JH+PCM+PTC | 1 |
 | | Lader (Freenove) | **TP4056-USB-C-Modul mit Schutzschaltung** (Chips TC4056A und DW01A), 28 x 17,5 mm: seine Buchse ist der Anschluss des Geräts | 1 |
 | | 5-V-Wandler | **MT3608**-Modul mit USB-C-Eingang, 30 x 17,5 mm (einzustellen), oder fester 5-V-Aufwärtswandler mit 1 A oder mehr | 1 |
@@ -783,7 +799,7 @@ Es schließt sich nach einer Minute ohne Taste von selbst.
 ![Seiten des Menüs](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, dann die Tests (ab 6 nach Marke gruppiert)
 ├─ Timers         laufende (OK = abbrechen), Start... zum Starten
 ├─ Results        Send waiting · Dose to confirm · Last values

@@ -16,7 +16,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if "__file__" in globals() else os.getcwd()
 MESHES = os.path.join(tempfile.gettempdir(), "reef_colorimeter_top_deck_meshes.json")
 PARTS = ["Hood", "Sled", "Hat", "BoardHolder", "BatteryTray", "TopDeck", "TopPanel", "BoardClamp", "RefBoard", "RefCamera",
-         "UsbMount", "BoostTray", "RelayMount", "CableDuct", "RefUsbC", "RefBoost", "RefRelay", "PcbSocle", "RefPcb"]
+         "UsbMount", "BoostTray", "RelayMount", "CableDuct", "RefUsbC", "RefBoost", "RefRelay", "PcbSocle", "RefPcb", "RefPanel"]
 # Cells of the spreadsheet the pictures need, to place what is not printed
 # (battery, charger board, reed switch, magnet) and to point at details
 PARAMS = ["outer_y", "lens_z", "sw_x", "reed_depth", "reed_z0", "reed_l", "mag_y", "mag_d", "mag_t",
@@ -26,7 +26,9 @@ PARAMS = ["outer_y", "lens_z", "sw_x", "reed_depth", "reed_z0", "reed_l", "mag_y
           "board_w", "cam_hs", "cam_lead", "outer_x", "usbc_x", "usbz", "usbm_y0", "boost_x0", "boost_y0", "boost_l",
           "boost_w", "relay_x0", "relay_y0", "relay_l", "relay_w", "rly_xc", "led_hx", "led_hy", "cable_d", "dct_lx",
           "dct_rx", "dct_by", "dct_ty", "dct_tx", "dct_o", "chg_x", "deck_power", "snd_x", "snd_y",
-          "pcb_x0", "pcb_y0", "pcb_w", "pcb_l", "pcb_hx0", "pcb_hx1", "pcb_hy0", "pcb_hy1", "pcbb_z"]
+          "pcb_x0", "pcb_y0", "pcb_w", "pcb_l", "pcb_hx0", "pcb_hx1", "pcb_hy0", "pcb_hy1", "pcbb_z",
+          "ctl_cy", "ctl_x0", "ctl_w", "deck_z1", "enc_x", "open_x0", "scr_rim_t", "scr_clr", "oled096_pcb_w",
+          "oled096_hole_px", "oled096_hole_py"]
 # What the pictures of the board holder show: the holder, a piece of the lid under it,
 # the board, its camera and the clamp. "@cut" = cut along the camera axis.
 BOARD_VIEW = ["Hat", "BoardHolder", "BoardClamp", "RefBoard", "RefCamera"]
@@ -83,7 +85,7 @@ COLOURS = {"Hood": (86, 88, 94), "Sled": (70, 104, 138), "Hat": (150, 150, 150),
            "Lid": (200, 200, 200), "BoardClamp": (226, 138, 48), "RefBoard": (52, 138, 92), "RefCamera": (58, 58, 66),
            "UsbMount": (60, 60, 60), "BoostTray": (60, 60, 60), "RelayMount": (60, 60, 60), "CableDuct": (84, 84, 92),
            "RefUsbC": (40, 40, 44), "RefBoost": (46, 96, 168), "RefRelay": (52, 110, 200), "PcbSocle": (70, 70, 76),
-           "RefPcb": (40, 120, 80)}
+           "RefPcb": (40, 120, 80), "RefPanel": (40, 140, 90)}
 # in its own pictures the board holder is drawn lighter than it is printed, to show its shapes
 BOARD_COLOURS = dict(COLOURS, BoardHolder=(122, 130, 146))
 W, H = 1000, 720
@@ -223,17 +225,39 @@ os.makedirs(outdir, exist_ok=True)
 
 DECK = ["Hat", "BoardHolder", "BatteryTray", "TopDeck", "TopPanel"]
 POWER = ["UsbMount", "BoostTray", "RelayMount", "CableDuct", "RefUsbC", "RefBoost", "RefRelay"]
+if "RefPanel" in meshes:
+    DECK.append("RefPanel")
 if P.get("deck_power") == 1:
     DECK += POWER
 elif P.get("deck_power") == 2:
     DECK += ["UsbMount", "RefUsbC", "PcbSocle", "RefPcb"]
 for name, names, lift, view, skip in (
         ("top-deck-assembled", DECK, {}, (38, -118), ()),
-        ("top-deck-exploded", DECK, {"TopDeck": 50, "TopPanel": 85}, (30, -118), ()),
+        ("top-deck-exploded", DECK, {"TopDeck": 50, "TopPanel": 85, "RefPanel": 85}, (30, -118), ()),
         ("top-deck-inside", DECK + ["battery", "charger", "socket", "BoardClamp", "RefBoard"], {}, (62, -100),
          ("TopDeck",))):
     render(names, view, lift, skip)[0].save(os.path.join(outdir, name + ".png"))
     print("wrote", name)
+
+# The panel with the screen and the rotary encoder, seen from underneath: 1 = posts of
+# the screen board (M2 x 4 screws), 2 = screen board, 3 = rotary encoder, 4 = ring of
+# its anti-rotation lug, around the hole of its bushing.
+if "RefPanel" in meshes:
+    z = P["deck_z1"]
+    wx = P["open_x0"] + 3 + P["scr_rim_t"] + P["scr_clr"] + P["oled096_pcb_w"] / 2
+    centre = (P["ctl_x0"] + P["ctl_w"] / 2, P["ctl_cy"], z)
+    sheet = Image.new("RGB", (W, 520), (255, 255, 255))
+    alone, at = render(["TopPanel"], (-62, -100), window=(centre, 130), size=(W // 2, 520))
+    label(alone, at((wx - P["oled096_hole_px"] / 2, P["ctl_cy"] - P["oled096_hole_py"] / 2, z - 1)), 1, (-40, 90))
+    label(alone, at((P["enc_x"] + 6, P["ctl_cy"], z)), 4, (60, 90))
+    sheet.paste(alone, (0, 0))
+    mounted, at = render(["TopPanel", "RefPanel"], (-62, -100), window=(centre, 130), size=(W // 2, 520))
+    label(mounted, at((wx, P["ctl_cy"], z - 3)), 2, (-40, 100))
+    label(mounted, at((P["enc_x"], P["ctl_cy"], z - 8)), 3, (60, 100))
+    sheet.paste(mounted, (W // 2, 0))
+    ImageDraw.Draw(sheet).line([(W // 2, 20), (W // 2, 500)], fill=(190, 190, 190), width=2)
+    sheet.save(os.path.join(outdir, "panel-knob.png"))
+    print("wrote panel-knob")
 
 # Sled switch, seen from behind and from below: the whole back wall on the
 # left, the bottom of it on the right. 1 = reed switch, 2 = groove of its

@@ -261,6 +261,7 @@ table, avant de le visser. Seize panneaux sont prêts à imprimer dans
 `cad/exports/stl/panels/` : chaque écran (aucun, 0,96", 0,91", 1,3") avec 0 à 3
 boutons. Mesurez votre module d'écran avant d'imprimer : les cartes de ces
 petits écrans diffèrent d'un fabricant à l'autre.
+Quatre autres portent la molette au lieu des boutons (`panel_*_knob.stl`).
 
 ### 3.3 Écran
 
@@ -277,8 +278,11 @@ Un petit écran OLED I2C affiche le test choisi, les minuteries et la valeur.
 **Câblage** : VCC sur 3V3, GND, SDA et SCL (GPIO21 / GPIO47 sur la Freenove,
 GPIO5 / GPIO6 sur le XIAO).
 
-**CAO** : la carte de l'écran se pose dans un petit cadre sous la fenêtre du
-panneau, deux points de colle la tiennent.
+**CAO** : la carte de l'écran 0,96" se visse sous la fenêtre par ses quatre
+trous (entraxe 20 x 22 mm) sur quatre plots de la hauteur de son verre, avec
+des vis autotaraudeuses M2 x 4 : le verre vient contre le panneau. Les autres
+écrans se posent dans un petit cadre sous la fenêtre, deux points de colle les
+tiennent.
 
 ### 3.4 Boutons
 
@@ -292,6 +296,18 @@ MX) sont une bonne solution : ils se clipsent dans le panneau et reçoivent un
 capuchon. Des poussoirs ronds de façade de 12 mm conviennent aussi
 (`deck_button_type` = 2). La molette est un encodeur rotatif à poussoir (EC11,
 KY-040), à la place des boutons.
+
+**La molette sur le panneau** (`deck_button_type` = 3, par défaut) : son canon
+passe dans un trou de 7,4 mm et son écrou la serre par-dessus. Dessous, un
+anneau peu profond reçoit son petit ergot anti-rotation quel que soit le sens
+où elle est tournée (`enc_lug_r`, à 6 mm de l'axe : vérifiez sur la vôtre, ou
+coupez l'ergot et mettez `enc_lug_depth` = 0). Son corps descend de 12 mm sous
+le panneau, sans rien toucher dans le pont.
+
+![Panneau avec l'écran et la molette, vu de dessous](../img/panel-knob.png)
+
+*Vu de dessous. 1 plots de la carte de l'écran, 2 carte de l'écran, 3 molette,
+4 anneau de son ergot autour du trou de son canon.*
 
 **Câblage de la molette.** Un EC11 nu a trois broches d'un côté et deux de
 l'autre. Des trois, celle du milieu (C) va à GND et les deux autres (A, B)
@@ -601,7 +617,7 @@ avant d'imprimer. Aucune n'a encore été essayée avec le boîtier.
 | Écran | module OLED I2C à 4 broches | 0,96" SSD1306 128x64 ; ou 0,91" SSD1306 128x32 ; ou 1,3" SH1106 128x64 | 1 |
 | Boutons | interrupteurs de clavier | Cherry MX ou compatibles (Gateron, Kailh), à monter sur plaque, avec leurs capuchons | 1 à 3 |
 | | ou poussoirs ronds | **PBS-33B** (perçage de 12 mm) | 1 à 3 |
-| | ou molette | encodeur EC11, ou module KY-040 (aucun trou n'est prévu pour lui dans le panneau) | 1 |
+| | ou molette | encodeur EC11, ou module KY-040 (serré sur le panneau par son écrou, `deck_button_type` = 3) | 1 |
 | Batterie | accu | LiPo **103450**, 3,7 V, 2000 mAh, avec circuit de protection ; par exemple Jauch LP103450JH+PCM+PTC | 1 |
 | | chargeur (Freenove) | **module TP4056 USB-C avec protection** (puces TC4056A et DW01A), 28 x 17,5 mm : sa prise est celle du boîtier | 1 |
 | | élévateur 5 V | module **MT3608** à entrée USB-C, 30 x 17,5 mm (à régler), ou élévateur 5 V fixe de 1 A ou plus | 1 |
@@ -798,7 +814,7 @@ Il se ferme seul après une minute sans bouton.
 ![Pages du menu](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, puis les tests (groupés par marque au-delà de 5)
 ├─ Timers         en cours (OK = annuler), Start... pour en lancer une
 ├─ Results        Send waiting · Dose to confirm · Last values

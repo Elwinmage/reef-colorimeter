@@ -753,6 +753,13 @@ TEST(ui_menu_pages_and_measure) {
         (std::vector<std::string>{"Measure", "Timers", "Results", "Settings", "Power off", "< Close"}));
   CHECK(ui.screen(t).menu[2].value == "2");  // values waiting
   CHECK(ui.screen(t).cursor == 0 && ui.screen(t).footer == "1/6");
+  // The title carries the version of the firmware, only on the first page
+  CHECK(ui.screen(t).header == "MENU");
+  info.version = "1.2.3";
+  ui.set_info(info);
+  CHECK(ui.screen(t).header == "MENU v1.2.3");
+  info.version.clear();
+  ui.set_info(info);
 
   // Few tests: one line each, with their brand
   menu_pick(ui, "Measure", t);

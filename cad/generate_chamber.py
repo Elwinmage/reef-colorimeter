@@ -146,7 +146,7 @@ INPUTS = [
     ("#", "Top deck: cover over the electronics, with a control panel (screen, buttons, LED), sound and battery"),
     ("deck_screen", 1.0, "OPTION, applied when the script is run. Screen: 0 none, 1 = 0.96 in SSD1306, 2 = 0.91 in SSD1306, 3 = 1.3 in SH1106"),
     ("deck_buttons", 3.0, "OPTION. Number of buttons on the panel: 0 to 3"),
-    ("deck_button_type", 1.0, "OPTION. 1 = keyboard switches (Cherry MX style, snap in a square hole), 2 = round panel-mount push buttons"),
+    ("deck_button_type", 3.0, "OPTION. 1 = keyboard switches (Cherry MX style, snap in a square hole), 2 = round panel-mount push buttons, 3 = one rotary encoder (EC11) with its push button, nutted on the panel (deck_buttons is then ignored)"),
     ("deck_leds", 1.0, "OPTION. LED holes in the panel: 0, 1 or 3"),
     ("deck_sound", 1.0, "OPTION. 0 none, 1 = buzzer, 2 = small speaker"),
     ("deck_battery", 1.0, "OPTION. 0 none, 1 = tray for a flat battery, pocket for its charger board and charger port in the back wall, 2 = tray only (board with its own charger)"),
@@ -167,11 +167,16 @@ INPUTS = [
     ("screw_pilot_d", 2.6, "Pilot hole in the deck for the panel screws (M3 self-tapping)"),
     ("screw_clear_d", 3.4, "Clearance hole in the panel"),
     ("boss_h", 5.0, "Height of the screw bosses under the deck top"),
-    ("oled096_pcb_w", 27.5, "0.96 in module: board width (measure yours: it varies with the maker)"),
-    ("oled096_pcb_h", 28.0, "0.96 in module: board height"),
+    ("oled096_pcb_w", 24.7, "0.96 in module: board width, along its row of pins (GM009605 v4.3: 24.7 x 27; it varies with the maker)"),
+    ("oled096_pcb_h", 27.0, "0.96 in module: board height"),
+    ("oled096_hole_px", 20.0, "0.96 in module: distance between its mounting holes along the row of pins (measured 20); 0 = no holes, a frame locates the board"),
+    ("oled096_hole_py", 22.0, "0.96 in module: distance between its mounting holes across (measured 22)"),
+    ("scr_glass_t", 1.5, "0.96 in module: thickness of the glass on its board, height of the posts the board is screwed on (the glass then touches the panel)"),
+    ("scr_post_d", 3.6, "0.96 in module: diameter of those posts (the glass starts 2.5 mm from the centre of a hole)"),
+    ("scr_pilot_d", 1.6, "Pilot hole of the M2 self-tapping screws of the screen (M2 x 4)"),
     ("oled096_win_w", 23.0, "0.96 in module: window width (lit area 21.7 x 10.9)"),
     ("oled096_win_h", 12.2, "0.96 in module: window height"),
-    ("oled096_win_d", 1.5, "0.96 in module: lit area centre, offset from the board centre towards the pins"),
+    ("oled096_win_d", 1.0, "0.96 in module: lit area centre, offset from the board centre (the centre of its holes) towards the pins"),
     ("oled091_pcb_w", 38.2, "0.91 in module: board length"),
     ("oled091_pcb_h", 12.4, "0.91 in module: board height"),
     ("oled091_win_w", 23.6, "0.91 in module: window width (lit area 22.4 x 5.6)"),
@@ -191,6 +196,11 @@ INPUTS = [
     ("btn_pitch", 19.05, "Distance between two buttons (one keyboard key)"),
     ("btn_edge", 10.0, "First button centre, from the edge of the panel opening"),
     ("led_d", 5.2, "LED hole (5 mm LED; a PL9823 is a 5 mm addressable RGB LED)"),
+    ("enc_d", 7.4, "Rotary encoder (EC11): hole of its M7 bushing"),
+    ("enc_lug_r", 6.0, "Rotary encoder: distance from the shaft to its anti-rotation lug (the ring cut for it under the panel goes 1.3 mm either side)"),
+    ("enc_lug_depth", 1.2, "Rotary encoder: depth of that ring under the panel (0 = none: cut the lug off)"),
+    ("enc_body", 12.6, "Rotary encoder: width of its square body (for the checks)"),
+    ("enc_h", 12.0, "Rotary encoder: depth of its body and pins under the panel (for the checks)"),
     ("led_pitch", 9.0, "Distance between LED holes"),
     ("buzzer_d", 12.2, "Buzzer: diameter of its seat (12 mm buzzers, 8.5 mm high)"),
     ("buzzer_h", 6.0, "Buzzer: height of the ring that holds it under the deck top"),
@@ -327,6 +337,7 @@ DERIVED = [
     ("open_d", "ctl_d - 2 * ctl_lap", "Panel opening depth"),
     ("btn_x0", "open_x0 + open_w - btn_edge", "First button centre X (buttons go from right to left)"),
     ("led_x", "btn_x0 - 2.5 * btn_pitch - led_pitch + 4", "LED holes X (between the screen and the third button)"),
+    ("enc_x", "btn_x0 - btn_pitch", "Rotary encoder X (in the middle of the place of the three buttons)"),
     ("snd_x", "outer_x - sound_x", "Buzzer / speaker centre X"),
     ("snd_y", "outer_y - sound_y", "Buzzer / speaker centre Y"),
     ("tray_x", "batt_w + 2 * board_clr", "Battery pocket size X"),
@@ -632,6 +643,7 @@ def build_panel(b, overrides=None):
     screen = option(overrides, "deck_screen")
     buttons = max(0, min(3, option(overrides, "deck_buttons")))
     round_buttons = option(overrides, "deck_button_type") == 2
+    knob = option(overrides, "deck_button_type") == 3
     leds = option(overrides, "deck_leds")
 
     plate = b.box("Panel_plate", "ctl_w", "ctl_d", "ctl_t", "ctl_x0", "ctl_y0", "deck_z1")
@@ -640,7 +652,21 @@ def build_panel(b, overrides=None):
     for i, (sx, sy) in enumerate(PANEL_SCREWS):
         cuts.append(b.cyl("Panel_screw%d" % i, "screw_clear_d / 2", "ctl_t + 2", sx, sy, "deck_z1 - 1"))
 
-    if screen in SCREENS:
+    screwed = screen == 1 and b.value("oled096_hole_px") > 0
+    if screwed:
+        # 0.96 in module screwed on four posts by its holes (M2 x 4 self-tapping): the posts
+        # are as high as the glass, so the glass touches the panel; pins on the far (+Y) edge
+        pre = "oled096"
+        wx = "open_x0 + 3 + scr_rim_t + scr_clr + oled096_pcb_w / 2"
+        for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+            hx, hy = "(%s) + %d * oled096_hole_px / 2" % (wx, sx), "ctl_cy + %d * oled096_hole_py / 2" % sy
+            solids.append(b.cyl("Panel_screen_post%d" % i, "scr_post_d / 2", "scr_glass_t + 0.01", hx, hy,
+                                "deck_z1 - scr_glass_t"))
+            cuts.append(b.cyl("Panel_screen_pilot%d" % i, "scr_pilot_d / 2", "scr_glass_t + ctl_t - 0.8", hx, hy,
+                              "deck_z1 - scr_glass_t - 0.01"))
+        cuts.append(b.box("Panel_window", pre + "_win_w", pre + "_win_h", "ctl_t + 2",
+                          "(%s) - %s_win_w / 2" % (wx, pre), "ctl_cy + %s_win_d - %s_win_h / 2" % (pre, pre), "deck_z1 - 1"))
+    elif screen in SCREENS:
         pre = SCREENS[screen]
         w, h = pre + "_pcb_w + 2 * scr_clr", pre + "_pcb_h + 2 * scr_clr"
         x0, y0 = "open_x0 + 3 + scr_rim_t", "ctl_cy - (%s) / 2" % h
@@ -658,6 +684,15 @@ def build_panel(b, overrides=None):
         cuts.append(b.box("Panel_window", pre + "_win_w", pre + "_win_h", "ctl_t + 2",
                           "(%s) - %s_win_w / 2" % (wx, pre), "(%s) - %s_win_h / 2" % (wy, pre), "deck_z1 - 1"))
 
+    if knob:
+        # rotary encoder: its bushing through the panel, its nut on top; a ring under the
+        # panel takes its anti-rotation lug whatever the way it is turned
+        buttons = 0
+        cuts.append(b.cyl("Panel_knob", "enc_d / 2", "ctl_t + 2", "enc_x", "ctl_cy", "deck_z1 - 1"))
+        if b.value("enc_lug_depth") > 0:
+            ring_o = b.cyl("Panel_knob_lug_o", "enc_lug_r + 1.3", "enc_lug_depth + 1", "enc_x", "ctl_cy", "deck_z1 - 1")
+            ring_i = b.cyl("Panel_knob_lug_i", "enc_lug_r - 1.3", "enc_lug_depth + 3", "enc_x", "ctl_cy", "deck_z1 - 2")
+            cuts.append(b.cut("Panel_knob_lug", ring_o, [ring_i]))
     for i in range(buttons):
         bx = "btn_x0 - %d * btn_pitch" % i
         if round_buttons:
@@ -1277,6 +1312,20 @@ def build_model(doc, overrides=None):
              "PlateColombo": plate_co, "Diffuser": diffuser, "Hat": hat, "BoardHolder": holder}
     parts.update(build_deck(b, overrides))
     parts["TopPanel"] = build_panel(b, overrides)
+    if option(overrides, "deck_button_type") == 3:
+        # the rotary encoder under the panel and the screen board on its posts, for
+        # reference (the checks make sure nothing inside the deck touches them)
+        refs = [b.box("Ref_knob_body", "enc_body", "enc_body", "enc_h", "enc_x - enc_body / 2", "ctl_cy - enc_body / 2",
+                      "deck_z1 - enc_h")]
+        if option(overrides, "deck_screen") == 1 and b.value("oled096_hole_px") > 0:
+            wx = "open_x0 + 3 + scr_rim_t + scr_clr + oled096_pcb_w / 2"
+            refs.append(b.box("Ref_screen_pcb", "oled096_pcb_w", "oled096_pcb_h", "1.2", "(%s) - oled096_pcb_w / 2" % wx,
+                              "ctl_cy - oled096_pcb_h / 2", "deck_z1 - scr_glass_t - 1.2"))
+            # its pins, soldered upright on the back, at the far edge
+            refs.append(b.box("Ref_screen_pins", "11", "2.6", "9", "(%s) - 5.5" % wx, "ctl_cy + oled096_pcb_h / 2 - 3.5",
+                              "deck_z1 - scr_glass_t - 10.2"))
+        o = b.doc.addObject("Part::Compound", "RefPanel")
+        o.Links = refs
     parts["BoardClamp"] = clamp
     if power_on(overrides):
         parts.update(build_power(b, power_on(overrides), usbc_panel_on(overrides), option(overrides, "relay_holes")))
@@ -1364,9 +1413,29 @@ def param(sh, name):
     return float(sh.get(name))
 
 
-def panel_errors(p, screen, buttons, leds):
+def panel_errors(p, screen, buttons, leds, knob=False):
     """What does not fit on a control panel with this screen and these buttons and LEDs."""
     errors = []
+    if knob:
+        buttons = 0
+        right = p("open_x0") + p("open_w")
+        if p("enc_x") + p("enc_body") / 2 + 1 > right or p("enc_body") + 2 > p("open_d"):
+            errors.append("the rotary encoder does not fit in the panel opening")
+        if not p("enc_lug_r") - 1.3 > p("enc_d") / 2 + 0.8:
+            errors.append("enc_lug_r too small: the ring of the lug would cut into the bushing hole")
+        left = p("enc_x") - p("enc_body") / 2 - 1
+        if leds and p("led_x") + p("led_d") / 2 + 1.5 > left:
+            errors.append("the LED holes touch the rotary encoder")
+        if screen in SCREENS:
+            pre = SCREENS[screen]
+            if p("open_x0") + 3 + p(pre + "_pcb_w") + 2 * (p("scr_clr") + p("scr_rim_t")) + 1 > \
+                    (p("led_x") - p("led_d") / 2 if leds else left):
+                errors.append("screen, LEDs and rotary encoder do not fit side by side: increase ctl_w")
+    if screen == 1 and p("oled096_hole_px") > 0:
+        if p("oled096_hole_px") >= p("oled096_pcb_w") or p("oled096_hole_py") >= p("oled096_pcb_h"):
+            errors.append("the holes of the 0.96 in screen are outside its board")
+        if p("scr_glass_t") + p("ctl_t") - 0.8 < 2.5:
+            errors.append("the screws of the screen would hold in less than 2.5 mm: raise scr_glass_t or ctl_t")
     if screen in SCREENS:
         pre = SCREENS[screen]
         frame_w = p(pre + "_pcb_w") + 2 * (p("scr_clr") + p("scr_rim_t"))
@@ -1479,7 +1548,12 @@ def check_design(sh):
         errors.append("ctl_lap under 5 mm leaves no room for the panel screws")
     if p("ctl_x0") < 1 or p("ctl_y0") + p("ctl_d") > p("outer_y") - 1 or p("ctl_y0") < 1:
         errors.append("the control panel does not fit on the deck top: reduce ctl_w / ctl_d")
-    errors += panel_errors(p, screen, buttons, int(round(p("deck_leds"))))
+    knob = int(round(p("deck_button_type"))) == 3
+    if int(round(p("deck_button_type"))) not in (1, 2, 3):
+        errors.append("deck_button_type must be 1, 2 or 3")
+    errors += panel_errors(p, screen, buttons, int(round(p("deck_leds"))), knob)
+    if knob and p("deck_h") < p("enc_h") + 8:
+        errors.append("deck_h too small for the rotary encoder")
     if buttons and int(round(p("deck_button_type"))) == 1:
         if p("deck_h") < 24:
             errors.append("deck_h under 24 mm: keyboard switches would touch the camera board")
@@ -1655,15 +1729,19 @@ def export_panel_presets(outdir, overrides):
     folder = os.path.join(outdir, "stl", "panels")
     os.makedirs(folder, exist_ok=True)
     kind = "round" if option(overrides, "deck_button_type") == 2 else "mx"
+    count = 0
     for screen, name in PANEL_NAMES.items():
-        for buttons in range(4):
+        # 0 to 3 buttons of the kind of the model (round or keyboard switches), then the knob
+        for buttons in range(5):
             doc = App.newDocument("Panel")
-            ov = dict(overrides, deck_screen=screen, deck_buttons=buttons)
+            knob = buttons == 4
+            ov = dict(overrides, deck_screen=screen, deck_buttons=0 if knob else buttons,
+                      deck_button_type=3 if knob else (2 if kind == "round" else 1))
             psh = make_sheet(doc, ov)
             panel = build_panel(Builder(doc), ov)
             doc.recompute()
             doc.recompute()
-            wrong = panel_errors(lambda n: param(psh, n), screen, buttons, option(ov, "deck_leds"))
+            wrong = panel_errors(lambda n: param(psh, n), screen, 0 if knob else buttons, option(ov, "deck_leds"), knob)
             if wrong:
                 die("panel preset %s with %d buttons: %s" % (name, buttons, "; ".join(wrong)))
             shp = panel.Shape.copy()
@@ -1673,11 +1751,12 @@ def export_panel_presets(outdir, overrides):
             shp.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 180)
             bb = shp.BoundBox
             shp.translate(App.Vector(-bb.XMin, -bb.YMin, -bb.ZMin))
-            base = "panel_%s_%dbtn%s" % (name, buttons, "_" + kind if buttons else "")
+            base = "panel_%s_knob" % name if knob else "panel_%s_%dbtn%s" % (name, buttons, "_" + kind if buttons else "")
+            count += 1
             MeshPart.meshFromShape(Shape=shp, LinearDeflection=0.03, AngularDeflection=math.radians(8)).write(
                 os.path.join(folder, base + ".stl"))
             App.closeDocument(doc.Name)
-    print("  16 control panels in exports/stl/panels (each screen, 0 to 3 buttons)")
+    print("  %d control panels in exports/stl/panels (each screen, 0 to 3 buttons or the knob)" % count)
 
 
 def main():

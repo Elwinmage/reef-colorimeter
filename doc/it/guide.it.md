@@ -278,6 +278,7 @@ da stampare in `cad/exports/stl/panels/`: ogni schermo (nessuno, 0,96",
 0,91", 1,3") con da 0 a 3 pulsanti. Misurare il proprio modulo schermo prima
 di stampare: le schede di questi piccoli schermi cambiano da un produttore
 all'altro.
+Altri quattro hanno la manopola al posto dei pulsanti (`panel_*_knob.stl`).
 
 ### 3.3 Schermo
 
@@ -294,8 +295,11 @@ Un piccolo schermo OLED I2C mostra il test selezionato, i timer e il valore.
 **Cablaggio**: VCC a 3V3, GND, SDA e SCL (GPIO21 / GPIO47 sulla Freenove,
 GPIO5 / GPIO6 sulla XIAO).
 
-**CAD**: la scheda dello schermo si inserisce in una piccola cornice sotto la
-finestra del pannello, due gocce di colla la tengono.
+**CAD**: la scheda dello schermo da 0,96" si avvita sotto la finestra con i
+suoi quattro fori (interasse 20 x 22 mm) su quattro colonnine alte quanto il
+suo vetro, con viti autofilettanti M2 x 4: il vetro poggia contro il pannello.
+Gli altri schermi si inseriscono in una piccola cornice sotto la finestra, due
+gocce di colla li tengono.
 
 ### 3.4 Pulsanti
 
@@ -307,6 +311,18 @@ interno). Gli switch da tastiera meccanica (tipo Cherry MX) sono una buona
 scelta: si incastrano nel pannello e ricevono un tasto. Vanno bene anche i
 pulsanti rotondi da pannello da 12 mm (`deck_button_type` = 2). La manopola è
 un encoder rotativo con pulsante (EC11, KY-040), al posto dei pulsanti.
+
+**La manopola sul pannello** (`deck_button_type` = 3, il predefinito): la sua
+boccola passa in un foro da 7,4 mm e il suo dado la serra da sopra. Sotto, un
+anello poco profondo accoglie il suo piccolo dente antirotazione comunque sia
+girata (`enc_lug_r`, a 6 mm dall'asse: verificate sulla vostra, o tagliate il
+dente e mettete `enc_lug_depth` = 0). Il suo corpo scende 12 mm sotto il
+pannello, senza toccare nulla nel ripiano.
+
+![Pannello con lo schermo e la manopola, visto da sotto](../img/panel-knob.png)
+
+*Visto da sotto. 1 colonnine della scheda dello schermo, 2 scheda dello
+schermo, 3 manopola, 4 anello del suo dente attorno al foro della boccola.*
 
 **Cablare la manopola.** Un EC11 nudo ha tre pin da un lato e due
 dall'altro. Dei tre, quello centrale (C) va a GND e gli altri due (A, B) ai pin
@@ -623,7 +639,7 @@ misure prima di stampare. Nessuno è ancora stato provato con l'apparecchio.
 | Schermo | modulo OLED I2C a 4 pin | 0,96" SSD1306 128x64; o 0,91" SSD1306 128x32; o 1,3" SH1106 128x64 | 1 |
 | Pulsanti | switch da tastiera | Cherry MX o compatibili (Gateron, Kailh), montaggio su piastra, con i loro tasti | da 1 a 3 |
 | | o pulsanti rotondi | **PBS-33B** (foro da 12 mm) | da 1 a 3 |
-| | o manopola | encoder EC11, o modulo KY-040 (il pannello non ha un foro per essa) | 1 |
+| | o manopola | encoder EC11, o modulo KY-040 (con il suo dado sul pannello, `deck_button_type` = 3) | 1 |
 | Batteria | batteria | LiPo **103450**, 3,7 V, 2000 mAh, con circuito di protezione; per esempio Jauch LP103450JH+PCM+PTC | 1 |
 | | caricatore (Freenove) | **modulo TP4056 USB-C con protezione** (chip TC4056A e DW01A), 28 x 17,5 mm: la sua presa è quella dell'apparecchio | 1 |
 | | elevatore a 5 V | modulo **MT3608** con ingresso USB-C, 30 x 17,5 mm (da regolare), o elevatore a 5 V fisso da 1 A o più | 1 |
@@ -788,7 +804,7 @@ Si chiude da solo dopo un minuto senza pulsanti.
 ![Pagine del menu](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, poi i test (raggruppati per marca oltre 5)
 ├─ Timers         in corso (OK = annullare), Start... per avviarne uno
 ├─ Results        Send waiting · Dose to confirm · Last values

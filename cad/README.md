@@ -45,7 +45,7 @@ cad/
   reef_colorimeter_chamber.FCStd editable model (spreadsheet "Params" drives everything)
   exports/stl/                   STL, one per part, already in print orientation
   exports/step/                  STEP, one per part (assembled orientation) + assembly.step
-  exports/stl/panels/            the sixteen control panels (each screen, 0 to 3 buttons)
+  exports/stl/panels/            the twenty control panels (each screen, 0 to 3 buttons or the knob)
   exports/power-board/           the parts that differ with the power board of pcb/ (deck_power = 2)
 doc/img/sections_default.png    cross-sections, closed and with the sled pulled out
 doc/img/joints_default.png      close-up of the three sliding joints
@@ -215,9 +215,17 @@ battery.
   holds the buzzer (or the speaker) behind its sound holes, 20 mm from the
   right face (`sound_x`).
 - **Control panel** (`10_top_panel`): a plate of 124 x 50 mm that lies on the
-  deck, over an opening, held by four M3 x 8 self-tapping screws. The screen
-  board sits in a small frame under its window (two drops of glue hold it),
-  the keyboard switches snap in their square holes, the LED goes in its hole.
+  deck, over an opening, held by four M3 x 8 self-tapping screws. The 0.96"
+  screen board is screwed under its window by its four holes (20 x 22 mm
+  apart, `oled096_hole_px` / `oled096_hole_py`) on four posts as high as its
+  glass (`scr_glass_t`, 1.5 mm), with M2 x 4 self-tapping screws, so the glass
+  rests against the panel; the other screens sit in a small frame (two drops
+  of glue hold them). The rotary encoder (`deck_button_type` = 3, default) is
+  nutted in a 7.4 mm hole (`enc_d`) where the buttons would be, a ring 1.2 mm
+  deep under the panel takes its anti-rotation lug in any orientation
+  (`enc_lug_r` 6 mm from the shaft, to check; `enc_lug_depth` = 0 removes it:
+  cut the lug off). Keyboard switches snap in their square holes, the LED goes
+  in its hole.
   Everything is wired on the panel, on the table, before it is screwed on.
 - **Battery tray** (`11_battery_tray`): a rim for a flat battery (a 103450
   LiPo by default), glued on the lid on the left of the board, inside its
@@ -302,7 +310,7 @@ enough):
 |--------|--------|---------|
 | `deck_screen` | 0 none, 1 = 0.96" SSD1306 (128x64), 2 = 0.91" SSD1306 (128x32), 3 = 1.3" SH1106 (128x64) | 1 |
 | `deck_buttons` | 0 to 3 | 3 |
-| `deck_button_type` | 1 = keyboard switches (Cherry MX style, 14 mm square hole), 2 = round panel-mount push buttons (`rbtn_d`) | 1 |
+| `deck_button_type` | 1 = keyboard switches (Cherry MX style, 14 mm square hole), 2 = round panel-mount push buttons (`rbtn_d`), 3 = one rotary encoder (EC11), `deck_buttons` ignored | 3 |
 | `deck_leds` | 0, 1 or 3 holes of 5 mm | 1 |
 | `deck_sound` | 0 none, 1 buzzer (12 mm), 2 speaker (28 mm) | 1 |
 | `deck_battery` | 0 none, 1 = battery tray, charger pocket and charger port, 2 = battery tray only (a board with its own charger, like the XIAO) | 1 |
@@ -323,7 +331,8 @@ to the next (`oled096_pcb_w`, `oled096_pcb_h`, and the position of the lit
 area `oled096_win_d`; same names with `oled091` and `oled130`).
 
 Ready to print, in `exports/stl/panels/`: one panel for each screen (none,
-0.96", 0.91", 1.3") with 0, 1, 2 or 3 keyboard switches, sixteen in all. A
+0.96", 0.91", 1.3") with 0, 1, 2 or 3 keyboard switches, or with the rotary
+encoder (`panel_*_knob.stl`), twenty in all. A
 panel prints in a quarter of an hour: the cheap way to try a layout.
 
 Keyboard switches are an easy way to get good buttons: they snap in, a key

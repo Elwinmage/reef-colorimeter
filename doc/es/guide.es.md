@@ -266,6 +266,7 @@ plano sobre la mesa, antes de atornillarlo. Dieciséis paneles están listos
 para imprimir en `cad/exports/stl/panels/`: cada pantalla (ninguna, 0,96",
 0,91", 1,3") con 0 a 3 botones. Mida su módulo de pantalla antes de imprimir:
 las placas de estas pequeñas pantallas cambian de un fabricante a otro.
+Otros cuatro llevan el mando en lugar de los botones (`panel_*_knob.stl`).
 
 ### 3.3 Pantalla
 
@@ -283,8 +284,11 @@ valor.
 **Cableado**: VCC a 3V3, GND, SDA y SCL (GPIO21 / GPIO47 en la Freenove,
 GPIO5 / GPIO6 en la XIAO).
 
-**CAD**: la placa de la pantalla se aloja en un pequeño marco bajo la ventana
-del panel, dos gotas de cola la sujetan.
+**CAD**: la placa de la pantalla de 0,96" se atornilla bajo la ventana por sus
+cuatro agujeros (a 20 x 22 mm) sobre cuatro postes de la altura de su cristal,
+con tornillos autorroscantes M2 x 4: el cristal queda contra el panel. Las
+otras pantallas se alojan en un pequeño marco bajo la ventana, dos gotas de
+cola las sujetan.
 
 ### 3.4 Botones
 
@@ -297,6 +301,18 @@ Los interruptores de teclado mecánico (tipo Cherry MX) son una buena elección:
 encajan en el panel y llevan una tecla. Los pulsadores redondos de panel de
 12 mm también valen (`deck_button_type` = 2). El mando es un codificador
 rotativo con pulsador (EC11, KY-040), en lugar de los botones.
+
+**El mando en el panel** (`deck_button_type` = 3, por defecto): su casquillo
+pasa por un agujero de 7,4 mm y su tuerca lo aprieta desde arriba. Debajo, un
+anillo poco profundo recibe su pequeño tetón antigiro, gire como gire
+(`enc_lug_r`, a 6 mm del eje: compruébelo en el suyo, o corte el tetón y ponga
+`enc_lug_depth` = 0). Su cuerpo baja 12 mm bajo el panel, sin tocar nada en la
+bandeja.
+
+![Panel con la pantalla y el mando, visto desde abajo](../img/panel-knob.png)
+
+*Visto desde abajo. 1 postes de la placa de la pantalla, 2 placa de la
+pantalla, 3 mando, 4 anillo de su tetón alrededor del agujero del casquillo.*
 
 **Cablear el mando.** Un EC11 desnudo tiene tres pines en un lado y dos en el
 otro. De los tres, el del centro (C) va a GND y los otros dos (A, B) a los
@@ -607,7 +623,7 @@ antes de imprimir. Ninguna se ha probado todavía con el aparato.
 | Pantalla | módulo OLED I2C de 4 pines | 0,96" SSD1306 128x64; o 0,91" SSD1306 128x32; o 1,3" SH1106 128x64 | 1 |
 | Botones | interruptores de teclado | Cherry MX o compatibles (Gateron, Kailh), montaje en placa, con sus teclas | 1 a 3 |
 | | o pulsadores redondos | **PBS-33B** (agujero de 12 mm) | 1 a 3 |
-| | o mando | codificador EC11, o módulo KY-040 (el panel no tiene agujero para él) | 1 |
+| | o mando | codificador EC11, o módulo KY-040 (con su tuerca en el panel, `deck_button_type` = 3) | 1 |
 | Batería | batería | LiPo **103450**, 3,7 V, 2000 mAh, con circuito de protección; por ejemplo Jauch LP103450JH+PCM+PTC | 1 |
 | | cargador (Freenove) | **módulo TP4056 USB-C con protección** (chips TC4056A y DW01A), 28 x 17,5 mm: su toma es la del aparato | 1 |
 | | elevador de 5 V | módulo **MT3608** con entrada USB-C, 30 x 17,5 mm (a ajustar), o elevador de 5 V fijo de 1 A o más | 1 |
@@ -766,7 +782,7 @@ Se cierra solo tras un minuto sin pulsar.
 ![Páginas del menú](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, luego los tests (agrupados por marca a partir de 6)
 ├─ Timers         en curso (OK = cancelar), Start... para lanzar uno
 ├─ Results        Send waiting · Dose to confirm · Last values

@@ -2,6 +2,14 @@
 
 ## 0.4.0 - not released
 
+- **Panel for the screen and the knob.** The 0.96" screen board (GM009605,
+  24.7 x 27 mm) is screwed by its four holes (20 x 22 mm apart, M2 x 4) on
+  posts as high as its glass, the glass against the panel. New
+  `deck_button_type` = 3 (default): one EC11 rotary encoder nutted in a 7.4 mm
+  hole, a ring under the panel for its anti-rotation lug. Four more panels in
+  `cad/exports/stl/panels/` (`panel_*_knob.stl`), a picture
+  (`doc/img/panel-knob.png`), and a check that the encoder and the screen
+  board touch nothing inside the deck.
 - **Hat: the charger's own USB-C is the port again.** The charger board
   (TP4056, measured 28 x 17.5 mm) lies behind the battery, its socket
   sticking out about 0.5 mm past the back face of the hat, in a notch of the
@@ -21,6 +29,8 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Version of the firmware in the title of the menu** (`MENU v0.4.0`), besides
+  *Settings > System*.
 - **Menu on the screen.** The list of tests ends with MENU: Measure (Auto and
   the tests, grouped by brand above five), Timers (running ones, cancel, start
   one), Results (send the values waiting for Home Assistant, the dose to

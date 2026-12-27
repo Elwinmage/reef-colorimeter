@@ -262,6 +262,7 @@ na stole, przed przykręceniem. Szesnaście paneli gotowych do druku jest w
 `cad/exports/stl/panels/`: każdy ekran (brak, 0,96", 0,91", 1,3") z 0 do 3
 przycisków. Zmierzyć swój moduł ekranu przed drukiem: płytki tych małych
 ekranów różnią się w zależności od producenta.
+Cztery kolejne mają pokrętło zamiast przycisków (`panel_*_knob.stl`).
 
 ### 3.3 Ekran
 
@@ -278,8 +279,10 @@ Mały ekran OLED I2C pokazuje wybrany test, liczniki czasu i wartość.
 **Okablowanie**: VCC do 3V3, GND, SDA i SCL (GPIO21 / GPIO47 na Freenove,
 GPIO5 / GPIO6 na XIAO).
 
-**CAD**: płytka ekranu siedzi w małej ramce pod okienkiem panelu, trzymają ją
-dwie krople kleju.
+**CAD**: płytkę ekranu 0,96" przykręca się pod okienkiem przez jej cztery
+otwory (rozstaw 20 x 22 mm) do czterech słupków o wysokości jej szkła,
+wkrętami M2 x 4: szkło opiera się o panel. Pozostałe ekrany siedzą w małej
+ramce pod okienkiem, trzymają je dwie krople kleju.
 
 ### 3.4 Przyciski
 
@@ -292,6 +295,18 @@ wewnętrzne). Mechaniczne przełączniki klawiaturowe (typu Cherry MX) to dobry
 wybór: wpinają się w panel i przyjmują nasadkę klawisza. Okrągłe przyciski
 panelowe 12 mm też działają (`deck_button_type` = 2). Pokrętło to enkoder
 obrotowy z przyciskiem (EC11, KY-040), zamiast przycisków.
+
+**Pokrętło na panelu** (`deck_button_type` = 3, domyślnie): jego tuleja
+przechodzi przez otwór 7,4 mm, a nakrętka dokręca je od góry. Pod spodem
+płytki pierścień przyjmuje jego mały występ przeciwobrotowy, jakkolwiek jest
+obrócone (`enc_lug_r`, 6 mm od osi: sprawdź na swoim, albo odetnij występ i
+ustaw `enc_lug_depth` = 0). Jego korpus schodzi 12 mm pod panel, nie dotykając
+niczego w pokładzie.
+
+![Panel z ekranem i pokrętłem, widok od spodu](../img/panel-knob.png)
+
+*Widok od spodu. 1 słupki płytki ekranu, 2 płytka ekranu, 3 pokrętło, 4
+pierścień jego występu wokół otworu tulei.*
 
 **Podłączenie pokrętła.** Goły EC11 ma trzy piny z jednej strony i dwa z
 drugiej. Z trzech środkowy (C) idzie do GND, a dwa pozostałe (A, B) do pinów
@@ -596,7 +611,7 @@ wymiary przed drukiem. Żadna nie została jeszcze wypróbowana z urządzeniem.
 | Ekran | moduł OLED I2C z 4 pinami | 0,96" SSD1306 128x64; lub 0,91" SSD1306 128x32; lub 1,3" SH1106 128x64 | 1 |
 | Przyciski | przełączniki klawiaturowe | Cherry MX lub zgodne (Gateron, Kailh), montaż na płycie, z nasadkami | 1 do 3 |
 | | lub okrągłe przyciski | **PBS-33B** (otwór 12 mm) | 1 do 3 |
-| | lub pokrętło | enkoder EC11 lub moduł KY-040 (panel nie ma na nie otworu) | 1 |
+| | lub pokrętło | enkoder EC11 lub moduł KY-040 (nakrętką na panelu, `deck_button_type` = 3) | 1 |
 | Akumulator | akumulator | LiPo **103450**, 3,7 V, 2000 mAh, z układem zabezpieczającym; na przykład Jauch LP103450JH+PCM+PTC | 1 |
 | | ładowarka (Freenove) | **moduł TP4056 USB-C z zabezpieczeniem** (układy TC4056A i DW01A), 28 x 17,5 mm: jego gniazdo jest gniazdem urządzenia | 1 |
 | | przetwornica 5 V | moduł **MT3608** z wejściem USB-C, 30 x 17,5 mm (do ustawienia), lub przetwornica ze stałym 5 V, 1 A lub więcej | 1 |
@@ -757,7 +772,7 @@ Zamyka się samo po minucie bez naciśnięcia.
 ![Strony menu](../img/screen-menu.png)
 
 ```
-MENU
+MENU vX.Y.Z
 ├─ Measure        Auto, potem testy (powyżej 5 pogrupowane według marki)
 ├─ Timers         trwające (OK = anuluj), Start... aby uruchomić
 ├─ Results        Send waiting · Dose to confirm · Last values

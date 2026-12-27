@@ -446,6 +446,25 @@ def check_board(sh, doc, shapes, label):
            "under the hooks and folds down from 30 degrees (%.1f mm of play used)" % (label, g("cam_play"), used))
 
 
+def check_panel(sh, doc, shapes, label):
+    """The rotary encoder and the screen board under the panel touch nothing inside the deck."""
+    ref = doc.getObject("RefPanel")
+    if ref is None:
+        return
+    before = len(failures)
+    others = [s for n, s in shapes.items() if n != "TopPanel"]
+    for o in ref.Links:
+        v = overlap(o.Shape.Solids, others)
+        if v > 1e-3:
+            fail("[%s] %s, under the panel, overlaps a part by %.2f mm3" % (label, o.Name, v))
+        for n in ("RefRelay", "RefBoost", "RefPcb"):
+            r = doc.getObject(n)
+            if r is not None and overlap(o.Shape.Solids, r.Shape.Solids) > 1e-3:
+                fail("[%s] %s, under the panel, hits %s" % (label, o.Name, n))
+    if len(failures) == before:
+        ok("[%s] panel: rotary encoder and screen board clear of everything inside the deck" % label)
+
+
 def check_power(sh, doc, shapes, label):
     """Power modules on the lid: the modules (drawn for reference) sit on their parts and
     touch nothing else, the socket flange is in its notch, the LED wires have their hole."""
@@ -622,6 +641,7 @@ def main():
     check_sled_switch(sh, base, "default")
     check_board(sh, doc, base, "default")
     check_power(sh, doc, base, "default")
+    check_panel(sh, doc, base, "default")
 
     # ---- parametric variants -------------------------------------------
     variants = [
@@ -662,6 +682,7 @@ def main():
         check_sled_switch(sh, shapes, label)
         check_board(sh, doc, shapes, label)
         check_power(sh, doc, shapes, label)
+        check_panel(sh, doc, shapes, label)
         if len(failures) == before:
             ok("[%s] parametric rebuild consistent (outer %.1f x %.1f, hood %.1f mm, door %.1f mm)" % (
                 label, outer_x, g("outer_y"), g("body_h"), g("door_z")))
