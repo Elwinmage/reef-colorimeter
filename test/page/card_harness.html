@@ -17,7 +17,7 @@
   const routes = { measure: "/api/measure", timer_start: "/api/timer/start", timer_cancel: "/api/timer/cancel", choose: "/api/choose",
                    discard: "/api/discard", send_waiting: "/api/queue/send", dose_answer: "/api/advice" };
   window.calls = [];
-  // The relay of the firmware: answers by pieces of 9000 bytes, the page gzipped
+  // The relay of the firmware: answers by pieces of 3600 bytes, the page gzipped
   const relayed = {};
   const page = async (action, d) => {
     if (action === "page_request") {
@@ -35,7 +35,7 @@
     const r = relayed[d.request];
     if (!r) return { unknown: true };
     if (!r.bytes) return { done: false };
-    return { done: true, code: r.code, type: r.type, size: r.bytes.length, data: btoa(String.fromCharCode(...r.bytes.slice(d.offset, d.offset + 9000))) };
+    return { done: true, code: r.code, type: r.type, size: r.bytes.length, data: btoa(String.fromCharCode(...r.bytes.slice(d.offset, d.offset + 3600))) };
   };
   const hass = {
     language: lang,
@@ -55,7 +55,12 @@
     callWS: async (msg) => {
       (window.asked ||= []).push(msg.service);
       const action = msg.service.replace("reef_colorimeter_", "");
-      if (action.startsWith("page_")) return { response: await page(action, msg.service_data) };
+      if (action.startsWith("page_")) {
+        const response = await page(action, msg.service_data);
+        // As ESPHome does: the JSON answer of an action is cut at 5119 bytes
+        if (JSON.stringify(response).length > 5119) throw new Error("Invalid JSON response: unexpected end of data");
+        return { response };
+      }
       if (window.asleep) throw new Error("not connected");
       return { response: await (await fetch(device + "/api/state")).json() };
     },

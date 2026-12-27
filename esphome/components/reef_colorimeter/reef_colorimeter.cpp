@@ -1408,7 +1408,7 @@ void ReefColorimeter::save_queue_() {
 
 // ===================================================================== state
 
-void ReefColorimeter::state_to_json(JsonObject root) {
+void ReefColorimeter::state_to_json(JsonObject root, bool compact) {
   const uint64_t now = rc::platform::millis64();
   root["state"] = this->state_name();
   root["revision"] = this->revision_;
@@ -1429,6 +1429,8 @@ void ReefColorimeter::state_to_json(JsonObject root) {
     root["error"] = this->last_error_;
   JsonArray tests = root["tests"].to<JsonArray>();
   for (const auto &t : this->tests_) {
+    if (compact && !t.calibrated)
+      continue;
     JsonObject o = tests.add<JsonObject>();
     o["id"] = t.id;
     o["label"] = t.label;
@@ -1481,6 +1483,8 @@ void ReefColorimeter::state_to_json(JsonObject root) {
     o["value"] = serialized(rc::fixed(c.value));
     o["unit"] = c.unit;
   }
+  if (compact)
+    return;
   const colorcore::UiScreen s = this->ui_.screen(now);
   JsonObject screen = root["screen"].to<JsonObject>();
   screen["header"] = s.header;

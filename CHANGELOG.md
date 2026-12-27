@@ -34,6 +34,9 @@
   `page_request` and `page_read`): it works over HTTPS and away from home. Whoever
   may run actions in Home Assistant can use them, the password of the page is not
   asked. Needs the firmware and the card of the same version.
+- **Fix: the station and the calibration did not open from the card** ("Invalid
+  JSON response"): ESPHome cuts the answer of an action at 5 KB, the pages come
+  by smaller pieces. The state for the card is lighter too.
 - **Automatic sleep from Home Assistant**: a switch (*Automatic sleep*) and a
   number (*Sleep after*, 1 to 120 min), in step with the menu and the page.
 - **The Lovelace card finds the colorimeters by itself**: nothing to configure

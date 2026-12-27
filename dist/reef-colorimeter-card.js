@@ -147,22 +147,33 @@ class PageRelay {
     for (let i = 0; i < parts.length; i++) {
       await this._action("page_request", { request, path, post, body: parts[i], last: i === parts.length - 1 });
     }
-    const pieces = [];
-    let got = 0;
+    const read = async (offset) => {
+      const a = await this._action("page_read", { request, offset }, true);
+      return { a, piece: Uint8Array.from(atob(a.data || ""), (c) => c.charCodeAt(0)) };
+    };
     const start = Date.now();
     // Pictures and exposure take a while: up to two minutes
     while (!this.closed && Date.now() - start < 120000) {
-      const a = await this._action("page_read", { request, offset: got }, true);
+      const { a, piece } = await read(0);
       if (a.unknown) break;
       if (!a.done) {
         await pause(Date.now() - start < 2000 ? 150 : 500);
         continue;
       }
-      const piece = Uint8Array.from(atob(a.data || ""), (c) => c.charCodeAt(0));
-      pieces.push(piece);
-      got += piece.length;
-      if (got >= a.size) return { code: a.code, type: a.type, bytes: new Blob(pieces, { type: a.type }) };
-      if (!piece.length) break;
+      // The first piece gives the size: the others are asked a few at a time
+      const pieces = [piece];
+      const offsets = [];
+      for (let at = piece.length; piece.length && at < a.size; at += piece.length) offsets.push(at);
+      const worker = async () => {
+        while (offsets.length && !this.closed) {
+          const at = offsets.shift();
+          pieces[at / piece.length] = (await read(at)).piece;
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      const bytes = new Blob(pieces, { type: a.type });
+      if (bytes.size !== a.size) break;
+      return { code: a.code, type: a.type, bytes };
     }
     throw new Error("no answer");
   }

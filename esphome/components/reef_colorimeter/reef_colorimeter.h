@@ -216,7 +216,9 @@ class ReefColorimeter : public Component,
   uint32_t sleep_after() const;
 
   // ----------------------------------------------------------- state (main loop)
-  void state_to_json(JsonObject root);
+  // `compact`: for the answer of an action, that ESPHome cuts at 5 KB; without
+  // the tests that are not calibrated nor the small screen
+  void state_to_json(JsonObject root, bool compact = false);
   std::string state_name() const;
   bool is_busy() const { return this->busy_.load(); }
   // Nothing running and nothing waiting: a battery device may go to sleep

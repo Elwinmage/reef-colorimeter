@@ -56,8 +56,10 @@ struct ReefColorimeter::RelayCall {
 
 namespace {
 
-// Bytes per answer: once in base64 and JSON, well below the 32 KB of a message
-constexpr size_t RELAY_CHUNK = 9000;
+// Bytes per answer: ESPHome cuts the JSON answer of an action at 5119 bytes
+// (JsonBuilder::serialize), base64 and the other fields included
+constexpr size_t RELAY_CHUNK = 3600;
+static_assert(RELAY_CHUNK / 3 * 4 + 200 < 5119, "the answers of page_read would be cut");
 constexpr size_t RELAY_CALLS = 4;
 constexpr size_t MAX_BODY = 65536;
 

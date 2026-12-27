@@ -92,7 +92,7 @@ api:
     - action: get_state
       then:
         - api.respond:
-            data: !lambda "id(colorimeter).state_to_json(root);"
+            data: !lambda "id(colorimeter).state_to_json(root, true);"
     # Station and calibration in the card: the requests of the page of the
     # device go through Home Assistant, the answers come back by pieces
     - action: page_request
