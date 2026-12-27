@@ -24,7 +24,9 @@
  * Assistant too (actions _page_request and _page_read), so this works away from
  * home and over HTTPS, where the browser could not open the device itself.
  */
-const VERSION = "0.4.0";
+// Version of the firmware it goes with, then a number raised at each change of
+// the card: shown in the window of the page, to tell an old copy in the cache
+const VERSION = "0.4.0-5";
 
 const TEXT = {
   en: {
@@ -174,7 +176,7 @@ class PageRelay {
       if (bytes.size !== a.size) break;
       return { code: a.code, type: a.type, bytes };
     }
-    throw new Error("no answer");
+    throw new Error(`no answer: ${path}`);
   }
 
   // An answer can still be lost (the device was sending something else): reading
@@ -186,7 +188,7 @@ class PageRelay {
       const a = await Promise.race([call, pause(3000 + 1000 * i)]);
       if (a) return a;
     }
-    throw new Error("no answer");
+    throw new Error(`no answer: page_read ${data.offset}`);
   }
 
   async _action(action, data, answer) {
@@ -213,10 +215,12 @@ const openPage = (hass, device, tab, name, onClose) => {
       .reef-colorimeter-page .bar span { flex: 1; }
       .reef-colorimeter-page .bar button { border: none; background: none; color: inherit; font-size: 20px; line-height: 1; padding: 10px; cursor: pointer; }
       .reef-colorimeter-page .info { padding: 16px; }
+      .reef-colorimeter-page .version { padding: 0 16px; opacity: 0.6; font-size: 12px; }
       .reef-colorimeter-page iframe { flex: 1; width: 100%; border: none; }
     </style>
     <div class="bar"><span>${esc(name)} · ${esc(t("setup"))}</span><button aria-label="${esc(t("close"))}" title="${esc(t("close"))}">✕</button></div>
-    <div class="info">${esc(t("loading"))}</div>`;
+    <div class="info">${esc(t("loading"))} 0 %</div>
+    <div class="version">${VERSION}</div>`;
   const toUrl = (blob) => new Promise((ok, ko) => {
     const reader = new FileReader();
     reader.onload = () => ok(reader.result);
@@ -262,6 +266,7 @@ const openPage = (hass, device, tab, name, onClose) => {
       frame.setAttribute("sandbox", "allow-scripts allow-modals");
       const lang = String(hass().language || "en").replace(/[^A-Za-z-]/g, "");
       frame.srcdoc = html.replace("<head>", `<head><script>window.REEF_EMBED = ${JSON.stringify({ lang, tab })};</scr` + `ipt>`);
+      box.querySelector(".version").remove();
       box.querySelector(".info").replaceWith(frame);
     } catch (err) {
       if (!relay.closed) box.querySelector(".info").textContent = `${t("no_answer_page")} (${(err && err.message) || err})`;
