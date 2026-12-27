@@ -811,6 +811,11 @@ reacción, valores en espera, botón *Medir*, cámara de la cámara de medida, l
 de la cámara de medida (más LED, batería, voz, actualización del firmware con
 sus opciones).
 
+Con el paquete `sleep` o `battery`, el botón *Power off* pone el aparato en
+reposo al instante, sin confirmación: los temporizadores en curso se pierden.
+No hace nada durante una medida. En reposo, el aparato no está en la red: solo
+el botón A (el pulsador del mando) lo despierta, no Home Assistant.
+
 **Acciones** (`esphome.<nombre>_...`): `measure` (test: un id, `auto`, o vacío
 para el test seleccionado), `timer_start` (test, seconds: 0 = el tiempo del
 test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`

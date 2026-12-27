@@ -799,6 +799,11 @@ estão em inglês.
 reação, valores em espera, botão *Medir*, câmara fotográfica da câmara, luz da
 câmara (mais LED, bateria, voz, atualização do firmware com as suas opções).
 
+Com o pacote `sleep` ou `battery`, o botão *Power off* põe o aparelho em
+repouso de imediato, sem confirmação: os temporizadores em curso perdem-se.
+Não faz nada durante uma medição. Em repouso, o aparelho não está na rede: só o
+botão A (premir o botão rotativo) o acorda, não o Home Assistant.
+
 **Ações** (`esphome.<nome>_...`): `measure` (test: um id, `auto`, ou vazio
 para o teste selecionado), `timer_start` (test, seconds: 0 = o tempo do
 teste), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`

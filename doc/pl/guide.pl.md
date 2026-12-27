@@ -800,6 +800,11 @@ angielsku.
 oczekujące wartości, przycisk *Zmierz*, kamera komory, światło komory (oraz
 dioda, akumulator, głos, aktualizacja firmware z ich opcjami).
 
+Z pakietem `sleep` lub `battery` przycisk *Power off* od razu usypia urządzenie,
+bez potwierdzenia: trwające odliczania przepadają. Podczas pomiaru nic nie
+robi. Uśpione urządzenie nie jest w sieci: budzi je tylko przycisk A
+(naciśnięcie pokrętła), a nie Home Assistant.
+
 **Akcje** (`esphome.<nazwa>_...`): `measure` (test: identyfikator, `auto` lub
 puste dla wybranego testu), `timer_start` (test, seconds: 0 = czas testu),
 `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer` (advice:

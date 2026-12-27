@@ -29,6 +29,9 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- ***Power off* button in Home Assistant** (packages `sleep` and `battery`):
+  deep sleep at once, except during a measurement. Only button A, or the push
+  of the knob, wakes the device up.
 - **Fix: the status LED stayed lit after Power off.** The "SLEEP" screen counted
   as a result: the RGB LED took the colour of the last one (red when there was
   none) and kept it during the deep sleep. It now goes off first. The pin of the

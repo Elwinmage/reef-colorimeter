@@ -785,6 +785,11 @@ package.
 values, *Measure* button, chamber camera, chamber light (plus LED, battery,
 voice, firmware update with their options).
 
+With the `sleep` or `battery` package, the *Power off* button puts the device
+to sleep at once, without asking: running timers are lost. It does nothing
+during a measurement. Asleep, the device is off the network: only button A (the
+push of the knob) wakes it up, not Home Assistant.
+
 **Actions** (`esphome.<name>_...`): `measure` (test: an id, `auto`, or empty
 for the selected test), `timer_start` (test, seconds: 0 = the time of the
 test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`

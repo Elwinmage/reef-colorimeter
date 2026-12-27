@@ -23,6 +23,25 @@ binary_sensor:
     pin:
       allow_other_uses: true
 
+# "Power off" in Home Assistant: sleeps at once, running timers are lost (no
+# question asked, unlike the menu). Ignored during a measurement. Only button A
+# wakes the device up: asleep, it is off the network.
+button:
+  - platform: template
+    id: power_off_button
+    name: Power off
+    icon: mdi:power-sleep
+    on_press:
+      - if:
+          condition:
+            lambda: return id(colorimeter).state_name() != "measuring";
+          then:
+            - reef_colorimeter.power_off: colorimeter
+          else:
+            - logger.log:
+                level: WARN
+                format: "Power off ignored: measurement running"
+
 deep_sleep:
   id: sleeper
   wakeup_pin:

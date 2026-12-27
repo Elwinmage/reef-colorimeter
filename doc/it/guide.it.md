@@ -832,6 +832,11 @@ della pagina. *Sleep after* e *Power off* compaiono solo con il pacchetto
 in attesa, pulsante *Misura*, fotocamera della camera, luce della camera (più
 LED, batteria, voce, aggiornamento del firmware con le loro opzioni).
 
+Con il pacchetto `sleep` o `battery`, il pulsante *Power off* mette subito il
+dispositivo a riposo, senza conferma: i timer in corso vanno persi. Non fa
+nulla durante una misura. A riposo il dispositivo non è in rete: solo il
+pulsante A (la pressione della manopola) lo risveglia, non Home Assistant.
+
 **Azioni** (`esphome.<nome>_...`): `measure` (test: un id, `auto`, o vuoto per
 il test selezionato), `timer_start` (test, seconds: 0 = il tempo del test),
 `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer` (advice:

@@ -818,6 +818,11 @@ van de pagina. *Sleep after* en *Power off* zijn er alleen met het pakket
 wachtende waarden, knop *Meten*, camera van de kamer, licht van de kamer (plus
 led, accu, stem, firmware-update met hun opties).
 
+Met het pakket `sleep` of `battery` zet de knop *Power off* het apparaat meteen
+in slaapstand, zonder bevestiging: lopende timers gaan verloren. Tijdens een
+meting doet hij niets. In slaapstand is het apparaat niet op het netwerk:
+alleen knop A (de druk op de draaiknop) wekt het, niet Home Assistant.
+
 **Acties** (`esphome.<naam>_...`): `measure` (test: een id, `auto`, of leeg
 voor de geselecteerde test), `timer_start` (test, seconds: 0 = de tijd van de
 test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`

@@ -827,6 +827,12 @@ Adresse der Seite. *Sleep after* und *Power off* gibt es nur mit dem Paket
 wartende Werte, Taste *Messen*, Kamera der Kammer, Licht der Kammer (dazu LED,
 Akku, Stimme, Firmware-Update mit ihren Optionen).
 
+Mit dem Paket `sleep` oder `battery` versetzt die Taste *Power off* das Gerät
+sofort und ohne Rückfrage in den Tiefschlaf: laufende Timer gehen verloren.
+Während einer Messung bewirkt sie nichts. Im Schlaf ist das Gerät nicht im
+Netzwerk: nur Taste A (der Druck auf den Drehknopf) weckt es, nicht Home
+Assistant.
+
 **Aktionen** (`esphome.<name>_...`): `measure` (test: eine ID, `auto` oder
 leer für den gewählten Test), `timer_start` (test, seconds: 0 = die Zeit des
 Tests), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`

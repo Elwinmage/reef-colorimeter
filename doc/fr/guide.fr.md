@@ -848,6 +848,12 @@ dose ? Vert, orange, rouge : résultat `ok`, `warning`, `error`.
 attente, bouton *Mesurer*, caméra de la chambre, éclairage (plus LED, batterie,
 voix, mise à jour selon les options).
 
+Avec le paquet `sleep` ou `battery`, le bouton *Power off* met le boîtier en
+veille tout de suite, sans confirmation : les minuteries en cours sont perdues.
+Il est sans effet pendant une mesure. En veille, le boîtier n'est plus sur le
+réseau : seul le bouton A (le poussoir de la molette) le réveille, pas Home
+Assistant.
+
 **Actions** (`esphome.<nom>_...`, le nom du boîtier avec des `_`) :
 `measure` (test : un identifiant, `auto`, ou vide pour le test sélectionné),
 `timer_start` (test, seconds : 0 = le temps du test), `timer_cancel`,
