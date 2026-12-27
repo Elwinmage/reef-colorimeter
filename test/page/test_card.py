@@ -155,6 +155,43 @@ try:
         pg.evaluate("window.asleep = true")
         pg.wait_for_timeout(10500)
         check("asleep by itself: no button on an old state", "ne répond pas" in card.locator("ha-card").inner_text() and card.locator("button").count() == 0)
+
+        # The card finds the colorimeters by itself
+        def text_of():
+            return pg.locator("reef-colorimeter-card").locator("ha-card").inner_text()
+
+        pg.goto(url + "&found=0")
+        pg.wait_for_timeout(800)
+        check("no colorimeter in Home Assistant: the card says so", "No colorimeter found" in text_of())
+        pg.goto(url + "&found=1")
+        pg.wait_for_timeout(1200)
+        card = pg.locator("reef-colorimeter-card")
+        check("one colorimeter: used without any option, no list", card.locator("#go").count() == 1 and card.locator("#device").count() == 0)
+        check("its page and its status entity are found", card.locator(".head a").get_attribute("href") == "http://reef_colorimeter.local:80"
+              and pg.evaluate("card._entity") == "sensor.reef_colorimeter_status")
+        pg.goto(url + "&found=2")
+        pg.wait_for_timeout(1200)
+        check("two colorimeters: a list with their names", card.locator("#device option").all_inner_texts() == ["Second one", "Colorimètre du salon"])
+        card.locator("#device").select_option("reef_colorimeter")
+        pg.wait_for_timeout(800)
+        check("the picked one is asked", pg.evaluate("asked.at(-1)") == "reef_colorimeter_get_state" and pg.evaluate("card._url") == "http://reef_colorimeter.local:80")
+        if shots:
+            card.screenshot(path=str(shots / "card-devices.png"))
+
+        # Form of the dashboard editor
+        pg.evaluate("""() => {
+            const ed = document.createElement("reef-colorimeter-card-editor");
+            ed.setConfig({ type: "custom:reef-colorimeter-card", url: "http://old" });
+            ed.hass = hass;
+            ed.addEventListener("config-changed", (e) => (window.edited = e.detail.config));
+            document.getElementById("slot").replaceChildren(ed);
+        }""")
+        ed = pg.locator("reef-colorimeter-card-editor")
+        check("the editor lists them after the automatic choice", ed.locator("#device option").count() == 3)
+        ed.locator("#device").select_option("colo_ab12cd")
+        check("the editor stores the device", pg.evaluate("edited") == {"type": "custom:reef-colorimeter-card", "device": "colo_ab12cd"})
+        ed.locator("#title").fill("Nano")
+        check("and the title", pg.evaluate("edited.title") == "Nano" and pg.evaluate("edited.device") == "colo_ab12cd")
         browser.close()
 finally:
     device.terminate()

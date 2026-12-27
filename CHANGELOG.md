@@ -29,6 +29,10 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **The Lovelace card finds the colorimeters by itself**: nothing to configure
+  with one device, a list on the card with several, and an editor to choose one.
+  The link to the page and the status sensor are found too. Existing
+  configurations keep working.
 - **Lovelace card: power off, and installation from the Marketplace.** The ⏻ button puts the
   device to sleep, once confirmed (new action `esphome.<device>_power_off`).
   The card says when the device is asleep, instead of showing its last state.

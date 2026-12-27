@@ -883,13 +883,16 @@ Sinon, à la main :
 2. *Paramètres > Tableaux de bord > Ressources* : ajoutez
    `/local/reef-colorimeter-card.js` (module JavaScript).
 
-Ajoutez ensuite la carte :
+Ajoutez ensuite la carte *Reef colorimeter* au tableau de bord.
+
+La carte trouve toute seule les colorimètres de Home Assistant : leur nom, leur
+page et leur capteur d'état. S'il y en a plusieurs, elle affiche une liste ;
+pour la fixer sur l'un d'eux, choisissez-le dans l'éditeur de la carte, ou en
+YAML :
 
 ```yaml
 type: custom:reef-colorimeter-card
-device: reef_colorimeter                 # nom du boîtier ESPHome, avec des _
-entity: sensor.reef_colorimeter_status   # facultatif : rafraîchit la carte aussitôt
-url: http://192.168.1.50                 # facultatif : lien vers la page du boîtier
+device: reef_colorimeter   # facultatif
 ```
 
 Elle montre les minuteries, lance la mesure, pose la question quand deux tests

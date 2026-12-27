@@ -847,14 +847,15 @@ Vóór Home Assistant 2026.11 opent dezelfde knop HACS. De kaart is een aangepas
 repository: er is een GitHub-account nodig dat aan de Marketplace gekoppeld is.
 
 Met de hand: kopieer `dist/reef-colorimeter-card.js` naar `config/www/`, voeg
-`/local/reef-colorimeter-card.js` toe als dashboardbron (JavaScript-module),
-en dan:
+`/local/reef-colorimeter-card.js` toe als dashboardbron (JavaScript-module).
+
+De kaart vindt de colorimeters van Home Assistant zelf: hun naam, hun pagina en
+hun statussensor. Zijn er meerdere, dan toont ze een lijst; om er één vast te
+leggen, kies hem in de editor van de kaart, of in YAML:
 
 ```yaml
 type: custom:reef-colorimeter-card
-device: reef_colorimeter                 # name of the ESPHome device, with underscores
-entity: sensor.reef_colorimeter_status   # optional: refreshes the card at once
-url: http://192.168.1.50                 # optional: link to the page of the device
+device: reef_colorimeter   # optioneel
 ```
 
 Ze toont de timers, start de meting, vraagt het als twee tests dezelfde kleur

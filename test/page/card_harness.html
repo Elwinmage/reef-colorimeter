@@ -20,7 +20,20 @@
   const hass = {
     language: lang,
     states: {},
+    // ?found=0, 1 or 2 colorimeters in Home Assistant, next to other ESPHome devices
+    ...(() => {
+      const n = +(new URLSearchParams(location.search).get("found") || 0);
+      const services = { pool_measure: {}, pool_get_state: {} }, devices = { p: { id: "p", name: "Pool", manufacturer: "Espressif", model: "esp32", connections: [["mac", "aa:aa:aa:aa:aa:aa"]] } };
+      const entities = {};
+      [["reef_colorimeter", "Reef colorimeter", "Colorimètre du salon", "11:22:33:44:55:66"], ["colo_ab12cd", "Second one", null, "11:22:33:ab:12:cd"]].slice(0, n).forEach(([id, name, name_by_user, mac]) => {
+        ["get_state", "measure", "timer_start", "send_waiting"].forEach((a) => (services[`${id}_${a}`] = {}));
+        devices[id] = { id: "dev_" + id, name, name_by_user, manufacturer: "elwinmage", model: "reef-colorimeter", connections: [["mac", mac]], configuration_url: `http://${id}.local:80` };
+        entities[`sensor.${id}_status`] = { entity_id: `sensor.${id}_status`, device_id: "dev_" + id };
+      });
+      return { services: { esphome: services }, devices, entities };
+    })(),
     callWS: async (msg) => {
+      (window.asked ||= []).push(msg.service);
       if (window.asleep) throw new Error("not connected");
       return { response: await (await fetch(device + "/api/state")).json() };
     },
@@ -37,8 +50,10 @@
   };
   await import("../../dist/reef-colorimeter-card.js");
   const card = document.createElement("reef-colorimeter-card");
-  card.setConfig({ device: "reef_colorimeter", url: device });
+  const auto = new URLSearchParams(location.search).has("found");
+  card.setConfig(auto ? { type: "custom:reef-colorimeter-card" } : { device: "reef_colorimeter", url: device });
   document.getElementById("slot").appendChild(card);
   card.hass = hass;
   window.card = card;
+  window.hass = hass;
 </script>

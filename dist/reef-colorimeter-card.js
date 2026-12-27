@@ -10,10 +10,14 @@
  * anywhere Home Assistant does, the browser never calls the device itself.
  *
  *   type: custom:reef-colorimeter-card
+ *
+ * is enough: the card finds the colorimeters of Home Assistant by itself, and
+ * offers a choice when there are several. All the options are optional:
+ *
  *   device: reef_colorimeter            # name of the ESPHome device, with underscores
- *   entity: sensor.reef_colorimeter_status   # optional: refreshes the card at once
- *   url: http://192.168.1.50            # optional: link to the page of the device
- *   title: Colorimeter                  # optional
+ *   entity: sensor.reef_colorimeter_status   # refreshes the card at once
+ *   url: http://192.168.1.50            # link to the page of the device
+ *   title: Colorimeter
  *
  * Station and calibration are done on the page of the device (they need to
  * draw on a picture).
@@ -25,6 +29,8 @@ const TEXT = {
     power_off: "Power off", power_off_ask: "Put the device to sleep? Only its button wakes it up.", timers_lost: "Running timers will be lost.",
     asleep: "The device is asleep. Press its button to wake it up.", maybe_asleep: "The device does not answer. If it is asleep, press its button.",
     power_off_failed: "Power off failed: is the firmware of the device up to date?",
+    no_device: "No colorimeter found. Is it added to the ESPHome integration of Home Assistant?", device: "Colorimeter", detect: "Automatic (the first one found)",
+    card_title: "Title (optional)",
     title: "Reef colorimeter", unavailable: "The device does not answer.", no_test: "No calibrated test yet: open the page of the device.",
     auto: "Automatic (by colour)", measure: "Measure", measuring: "Measuring…", start: "Start", cancel: "Cancel", dismiss: "Dismiss",
     ready: "ready", which: "This colour fits several tests. Which one is it?", drop: "Drop", sent: "sent to Home Assistant",
@@ -42,6 +48,8 @@ const TEXT = {
     power_off: "Mettre en veille", power_off_ask: "Mettre le boîtier en veille ? Seul son bouton le réveille.", timers_lost: "Les minuteries en cours seront perdues.",
     asleep: "Le boîtier est en veille. Appuyez sur son bouton pour le réveiller.", maybe_asleep: "Le boîtier ne répond pas. S'il est en veille, appuyez sur son bouton.",
     power_off_failed: "Mise en veille impossible : le firmware du boîtier est-il à jour ?",
+    no_device: "Aucun colorimètre trouvé. Est-il ajouté à l'intégration ESPHome de Home Assistant ?", device: "Colorimètre", detect: "Automatique (le premier trouvé)",
+    card_title: "Titre (facultatif)",
     title: "Colorimètre récifal", unavailable: "Le boîtier ne répond pas.", no_test: "Aucun test étalonné : ouvrez la page du boîtier.",
     auto: "Automatique (à la couleur)", measure: "Mesurer", measuring: "Mesure…", start: "Lancer", cancel: "Annuler", dismiss: "Retirer",
     ready: "prêt", which: "Cette couleur correspond à plusieurs tests. Lequel est-ce ?", drop: "Abandonner", sent: "envoyé à Home Assistant",
@@ -63,6 +71,53 @@ const mmss = (s) => {
 };
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+const translate = (hass, key, vars) => {
+  const lang = hass && String(hass.language || "en").startsWith("fr") ? "fr" : "en";
+  let text = TEXT[lang][key] !== undefined ? TEXT[lang][key] : key;
+  for (const [k, v] of Object.entries(vars || {})) text = text.replace(`{${k}}`, v);
+  return text;
+};
+
+const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+
+// The colorimeters known to Home Assistant: [{ id, name, url, entity }].
+// id is the prefix of their actions (esphome.<id>_get_state), which only the
+// firmware of the colorimeter registers and which stays there while the device
+// sleeps. The device registry adds the name given by the user, the address of
+// the page and the status entity: the ESPHome integration registers the project
+// of the firmware (elwinmage.reef-colorimeter) as manufacturer and model.
+const findColorimeters = (hass) => {
+  const actions = (hass && hass.services && hass.services.esphome) || {};
+  const found = Object.keys(actions)
+    .filter((a) => a.endsWith("_get_state"))
+    .map((a) => a.slice(0, -"_get_state".length))
+    .filter((id) => ["measure", "timer_start", "send_waiting"].every((x) => actions[`${id}_${x}`]))
+    .sort()
+    .map((id) => ({ id, device: null }));
+  const devices = Object.values((hass && hass.devices) || {})
+    .filter((d) => d && !d.via_device_id && d.manufacturer === "elwinmage" && d.model === "reef-colorimeter");
+  const pair = (test) => {
+    for (const c of found.filter((x) => !x.device)) {
+      const fit = devices.filter((d) => test(c.id, d));
+      if (fit.length === 1) c.device = devices.splice(devices.indexOf(fit[0]), 1)[0];
+    }
+  };
+  // Ready-made images end their name with the MAC address; else the name; else the only one left
+  pair((id, d) => (d.connections || []).some(([kind, mac]) => kind === "mac" && id.endsWith("_" + mac.replace(/:/g, "").slice(-6).toLowerCase())));
+  pair((id, d) => slug(d.name) === id || slug(d.name_by_user) === id);
+  if (found.filter((x) => !x.device).length === 1) pair(() => true);
+  return found.map(({ id, device }) => {
+    const entity = device && Object.values(hass.entities || {}).find((e) => e.device_id === device.id && /^sensor\..*_status$/.test(e.entity_id));
+    const page = device && device.configuration_url;
+    return {
+      id,
+      name: (device && (device.name_by_user || device.name)) || id.replace(/_/g, " "),
+      url: page && /^https?:/.test(page) ? page : "",
+      entity: entity ? entity.entity_id : "",
+    };
+  });
+};
+
 class ReefColorimeterCard extends HTMLElement {
   constructor() {
     super();
@@ -79,12 +134,17 @@ class ReefColorimeterCard extends HTMLElement {
   }
 
   static getStubConfig() {
-    return { device: "reef_colorimeter" };
+    return {};
+  }
+
+  static getConfigElement() {
+    return document.createElement("reef-colorimeter-card-editor");
   }
 
   setConfig(config) {
-    if (!config || !config.device) throw new Error("device is required: the name of the ESPHome device, with underscores");
-    this._config = config;
+    this._config = config || {};
+    this._picked = "";
+    this._detect(true);
     this._render();
   }
 
@@ -93,12 +153,40 @@ class ReefColorimeterCard extends HTMLElement {
   }
 
   set hass(hass) {
-    const first = !this._hass;
-    const before = this._config.entity && this._hass ? this._hass.states[this._config.entity] : undefined;
+    const old = this._hass;
     this._hass = hass;
-    const after = this._config.entity ? hass.states[this._config.entity] : undefined;
+    const changed = this._detect(!old);
+    const before = this._entity && old ? old.states[this._entity] : undefined;
+    const after = this._entity ? hass.states[this._entity] : undefined;
     // The status entity moved: something happened on the device
-    if (first || (before && after && before.state !== after.state)) this._refresh();
+    if (!old || changed || (before && after && before.state !== after.state)) this._refresh();
+  }
+
+  // Which device the card shows: the one of the configuration, the one picked
+  // on the card, or the first one found. True when it changed.
+  _detect(force) {
+    const hass = this._hass;
+    if (!hass || !this._config) return false;
+    const seen = [hass.services && hass.services.esphome, hass.devices, hass.entities];
+    if (!force && this._seen && seen.every((x, i) => x === this._seen[i])) return false;
+    this._seen = seen;
+    this._found = findColorimeters(hass);
+    const wanted = this._config.device ? String(this._config.device).replace(/-/g, "_") : "";
+    const picked = this._found.some((c) => c.id === this._picked) ? this._picked : "";
+    const id = wanted || picked || (this._found[0] ? this._found[0].id : "");
+    const known = this._found.find((c) => c.id === id) || {};
+    this._entity = this._config.entity || known.entity || "";
+    this._url = this._config.url || known.url || "";
+    if (id === this._device) return false;
+    this._device = id;
+    this._state = null;
+    this._error = false;
+    this._failures = 0;
+    this._sleepAt = 0;
+    this._canSleep = false;
+    this._sleepFailed = false;
+    this._selected = "auto";
+    return true;
   }
 
   connectedCallback() {
@@ -114,23 +202,23 @@ class ReefColorimeterCard extends HTMLElement {
   }
 
   _t(key, vars) {
-    const lang = this._hass && String(this._hass.language || "en").startsWith("fr") ? "fr" : "en";
-    let text = TEXT[lang][key] !== undefined ? TEXT[lang][key] : key;
-    for (const [k, v] of Object.entries(vars || {})) text = text.replace(`{${k}}`, v);
-    return text;
+    return translate(this._hass, key, vars);
   }
 
   async _refresh() {
     if (!this._hass || this._refreshing) return;
+    const device = this._device;
+    if (!device) return this._render();
     this._refreshing = true;
     try {
       const answer = await this._hass.callWS({
         type: "call_service",
         domain: "esphome",
-        service: `${this._config.device}_get_state`,
+        service: `${device}_get_state`,
         service_data: {},
         return_response: true,
       });
+      if (device !== this._device) throw new Error("another device was picked");
       this._failures = 0;
       // Just sent to sleep: it still answers for a second or two
       if (!this._sleepAt || Date.now() - this._sleepAt > 8000) {
@@ -141,12 +229,16 @@ class ReefColorimeterCard extends HTMLElement {
         this._error = false;
       }
     } catch (e) {
-      this._error = true;
-      // Gone (asleep, or off the network): no buttons on an old state
-      if (++this._failures >= 3) this._state = null;
+      if (device === this._device) {
+        this._error = true;
+        // Gone (asleep, or off the network): no buttons on an old state
+        if (++this._failures >= 3) this._state = null;
+      }
     }
     this._refreshing = false;
-    this._render();
+    if (device !== this._device) return this._refresh();
+    // Not under an open list: it would close
+    if (Date.now() > (this._listOpenUntil || 0)) this._render();
   }
 
   async _call(action, data) {
@@ -154,7 +246,7 @@ class ReefColorimeterCard extends HTMLElement {
     this._busy = true;
     this._render();
     try {
-      await this._hass.callService("esphome", `${this._config.device}_${action}`, data || {});
+      await this._hass.callService("esphome", `${this._device}_${action}`, data || {});
     } catch (e) {
       this._error = true;
     }
@@ -175,7 +267,7 @@ class ReefColorimeterCard extends HTMLElement {
     if (!confirm(this._t("power_off_ask") + (timers ? "\n" + this._t("timers_lost") : ""))) return;
     this._sleepFailed = false;
     try {
-      await this._hass.callService("esphome", `${this._config.device}_power_off`, {});
+      await this._hass.callService("esphome", `${this._device}_power_off`, {});
       this._sleepAt = Date.now();
       this._state = null;
     } catch (e) {
@@ -207,7 +299,9 @@ class ReefColorimeterCard extends HTMLElement {
     const t = (k, v) => this._t(k, v);
     const title = this._config.title || t("title");
     let body = "";
-    if (!st) {
+    if (!this._device) {
+      body = this._hass ? `<div class="note">${esc(t("no_device"))}</div>` : "";
+    } else if (!st) {
       body = `<div class="note">${esc(this._sleepAt ? t("asleep") : this._error ? t(this._canSleep ? "maybe_asleep" : "unavailable") : "…")}</div>`;
     } else {
       const timers = {};
@@ -270,10 +364,14 @@ class ReefColorimeterCard extends HTMLElement {
         body += `<div class="row"><span class="note warn grow">${esc(t("waiting", { n: st.queue }))}</span>${st.ha ? `<button class="quiet" id="send">${esc(t("send"))}</button>` : ""}</div>`;
       }
     }
-    const link = this._config.url ? `<a href="${esc(this._config.url)}" target="_blank" rel="noopener" title="${esc(t("page"))}">⚙</a>` : "";
+    const link = this._url ? `<a href="${esc(this._url)}" target="_blank" rel="noopener" title="${esc(t("page"))}">⚙</a>` : "";
     // Only when the firmware has the deep sleep (package sleep or battery)
     const power = st && st.can_power_off
       ? `<button class="icon" id="power" title="${esc(t("power_off"))}" aria-label="${esc(t("power_off"))}" ${st.state === "measuring" || this._busy ? "disabled" : ""}>⏻</button>` : "";
+    // Several colorimeters and none in the configuration: choice on the card
+    const found = this._found || [];
+    const choice = !this._config.device && found.length > 1
+      ? `<div class="row"><select id="device" aria-label="${esc(t("device"))}">${found.map((c) => `<option value="${esc(c.id)}" ${c.id === this._device ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>` : "";
     this.shadowRoot.innerHTML = `
       <style>
         ha-card { padding: 12px 16px 16px; }
@@ -314,6 +412,7 @@ class ReefColorimeterCard extends HTMLElement {
       </style>
       <ha-card>
         <div class="head"><span class="grow">${esc(title)}</span>${link}${power}</div>
+        ${choice}
         ${body}
       </ha-card>`;
     this._bind();
@@ -364,6 +463,17 @@ class ReefColorimeterCard extends HTMLElement {
     const on = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", () => fn(el)));
     const select = root.getElementById("test");
     if (select) select.addEventListener("change", () => (this._selected = select.value));
+    root.querySelectorAll("select").forEach((el) => {
+      el.addEventListener("pointerdown", () => (this._listOpenUntil = Date.now() + 10000));
+      el.addEventListener("change", () => (this._listOpenUntil = 0));
+    });
+    const devices = root.getElementById("device");
+    if (devices) devices.addEventListener("change", () => {
+      this._picked = devices.value;
+      this._detect(true);
+      this._render();
+      this._refresh();
+    });
     on("#go", () => this._call("measure", { test: this._selected }));
     on("[data-measure]", (el) => this._call("measure", { test: el.dataset.measure }));
     on("[data-start]", (el) => {
@@ -385,12 +495,76 @@ class ReefColorimeterCard extends HTMLElement {
   }
 }
 
+// The form of the dashboard editor: which colorimeter, and a title
+class ReefColorimeterCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+  }
+
+  setConfig(config) {
+    this._config = config;
+    this._render();
+  }
+
+  set hass(hass) {
+    const seen = [hass.services && hass.services.esphome, hass.devices];
+    const same = this._hass && seen.every((x, i) => x === this._seen[i]);
+    this._hass = hass;
+    this._seen = seen;
+    // Home Assistant sets hass at every state change: leave the form alone
+    if (!same) this._render();
+  }
+
+  _render() {
+    if (!this._config || !this._hass) return;
+    const t = (k) => translate(this._hass, k);
+    const found = findColorimeters(this._hass);
+    const device = this._config.device ? String(this._config.device).replace(/-/g, "_") : "";
+    // Written by hand, or not in Home Assistant right now: kept in the list
+    if (device && !found.some((c) => c.id === device)) found.push({ id: device, name: device });
+    const title = this.shadowRoot.getElementById("title");
+    if (title && this.shadowRoot.activeElement === title) return;  // being typed
+    this.shadowRoot.innerHTML = `
+      <style>
+        label { display: block; margin: 12px 0; color: var(--secondary-text-color); font-size: 0.9em; }
+        select, input { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px; border-radius: 8px; font: inherit; font-size: 1rem;
+                        border: 1px solid var(--divider-color, #ccc); background: var(--card-background-color, #fff); color: var(--primary-text-color); }
+        .note { padding: 8px 10px; border-radius: 8px; background: var(--secondary-background-color, #f3f3f3); }
+      </style>
+      ${found.length ? "" : `<div class="note">${esc(t("no_device"))}</div>`}
+      <label>${esc(t("device"))}<select id="device">
+        <option value="">${esc(t("detect"))}</option>
+        ${found.map((c) => `<option value="${esc(c.id)}" ${c.id === device ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+      </select></label>
+      <label>${esc(t("card_title"))}<input id="title" value="${esc(this._config.title)}"></label>`;
+    this.shadowRoot.getElementById("device").addEventListener("change", (e) => this._set("device", e.target.value));
+    this.shadowRoot.getElementById("title").addEventListener("input", (e) => this._set("title", e.target.value));
+  }
+
+  _set(key, value) {
+    const config = { ...this._config };
+    if (value) config[key] = value;
+    else delete config[key];
+    // The page and the status entity belonged to the former device: found again by the card
+    if (key === "device") {
+      delete config.url;
+      delete config.entity;
+    }
+    this._config = config;
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+  }
+}
+
 if (!customElements.get("reef-colorimeter-card")) {
+  customElements.define("reef-colorimeter-card-editor", ReefColorimeterCardEditor);
   customElements.define("reef-colorimeter-card", ReefColorimeterCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "reef-colorimeter-card",
     name: "Reef colorimeter",
+    preview: true,
+    documentationURL: "https://github.com/Elwinmage/reef-colorimeter/blob/main/doc/en/guide.md#7-home-assistant",
     description: "Reaction timers, measurement and last result of a reef colorimeter",
   });
   console.info(`%c REEF-COLORIMETER-CARD %c ${VERSION} `, "background:#0b6fb8;color:#fff", "background:#ddd;color:#000");

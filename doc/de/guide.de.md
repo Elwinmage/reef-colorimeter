@@ -859,13 +859,15 @@ GitHub-Konto.
 
 Von Hand: `dist/reef-colorimeter-card.js` nach `config/www/` kopieren,
 `/local/reef-colorimeter-card.js` als Dashboard-Ressource (JavaScript-Modul)
-hinzufügen, dann:
+hinzufügen.
+
+Die Karte findet die Kolorimeter in Home Assistant selbst: Name, Seite und
+Status-Sensor. Bei mehreren zeigt sie eine Liste; um sie auf eines festzulegen,
+wählen Sie es im Editor der Karte oder in YAML:
 
 ```yaml
 type: custom:reef-colorimeter-card
-device: reef_colorimeter                 # name of the ESPHome device, with underscores
-entity: sensor.reef_colorimeter_status   # optional: refreshes the card at once
-url: http://192.168.1.50                 # optional: link to the page of the device
+device: reef_colorimeter   # optional
 ```
 
 Sie zeigt die Timer, startet die Messung, fragt nach, wenn zwei Tests dieselbe

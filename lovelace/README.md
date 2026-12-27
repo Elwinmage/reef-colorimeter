@@ -19,10 +19,18 @@ By hand:
 
 ```yaml
 type: custom:reef-colorimeter-card
+```
+
+The card finds the colorimeters of Home Assistant by itself (their
+`esphome.<device>_...` actions, and the device registry for the name, the page
+and the status sensor). With several it shows a list; the editor of the card, or
+these options, keep it on one:
+
+```yaml
 device: reef_colorimeter                 # name of the ESPHome device, with underscores
-entity: sensor.reef_colorimeter_status   # optional: refreshes the card at once
-url: http://192.168.1.50                 # optional: link to the page of the device
-title: Colorimeter                       # optional
+entity: sensor.reef_colorimeter_status   # another status sensor than the one found
+url: http://192.168.1.50                 # another address of the page than the one found
+title: Colorimeter
 ```
 
 The card only calls the actions that the firmware registers in Home Assistant

@@ -827,14 +827,15 @@ Antes do Home Assistant 2026.11, o mesmo botão abre o HACS. O cartão é um
 repositório personalizado: é preciso uma conta GitHub ligada ao Marketplace.
 
 À mão: copie `dist/reef-colorimeter-card.js` para `config/www/`, acrescente
-`/local/reef-colorimeter-card.js` como recurso do painel (módulo JavaScript),
-e depois:
+`/local/reef-colorimeter-card.js` como recurso do painel (módulo JavaScript).
+
+O cartão encontra sozinho os colorímetros do Home Assistant: o nome, a página e
+o sensor de estado. Se houver vários, mostra uma lista; para o fixar num deles,
+escolha-o no editor do cartão, ou em YAML:
 
 ```yaml
 type: custom:reef-colorimeter-card
-device: reef_colorimeter                 # name of the ESPHome device, with underscores
-entity: sensor.reef_colorimeter_status   # optional: refreshes the card at once
-url: http://192.168.1.50                 # optional: link to the page of the device
+device: reef_colorimeter   # opcional
 ```
 
 Mostra os temporizadores, lança a medição, pergunta quando dois testes têm a

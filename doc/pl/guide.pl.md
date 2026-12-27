@@ -829,14 +829,15 @@ repozytorium niestandardowym: potrzebne jest konto GitHub połączone z
 Marketplace.
 
 Ręcznie: skopiować `dist/reef-colorimeter-card.js` do `config/www/`, dodać
-`/local/reef-colorimeter-card.js` jako zasób pulpitu (moduł JavaScript), a
-potem:
+`/local/reef-colorimeter-card.js` jako zasób pulpitu (moduł JavaScript).
+
+Karta sama znajduje kolorymetry w Home Assistant: ich nazwę, stronę i czujnik
+stanu. Gdy jest ich kilka, pokazuje listę; aby ustawić ją na jednym z nich,
+wybierz go w edytorze karty albo w YAML:
 
 ```yaml
 type: custom:reef-colorimeter-card
-device: reef_colorimeter                 # name of the ESPHome device, with underscores
-entity: sensor.reef_colorimeter_status   # optional: refreshes the card at once
-url: http://192.168.1.50                 # optional: link to the page of the device
+device: reef_colorimeter   # opcjonalne
 ```
 
 Pokazuje liczniki czasu, uruchamia pomiar, pyta, gdy dwa testy mają ten sam
