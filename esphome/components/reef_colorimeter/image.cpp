@@ -3,7 +3,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <vector>
+#include <cstdlib>
+#include <memory>
+
+#ifdef ESP_PLATFORM
+#include <esp_heap_caps.h>
+#endif
 
 namespace colorcore {
 
@@ -23,6 +28,22 @@ struct Px {
   float r, g, b, y;
 };
 
+// The pixels of an area take up to 320 KB: in the PSRAM on the device. The
+// internal memory is too small, and a std::vector that cannot grow aborts.
+struct PxFree {
+  void operator()(Px *p) const { free(p); }
+};
+using PxBuffer = std::unique_ptr<Px[], PxFree>;
+
+PxBuffer alloc_pixels(size_t count) {
+#ifdef ESP_PLATFORM
+  return PxBuffer(static_cast<Px *>(heap_caps_malloc_prefer(count * sizeof(Px), 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT,
+                                                            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
+#else
+  return PxBuffer(static_cast<Px *>(malloc(count * sizeof(Px))));
+#endif
+}
+
 template <class Inside>
 RoiStats sample(const ImageView &img, int x0, int y0, int x1, int y1, Inside inside, const SampleOptions &opt) {
   RoiStats st;
@@ -37,8 +58,10 @@ RoiStats sample(const ImageView &img, int x0, int y0, int x1, int y1, Inside ins
   while (area / (static_cast<long>(step) * step) > opt.max_pixels) ++step;
 
   const auto &lut = linear_lut();
-  std::vector<Px> px;
-  px.reserve(static_cast<size_t>(area / (step * step)) + 1);
+  // Exactly what the grid below can give
+  const PxBuffer px = alloc_pixels(static_cast<size_t>((x1 - x0 + step - 1) / step) * ((y1 - y0 + step - 1) / step));
+  if (!px) return st;
+  size_t n = 0;
   for (int y = y0; y < y1; y += step) {
     for (int x = x0; x < x1; x += step) {
       if (!inside(x + 0.5f, y + 0.5f)) continue;
@@ -52,13 +75,12 @@ RoiStats sample(const ImageView &img, int x0, int y0, int x1, int y1, Inside ins
       }
       Px p{lut[r], lut[g], lut[b], 0};
       p.y = luminance({p.r, p.g, p.b});
-      px.push_back(p);
+      px[n++] = p;
     }
   }
-  if (px.size() < 4) return st;
+  if (n < 4) return st;
 
-  std::sort(px.begin(), px.end(), [](const Px &a, const Px &b) { return a.y < b.y; });
-  const size_t n = px.size();
+  std::sort(px.get(), px.get() + n, [](const Px &a, const Px &b) { return a.y < b.y; });
   size_t lo = static_cast<size_t>(std::floor(opt.keep_low * n));
   size_t hi = static_cast<size_t>(std::ceil(opt.keep_high * n));
   hi = std::min(std::max(hi, lo + 1), n);
@@ -74,9 +96,9 @@ RoiStats sample(const ImageView &img, int x0, int y0, int x1, int y1, Inside ins
   // Spread over every unclipped pixel, not only the kept band: the band
   // hides the texture (edges, text) refine_rect looks for.
   double ay = 0, ayy = 0;
-  for (const auto &p : px) {
-    ay += p.y;
-    ayy += static_cast<double>(p.y) * p.y;
+  for (size_t i = 0; i < n; ++i) {
+    ay += px[i].y;
+    ayy += static_cast<double>(px[i].y) * px[i].y;
   }
   const double all_mean = ay / n;
   const double all_var = std::max(0.0, ayy / n - all_mean * all_mean);

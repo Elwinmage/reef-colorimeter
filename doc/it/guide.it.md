@@ -687,6 +687,7 @@ camera. Scattare una foto, poi posizionarvi sopra il cerchio della provetta,
 la zona bianca e le pastiglie di riferimento (i testimoni grigi). Il pulsante
 dell'esposizione cerca l'impostazione della fotocamera che porta la zona bianca
 al livello giusto e la blocca per tutte le foto successive. Salvare.
+*Clear the exposure* la dimentica, per ricominciare.
 
 **Calibrazione** (una volta per test; di nuovo circa una volta all'anno, o
 quando la luce è cambiata). Scegliere il test, inserire la piastra di

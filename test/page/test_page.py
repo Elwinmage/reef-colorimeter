@@ -56,6 +56,18 @@ try:
         check("station saved, colours of the areas shown", pg.locator("#s_samples tr").count() >= 2)
         shot(pg, "page-station")
 
+        # The saved exposure can be cleared, then set again
+        check("the saved exposure is shown", "aec 289" in pg.inner_text("#s_exposure_text"))
+        pg.once("dialog", lambda d: d.accept())
+        pg.click("#s_clear")
+        pg.wait_for_timeout(1000)
+        check("exposure cleared", not pg.is_visible("#s_exposure") and "cleared" in pg.inner_text("#s_msg"))
+        pg.click("#s_expose")
+        pg.wait_for_timeout(1000)
+        check("and set again", pg.is_visible("#s_exposure"))
+        pg.click("#s_save")
+        pg.wait_for_timeout(500)
+
         # Calibration of the three tests
         for test in ("red-sea-nitrate", "red-sea-nitrite", "colombo-marine-iodine"):
             pg.click("[data-tab=calib]")

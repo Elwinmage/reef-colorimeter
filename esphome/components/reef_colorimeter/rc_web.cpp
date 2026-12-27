@@ -229,13 +229,19 @@ void ReefColorimeter::page_request(const std::string &id, const std::string &pat
   if (!last)
     return;
   r->complete = true;
+  // The page itself needs nothing from the worker, that may be busy
+  if (path == "/") {
+    this->run_relay_(*r);
+    r->done = true;
+    return;
+  }
   this->post_([this, r]() {
     this->run_relay_(*r);
     r->done = true;
   });
 }
 
-// Worker, under the engine lock
+// Worker, under the engine lock (but for "/")
 void ReefColorimeter::run_relay_(RelayCall &r) {
   const colorcore::RelayPath path = colorcore::parse_path(r.path);
   if (path.url == "/") {
@@ -434,6 +440,9 @@ void ReefColorimeter::handle_api_(HttpCall &call) {
     }
   } else if (url == "/api/station/expose" && post) {
     camera_job([&]() { return this->engine_.auto_expose(body["white"], out, error); });
+    this->refresh_tests_();
+  } else if (url == "/api/station/expose/clear" && post) {
+    done(this->engine_.clear_exposure(error));
     this->refresh_tests_();
   } else if (url == "/api/calibration" && !post) {
     rc::Calibration c;

@@ -321,6 +321,20 @@ bool Engine::auto_expose(JsonObjectConst white, JsonObject out, std::string &err
   return true;
 }
 
+bool Engine::clear_exposure(std::string &error) {
+  Station st = this->station_;
+  st.exposure = Exposure();
+  st.empty_set = false;
+  st.empty_patches.clear();
+  if (!store::save_station(st)) {
+    error = "cannot write the station";
+    return false;
+  }
+  this->station_ = st;
+  this->camera_->auto_mode();
+  return true;
+}
+
 bool Engine::cal_capture_card(const std::string &test, JsonObject out, std::string &error) {
   if (!this->catalog_->find(test)) {
     error = "unknown test " + test;

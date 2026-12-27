@@ -647,6 +647,7 @@ then place on it the circle of the vial, the white zone and the reference
 patches (the grey witnesses). The exposure button searches the camera setting
 that puts the white zone at the right level and locks it for every later
 picture. Save.
+*Clear the exposure* forgets it, to start again.
 
 **Calibration** (once per test; again about once a year, or when the light
 changed). Pick the test, slide in the calibration plate with the card of the

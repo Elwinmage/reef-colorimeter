@@ -288,6 +288,19 @@ TEST(engine_station_exposure_and_calibration) {
   CHECK(store::delete_calibration(kNo3) && store::calibrated_tests().empty());
 }
 
+TEST(engine_forgets_the_exposure) {
+  Bench b;
+  std::string error;
+  JsonDocument out;
+  CHECK(b.setup_station(error) && b.engine.station().valid());
+  const float r = b.engine.station().vial.r;
+  CHECK(b.engine.clear_exposure(error));
+  CHECK(!b.engine.station().valid() && !b.engine.station().exposure.set);
+  CHECK(b.engine.station().vial.r == r);  // the marks stay
+  CHECK(!b.engine.measure("auto", out.to<JsonObject>(), error) && error == "station not set up");
+  CHECK(b.setup_station(error) && b.engine.station().valid());
+}
+
 TEST(engine_measures_a_vial_and_corrects_the_light) {
   Bench b;
   std::string error;

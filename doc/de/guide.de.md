@@ -685,6 +685,7 @@ machen, dann darauf den Kreis der Küvette, die weiße Zone und die
 Referenzfelder (die grauen Felder) platzieren. Die Belichtungstaste sucht die
 Kameraeinstellung, die die weiße Zone auf den richtigen Wert bringt, und
 sperrt sie für alle späteren Bilder. Speichern.
+*Clear the exposure* verwirft sie, um neu zu beginnen.
 
 **Kalibrierung** (einmal pro Test; wieder etwa einmal im Jahr oder wenn sich
 das Licht geändert hat). Den Test wählen, die Kalibrierplatte mit der Karte

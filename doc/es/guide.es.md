@@ -670,6 +670,7 @@ foto, y coloque encima el círculo del vial, la zona blanca y las pastillas de
 referencia (los testigos grises). El botón de exposición busca el ajuste de la
 cámara que pone la zona blanca al nivel correcto y lo bloquea para todas las
 fotos siguientes. Guarde.
+*Clear the exposure* la olvida, para volver a empezar.
 
 **Calibración** (una vez por test; de nuevo más o menos una vez al año, o
 cuando la luz haya cambiado). Elija el test, meta la placa de calibración con

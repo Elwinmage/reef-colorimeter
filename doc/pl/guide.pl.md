@@ -657,6 +657,7 @@ Otworzyć stronę urządzenia: `http://<jego adres>/`.
 potem umieścić na nim okrąg fiolki, białą strefę i pola wzorcowe (szare
 wzorce). Przycisk ekspozycji szuka ustawienia kamery, które daje białej strefie
 właściwy poziom, i blokuje je dla wszystkich kolejnych zdjęć. Zapisać.
+*Clear the exposure* usuwa ją, aby zacząć od nowa.
 
 **Kalibracja** (raz na test; ponownie mniej więcej raz w roku albo gdy zmieniło
 się światło). Wybrać test, wsunąć płytkę kalibracyjną z kartą zestawu i ją

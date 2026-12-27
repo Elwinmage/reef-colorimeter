@@ -675,6 +675,7 @@ foto en plaats er dan de cirkel van het buisje, de witte zone en de
 referentievlakjes (de grijze referenties) op. De belichtingsknop zoekt de
 camera-instelling die de witte zone op het juiste niveau brengt en vergrendelt
 die voor alle latere foto's. Opslaan.
+*Clear the exposure* wist ze, om opnieuw te beginnen.
 
 **Kalibratie** (één keer per test; opnieuw ongeveer één keer per jaar, of als
 het licht veranderd is). Kies de test, schuif de kalibratieplaat met de kaart

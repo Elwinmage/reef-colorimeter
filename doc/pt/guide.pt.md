@@ -659,6 +659,7 @@ e coloque nela o círculo do frasco, a zona branca e as pastilhas de referência
 (as testemunhas cinzentas). O botão de exposição procura a definição da
 câmara que põe a zona branca no nível certo e bloqueia-a para todas as fotos
 seguintes. Guarde.
+*Clear the exposure* esquece-a, para recomeçar.
 
 **Calibração** (uma vez por teste; de novo cerca de uma vez por ano, ou quando
 a luz mudou). Escolha o teste, meta a placa de calibração com o cartão do kit

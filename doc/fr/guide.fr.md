@@ -689,6 +689,7 @@ sur son point d'accès).
 les pastilles de référence (les témoins gris). *Régler l'exposition* cherche
 le réglage de caméra qui met la zone blanche au bon niveau, puis le fige :
 toutes les photos suivantes sont prises avec. *Enregistrer*.
+*Effacer l'exposition* l'oublie, pour recommencer.
 
 **Étalonnage** (une fois par test, à refaire environ une fois par an ou si la
 lumière a changé).

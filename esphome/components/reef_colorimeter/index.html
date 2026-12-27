@@ -126,6 +126,10 @@ body.embed header, body.embed [data-tab=measure], body.embed [data-tab=settings]
       <button class="b alt" id="s_expose" data-i18n="auto_expose"></button>
       <button class="b" id="s_save" data-i18n="save_station"></button>
     </div>
+    <div class="row" id="s_exposure" style="display:none">
+      <span class="mute" id="s_exposure_text"></span>
+      <button class="b danger" id="s_clear" data-i18n="clear_exposure"></button>
+    </div>
     <div id="s_msg"></div>
     <table id="s_samples"></table>
     <pre id="s_log" style="display:none"></pre>
@@ -348,6 +352,7 @@ const T = {
     station_help:"Une fois pour toutes, plaque fiole en place et vide : placez le cercle vert sur le logement de la fiole, le rectangle blanc sur une zone blanche de la plaque, et un rectangle violet sur chaque pastille de référence collée sur la plaque (dans les coins de préférence). Réglez l'exposition puis enregistrez.",
     take_photo:"Prendre une photo", add_patch:"Ajouter une pastille", del_patch:"Retirer la dernière pastille", light_on:"Allumer la lumière",
     lg_vial:"fiole", lg_white:"zone blanche (exposition)", lg_patch:"pastilles de référence", vial_inner:"Part du rayon lue (0,2–0,95)",
+    clear_exposure:"Effacer l'exposition", exposure_is:"Exposition enregistrée", confirm_clear_exposure:"Effacer l'exposition enregistrée ? Il faudra la régler à nouveau avant de mesurer, et sans doute refaire les étalonnages.", exposure_cleared:"Exposition effacée : prenez une photo, puis réglez l'exposition.",
     auto_expose:"Régler l'exposition", save_station:"Enregistrer le poste", calib_title:"Tests du catalogue",
     catalog_sync:"Mettre à jour le catalogue", step1:"1. Photo de la carte", step1_help:"Mettez la plaque d'étalonnage avec la carte du test dans sa poche, fermez la chambre.",
     take_card:"Photographier la carte", step2:"2. Placer les pastilles de couleur",
@@ -418,6 +423,7 @@ const T = {
     station_help:"Once, with the vial plate in place and empty: put the green circle on the vial recess, the white rectangle on a white zone of the plate and a purple rectangle on each reference patch stuck on the plate (in the corners preferably). Set the exposure, then save.",
     take_photo:"Take a photo", add_patch:"Add a patch", del_patch:"Remove the last patch", light_on:"Light on",
     lg_vial:"vial", lg_white:"white zone (exposure)", lg_patch:"reference patches", vial_inner:"Part of the radius read (0.2–0.95)",
+    clear_exposure:"Clear the exposure", exposure_is:"Saved exposure", confirm_clear_exposure:"Clear the saved exposure? It must be set again before any measurement, and the calibrations will probably have to be done again.", exposure_cleared:"Exposure cleared: take a photo, then set the exposure.",
     auto_expose:"Set the exposure", save_station:"Save the station", calib_title:"Catalog tests",
     catalog_sync:"Update the catalog", step1:"1. Card photo", step1_help:"Put the calibration plate with the card of the test in its pocket, close the chamber.",
     take_card:"Photograph the card", step2:"2. Place the colour swatches",
@@ -822,6 +828,9 @@ async function loadStation() {
   await loadStatus();
   try { STATION = await api("/api/station"); } catch (e) { STATION = null; }
   if (STATION && STATION.vial) $("s_inner").value = STATION.vial.inner || 0.6;
+  const ex = STATION && STATION.exposure;
+  $("s_exposure").style.display = ex && ex.set ? "" : "none";
+  if (ex) $("s_exposure_text").textContent = `${t("exposure_is")} : aec ${ex.aec}, gain ${ex.gain}`;
   try {
     const img = await loadImage("/api/photo/last");
     seditor.setImage(img);
@@ -862,6 +871,15 @@ $("s_expose").onclick = () => busy($("s_expose"), async () => {
     $("s_log").style.display = ""; $("s_log").textContent = r.log;
     msg("s_msg", `aec ${r.aec}, gain ${r.gain}` + (r.recalibrate ? " — " + t("r_exposure_changed") : ""), r.recalibrate ? "warn" : "ok");
     await loadStation();
+  } catch (e) { msg("s_msg", e.message); }
+});
+$("s_clear").onclick = () => busy($("s_clear"), async () => {
+  if (!confirm(t("confirm_clear_exposure"))) return;
+  try {
+    await api("/api/station/expose/clear", { method: "POST" });
+    $("s_log").style.display = "none";
+    await loadStation();
+    msg("s_msg", t("exposure_cleared"), "ok");
   } catch (e) { msg("s_msg", e.message); }
 });
 $("s_save").onclick = () => busy($("s_save"), async () => {

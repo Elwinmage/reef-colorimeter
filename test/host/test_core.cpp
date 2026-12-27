@@ -141,6 +141,16 @@ TEST(sample_rect_robust_to_noise_and_glints) {
   }
 }
 
+TEST(sample_rect_of_the_whole_picture) {
+  // Sizes that do not divide by the step of the grid: the buffer must fit
+  for (const int w : {800, 799, 641, 143}) {
+    Picture pic(w, 601, 180, 90, 60);
+    const RoiStats st = sample_rect(pic.view(), {0, 0, static_cast<float>(w), 601});
+    CHECK(st.ok && st.total > 1000 && st.rejected == 0);
+    CHECK(st.linear.r > st.linear.g && st.linear.g > st.linear.b);
+  }
+}
+
 TEST(sample_circle_keeps_the_inner_disc) {
   Picture pic(200, 200, 255, 255, 255);
   // Ring of the vial wall, darker, around a pink liquid

@@ -29,6 +29,10 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Fix: the device restarted when setting the exposure** with a large white
+  zone (or reading any large area): the pixels did not fit in the internal
+  memory, they now go to the PSRAM.
+- **The saved exposure can be cleared** (*Station > Clear the exposure*).
 - **Station and calibration from the Lovelace card.** The card opens these two
   screens of the page in a window, relayed by Home Assistant (new actions
   `page_request` and `page_read`): it works over HTTPS and away from home. Whoever

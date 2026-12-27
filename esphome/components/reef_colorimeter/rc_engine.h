@@ -44,6 +44,8 @@ class Engine {
   // Station
   bool save_station(JsonObjectConst in, JsonObject out, std::string &error);
   bool auto_expose(JsonObjectConst white, JsonObject out, std::string &error);
+  // Forgets the locked exposure: automatic again until the next auto_expose
+  bool clear_exposure(std::string &error);
 
   // Calibration of a test, in three steps:
   //  1. card plate in the chamber: photograph the card

@@ -400,7 +400,12 @@ class Handler(BaseHTTPRequestHandler):
             S["station"]["patches"] = [{"name": x["name"], "roi": {k: x[k] for k in "xywh"}} for x in body.get("patches", [])]
             S["station_ok"] = True
             return self.send(200, {**S["station"], "calibrations_to_redo": []})
+        if p == "/api/station/expose/clear":
+            S["station"]["exposure"] = {"aec": 0, "gain": 0, "set": False}
+            S["station_ok"] = False
+            return self.send(200)
         if p == "/api/station/expose":
+            S["station"]["exposure"] = {"aec": 289, "gain": 0, "set": True}
             return self.send(200, {"aec": 289, "gain": 0, "log": "aec 289 gain 0 -> 200.4", "recalibrate": False})
         if p == "/api/calibration/card":
             if test not in CATALOG:
