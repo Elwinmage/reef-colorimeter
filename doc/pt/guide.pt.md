@@ -806,7 +806,7 @@ botão A (premir o botão rotativo) o acorda, não o Home Assistant.
 
 **Ações** (`esphome.<nome>_...`): `measure` (test: um id, `auto`, ou vazio
 para o teste selecionado), `timer_start` (test, seconds: 0 = o tempo do
-teste), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`
+teste), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
 (advice: o id de uma dose proposta tal como o dá `get_state`; apply: true para
 a definir na bomba, false para a deixar pendente), `get_state`.
 
@@ -818,7 +818,15 @@ finished / reminder, test, label, name).
 
 ![Cartão](../img/card-timers.png)
 
-Copie `lovelace/reef-colorimeter-card.js` para `config/www/`, acrescente
+Este botão abre o cartão no **Marketplace** do seu Home Assistant; depois,
+*Instalar* e recarregue a página:
+
+[![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Elwinmage&repository=reef-colorimeter&category=plugin)
+
+Antes do Home Assistant 2026.11, o mesmo botão abre o HACS. O cartão é um
+repositório personalizado: é preciso uma conta GitHub ligada ao Marketplace.
+
+À mão: copie `dist/reef-colorimeter-card.js` para `config/www/`, acrescente
 `/local/reef-colorimeter-card.js` como recurso do painel (módulo JavaScript),
 e depois:
 
@@ -833,6 +841,9 @@ Mostra os temporizadores, lança a medição, pergunta quando dois testes têm a
 mesma cor, e mostra o último resultado com a sua tendência e a dose que uma
 bomba propõe a partir dele (*Aplicar* / *Agora não*, veja abaixo). O posto e a
 calibração ficam na página do aparelho (é preciso desenhar numa foto).
+
+O botão ⏻, em cima, põe o aparelho em repouso após confirmação (pacote
+`sleep` ou `battery`).
 
 ![A dose proposta, no cartão](../img/card-dose.png)
 

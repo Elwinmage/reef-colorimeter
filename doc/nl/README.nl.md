@@ -172,7 +172,7 @@ esphome/       de firmware
   voice/       de gesproken zinnen van de stempakketten
   builds/      de kant-en-klare images van de releases
   reef-colorimeter.yaml          configuratie om te kopiëren en aan te passen
-lovelace/      de Home Assistant-kaart
+dist/          de Home Assistant-kaart
 pcb/           voedingsprint (lader, 5 V, licht, zoemer) die op het camerabord wordt gestoken: KiCad-project voor EasyEDA, nog niet gerouteerd (pcb/README.md)
 homeassistant/ blueprint: melden welk buisje klaar is
 doc/           de handleiding in acht talen (doc/<taal>/), de afbeeldingen en de video (doc/img)

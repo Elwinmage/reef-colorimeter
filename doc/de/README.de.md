@@ -174,7 +174,7 @@ esphome/       die Firmware
   voice/       die gesprochenen Sätze der Sprachpakete
   builds/      die fertigen Images der Releases
   reef-colorimeter.yaml          Konfiguration zum Kopieren und Anpassen
-lovelace/      die Home-Assistant-Karte
+dist/          die Home-Assistant-Karte
 pcb/           Stromversorgungsplatine (Lader, 5 V, Licht, Summer), die auf das Kamera-Board gesteckt wird: KiCad-Projekt für EasyEDA, noch nicht geroutet (pcb/README.md)
 homeassistant/ Blueprint: ansagen, welche Küvette fertig ist
 doc/           die Anleitung in acht Sprachen (doc/<Sprache>/), ihre Bilder und das Video (doc/img)

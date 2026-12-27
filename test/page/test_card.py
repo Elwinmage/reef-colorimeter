@@ -53,6 +53,9 @@ try:
         card = pg.locator("reef-colorimeter-card")
         check("without calibrated test the card sends to the page of the device", "No calibrated test" in card.locator("ha-card").inner_text())
 
+        check("no power off without deep sleep", card.locator("#power").count() == 0)
+        post("/mock/set", {"can_power_off": True})
+
         # Three tests calibrated on the device
         for test in ("red-sea-nitrate", "red-sea-nitrite", "colombo-marine-iodine"):
             post(f"/api/calibration/card?test={test}")
@@ -133,6 +136,25 @@ try:
         check("French, waiting values and their button", "en attente" in card.locator("ha-card").inner_text() and card.locator("#send").count() == 1)
         if shots:
             card.screenshot(path=str(shots / "card-result-fr.png"))
+
+        # Power off: asked first, then the card says how to wake the device up
+        answers = []
+        pg.on("dialog", lambda d: (answers.append(d.message), d.accept() if len(answers) > 1 else d.dismiss()))
+        card.locator("#power").click()
+        pg.wait_for_timeout(300)
+        check("power off refused: nothing sent", pg.evaluate("!window.asleep") and card.locator("#power").count() == 1)
+        card.locator("#power").click()
+        pg.wait_for_timeout(500)
+        check("power off confirmed: the card says it is asleep", pg.evaluate("window.calls.at(-1)[1]") == "reef_colorimeter_power_off"
+              and "en veille" in card.locator("ha-card").inner_text() and card.locator("button").count() == 0)
+        pg.wait_for_timeout(9500)
+        check("still asleep later", "est en veille" in card.locator("ha-card").inner_text())
+        pg.evaluate("window.asleep = false")
+        pg.wait_for_timeout(3500)
+        check("awake: the card is back", card.locator("#go").count() == 1)
+        pg.evaluate("window.asleep = true")
+        pg.wait_for_timeout(10500)
+        check("asleep by itself: no button on an old state", "ne répond pas" in card.locator("ha-card").inner_text() and card.locator("button").count() == 0)
         browser.close()
 finally:
     device.terminate()

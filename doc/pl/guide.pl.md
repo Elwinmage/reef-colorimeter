@@ -807,7 +807,7 @@ robi. Uśpione urządzenie nie jest w sieci: budzi je tylko przycisk A
 
 **Akcje** (`esphome.<nazwa>_...`): `measure` (test: identyfikator, `auto` lub
 puste dla wybranego testu), `timer_start` (test, seconds: 0 = czas testu),
-`timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer` (advice:
+`timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer` (advice:
 identyfikator proponowanej dawki, jak podaje go `get_state`; apply: true, by
 ustawić ją na pompie, false, by zostawić ją oczekującą), `get_state`.
 
@@ -819,7 +819,16 @@ finished / reminder, test, label, name).
 
 ![Karta](../img/card-timers.png)
 
-Skopiować `lovelace/reef-colorimeter-card.js` do `config/www/`, dodać
+Ten przycisk otwiera kartę w **Marketplace** Twojego Home Assistant; potem
+*Zainstaluj* i odśwież stronę:
+
+[![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Elwinmage&repository=reef-colorimeter&category=plugin)
+
+Przed Home Assistant 2026.11 ten sam przycisk otwiera HACS. Karta jest
+repozytorium niestandardowym: potrzebne jest konto GitHub połączone z
+Marketplace.
+
+Ręcznie: skopiować `dist/reef-colorimeter-card.js` do `config/www/`, dodać
 `/local/reef-colorimeter-card.js` jako zasób pulpitu (moduł JavaScript), a
 potem:
 
@@ -834,6 +843,9 @@ Pokazuje liczniki czasu, uruchamia pomiar, pyta, gdy dwa testy mają ten sam
 kolor, i pokazuje ostatni wynik z jego trendem i dawką, którą proponuje z
 niego pompa (*Zastosuj* / *Nie teraz*, zobacz niżej). Stanowisko i kalibracja
 zostają na stronie urządzenia (trzeba rysować na zdjęciu).
+
+Przycisk ⏻ u góry usypia urządzenie po potwierdzeniu (pakiet `sleep` lub
+`battery`).
 
 ![Proponowana dawka na karcie](../img/card-dose.png)
 

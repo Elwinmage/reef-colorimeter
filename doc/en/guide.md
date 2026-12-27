@@ -792,7 +792,7 @@ push of the knob) wakes it up, not Home Assistant.
 
 **Actions** (`esphome.<name>_...`): `measure` (test: an id, `auto`, or empty
 for the selected test), `timer_start` (test, seconds: 0 = the time of the
-test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`
+test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
 (advice: the id of a proposed dose as `get_state` gives it; apply: true to set
 it on the pump, false to leave it pending), `get_state`.
 
@@ -804,7 +804,15 @@ finished / reminder, test, label, name).
 
 ![Card](../img/card-timers.png)
 
-Copy `lovelace/reef-colorimeter-card.js` to `config/www/`, add
+Click this button to open the card in the **Marketplace** of your Home Assistant, then
+*Install*, and reload the page:
+
+[![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Elwinmage&repository=reef-colorimeter&category=plugin)
+
+Before Home Assistant 2026.11, the same button opens HACS. As a custom
+repository, the card needs a GitHub account linked to the Marketplace.
+
+By hand: copy `dist/reef-colorimeter-card.js` to `config/www/`, add
 `/local/reef-colorimeter-card.js` as a dashboard resource (JavaScript module),
 then:
 
@@ -819,6 +827,9 @@ It shows the timers, starts the measurement, asks when two tests have the same
 colour, and shows the last result with its trend and the dose a pump proposes
 from it (*Apply* / *Not now*, see below). Station and calibration stay on the
 page of the device (they need to draw on a picture).
+
+The ⏻ button at the top puts the device to sleep, once confirmed (package
+`sleep` or `battery`).
 
 ![The dose proposed, on the card](../img/card-dose.png)
 

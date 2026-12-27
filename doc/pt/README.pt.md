@@ -171,7 +171,7 @@ esphome/       o firmware
   voice/       as frases faladas dos pacotes de voz
   builds/      as imagens prontas das versões
   reef-colorimeter.yaml          configuração para copiar e adaptar
-lovelace/      o cartão do Home Assistant
+dist/          o cartão do Home Assistant
 pcb/           placa de alimentação (carregador, 5 V, luz, besouro) que encaixa na placa da câmara: projeto KiCad para EasyEDA, ainda sem pistas (pcb/README.md)
 homeassistant/ blueprint: anunciar que frasco está pronto
 doc/           o guia em oito idiomas (doc/<idioma>/), as suas imagens e o vídeo (doc/img)

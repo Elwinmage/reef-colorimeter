@@ -173,7 +173,7 @@ esphome/       the firmware
   voice/       spoken sentences for the voice packages
   builds/      the ready-made images of the releases
   reef-colorimeter.yaml          configuration to copy and adapt
-lovelace/      the Home Assistant card
+dist/          the Home Assistant card (notes in lovelace/)
 pcb/           power board (charger, 5 V, light, buzzer) that plugs on the camera board: KiCad project for EasyEDA, not routed yet (pcb/README.md)
 homeassistant/ blueprint: say which vial is ready
 doc/           the guide in eight languages (doc/<language>/), its pictures and the video (doc/img)

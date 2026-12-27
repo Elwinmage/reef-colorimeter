@@ -835,7 +835,7 @@ Assistant.
 
 **Aktionen** (`esphome.<name>_...`): `measure` (test: eine ID, `auto` oder
 leer für den gewählten Test), `timer_start` (test, seconds: 0 = die Zeit des
-Tests), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`
+Tests), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
 (advice: die ID einer vorgeschlagenen Dosis, wie `get_state` sie liefert;
 apply: true, um sie an der Pumpe einzustellen, false, um sie ausstehen zu
 lassen), `get_state`.
@@ -848,7 +848,16 @@ started / finished / reminder, test, label, name).
 
 ![Karte](../img/card-timers.png)
 
-`lovelace/reef-colorimeter-card.js` nach `config/www/` kopieren,
+Dieser Knopf öffnet die Karte im **Marketplace** Ihres Home Assistant; dann
+*Installieren* und die Seite neu laden:
+
+[![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Elwinmage&repository=reef-colorimeter&category=plugin)
+
+Vor Home Assistant 2026.11 öffnet derselbe Knopf HACS. Die Karte ist ein
+benutzerdefiniertes Repository: Der Marketplace braucht ein verknüpftes
+GitHub-Konto.
+
+Von Hand: `dist/reef-colorimeter-card.js` nach `config/www/` kopieren,
 `/local/reef-colorimeter-card.js` als Dashboard-Ressource (JavaScript-Modul)
 hinzufügen, dann:
 
@@ -864,6 +873,9 @@ Farbe haben, und zeigt das letzte Ergebnis mit seiner Tendenz und der Dosis,
 die eine Pumpe daraus vorschlägt (*Anwenden* / *Nicht jetzt*, siehe unten).
 Station und Kalibrierung bleiben auf der Seite des Geräts (dort muss auf einem
 Bild gezeichnet werden).
+
+Der Knopf ⏻ oben versetzt das Gerät nach Rückfrage in den Tiefschlaf (Paket
+`sleep` oder `battery`).
 
 ![Die vorgeschlagene Dosis, auf der Karte](../img/card-dose.png)
 

@@ -29,6 +29,11 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Lovelace card: power off, and installation from the Marketplace.** The ⏻ button puts the
+  device to sleep, once confirmed (new action `esphome.<device>_power_off`).
+  The card says when the device is asleep, instead of showing its last state.
+  The file moves from `lovelace/` to `dist/`, with a `hacs.json`; the guides
+  have a button that opens it in the Marketplace (HACS before 2026.11).
 - ***Power off* button in Home Assistant** (packages `sleep` and `battery`):
   deep sleep at once, except during a measurement. Only button A, or the push
   of the knob, wakes the device up.

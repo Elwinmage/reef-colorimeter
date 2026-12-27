@@ -20,15 +20,22 @@
   const hass = {
     language: lang,
     states: {},
-    callWS: async (msg) => ({ response: await (await fetch(device + "/api/state")).json() }),
+    callWS: async (msg) => {
+      if (window.asleep) throw new Error("not connected");
+      return { response: await (await fetch(device + "/api/state")).json() };
+    },
     callService: async (domain, service, data) => {
       const action = service.replace("reef_colorimeter_", "");
       window.calls.push([domain, service, data]);
+      if (action === "power_off") {
+        window.asleep = true;  // off the network until its button is pressed
+        return;
+      }
       // The action of the firmware takes the proposal as "advice", the API of the device as "id"
       await post(routes[action], action === "dose_answer" ? { id: data.advice, apply: data.apply } : data);
     },
   };
-  await import("../../lovelace/reef-colorimeter-card.js");
+  await import("../../dist/reef-colorimeter-card.js");
   const card = document.createElement("reef-colorimeter-card");
   card.setConfig({ device: "reef_colorimeter", url: device });
   document.getElementById("slot").appendChild(card);

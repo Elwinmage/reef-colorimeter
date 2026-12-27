@@ -825,7 +825,7 @@ alleen knop A (de druk op de draaiknop) wekt het, niet Home Assistant.
 
 **Acties** (`esphome.<naam>_...`): `measure` (test: een id, `auto`, of leeg
 voor de geselecteerde test), `timer_start` (test, seconds: 0 = de tijd van de
-test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer`
+test), `timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer`
 (advice: de id van een voorgestelde dosis zoals `get_state` die geeft; apply:
 true om ze op de pomp in te stellen, false om ze te laten openstaan),
 `get_state`.
@@ -838,7 +838,15 @@ started / finished / reminder, test, label, name).
 
 ![Kaart](../img/card-timers.png)
 
-Kopieer `lovelace/reef-colorimeter-card.js` naar `config/www/`, voeg
+Deze knop opent de kaart in de **Marketplace** van uw Home Assistant; daarna
+*Installeren* en de pagina herladen:
+
+[![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Elwinmage&repository=reef-colorimeter&category=plugin)
+
+Vóór Home Assistant 2026.11 opent dezelfde knop HACS. De kaart is een aangepaste
+repository: er is een GitHub-account nodig dat aan de Marketplace gekoppeld is.
+
+Met de hand: kopieer `dist/reef-colorimeter-card.js` naar `config/www/`, voeg
 `/local/reef-colorimeter-card.js` toe als dashboardbron (JavaScript-module),
 en dan:
 
@@ -853,6 +861,9 @@ Ze toont de timers, start de meting, vraagt het als twee tests dezelfde kleur
 hebben, en toont het laatste resultaat met zijn trend en de dosis die een pomp
 ervan voorstelt (*Toepassen* / *Niet nu*, zie onder). Opstelling en kalibratie
 blijven op de pagina van het apparaat (daar moet op een foto getekend worden).
+
+De knop ⏻ bovenaan zet het apparaat na bevestiging in slaapstand (pakket
+`sleep` of `battery`).
 
 ![De voorgestelde dosis, op de kaart](../img/card-dose.png)
 

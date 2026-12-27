@@ -70,6 +70,14 @@ api:
     - action: send_waiting
       then:
         - reef_colorimeter.send_queue: colorimeter
+    # Deep sleep (package sleep or battery), not during a measurement
+    - action: power_off
+      then:
+        - if:
+            condition:
+              lambda: return id(colorimeter).state_name() != "measuring";
+            then:
+              - reef_colorimeter.power_off: colorimeter
     # Yes (apply: true) or no to a dose a pump proposes from the last value
     - action: dose_answer
       variables:

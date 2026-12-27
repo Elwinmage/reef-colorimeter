@@ -857,7 +857,7 @@ Assistant.
 **Actions** (`esphome.<nom>_...`, le nom du boîtier avec des `_`) :
 `measure` (test : un identifiant, `auto`, ou vide pour le test sélectionné),
 `timer_start` (test, seconds : 0 = le temps du test), `timer_cancel`,
-`choose`, `discard`, `send_waiting`, `dose_answer` (advice : l'identifiant
+`choose`, `discard`, `send_waiting`, `power_off`, `dose_answer` (advice : l'identifiant
 d'une dose proposée tel que le donne `get_state` ; apply : true pour la régler
 sur la pompe, false pour la laisser en attente), `get_state`.
 
@@ -869,10 +869,21 @@ started / finished / reminder, test, label, name).
 
 ![Carte](../img/card-timers.png)
 
-1. Copiez `lovelace/reef-colorimeter-card.js` dans `config/www/`.
+Ce bouton ouvre la carte dans le **Marketplace** de votre Home Assistant ; cliquez
+ensuite sur *Installer*, puis rechargez la page :
+
+[![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Elwinmage&repository=reef-colorimeter&category=plugin)
+
+Avant Home Assistant 2026.11, le même bouton ouvre HACS. La carte est un dépôt
+personnalisé : il faut un compte GitHub relié au Marketplace.
+
+Sinon, à la main :
+
+1. Copiez `dist/reef-colorimeter-card.js` dans `config/www/`.
 2. *Paramètres > Tableaux de bord > Ressources* : ajoutez
    `/local/reef-colorimeter-card.js` (module JavaScript).
-3. Ajoutez la carte :
+
+Ajoutez ensuite la carte :
 
 ```yaml
 type: custom:reef-colorimeter-card
@@ -886,6 +897,9 @@ ont la même couleur et affiche le dernier résultat, avec sa tendance et la
 dose qu'une pompe en déduit (*Appliquer* / *Pas maintenant*, voir plus bas).
 Le poste et l'étalonnage restent sur la page du boîtier (il faut dessiner sur
 une photo).
+
+Le bouton ⏻, en haut, met le boîtier en veille après confirmation (paquet
+`sleep` ou `battery`).
 
 ![La dose proposée, sur la carte](../img/card-dose.png)
 

@@ -839,7 +839,7 @@ pulsante A (la pressione della manopola) lo risveglia, non Home Assistant.
 
 **Azioni** (`esphome.<nome>_...`): `measure` (test: un id, `auto`, o vuoto per
 il test selezionato), `timer_start` (test, seconds: 0 = il tempo del test),
-`timer_cancel`, `choose`, `discard`, `send_waiting`, `dose_answer` (advice:
+`timer_cancel`, `choose`, `discard`, `send_waiting`, `power_off`, `dose_answer` (advice:
 l'id di una dose proposta come la dà `get_state`; apply: true per impostarla
 sulla pompa, false per lasciarla in sospeso), `get_state`.
 
@@ -851,7 +851,15 @@ finished / reminder, test, label, name).
 
 ![Card](../img/card-timers.png)
 
-Copiare `lovelace/reef-colorimeter-card.js` in `config/www/`, aggiungere
+Questo pulsante apre la card nel **Marketplace** del vostro Home Assistant; poi
+*Installa*, e ricaricare la pagina:
+
+[![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Elwinmage&repository=reef-colorimeter&category=plugin)
+
+Prima di Home Assistant 2026.11, lo stesso pulsante apre HACS. La card è un
+repository personalizzato: serve un account GitHub collegato al Marketplace.
+
+A mano: copiare `dist/reef-colorimeter-card.js` in `config/www/`, aggiungere
 `/local/reef-colorimeter-card.js` come risorsa della dashboard (modulo
 JavaScript), poi:
 
@@ -867,6 +875,9 @@ colore, e mostra l'ultimo risultato con la sua tendenza e la dose che una
 pompa ne ricava (*Applica* / *Non ora*, vedere sotto). Postazione e
 calibrazione restano sulla pagina dell'apparecchio (bisogna disegnare su una
 foto).
+
+Il pulsante ⏻, in alto, mette il dispositivo a riposo dopo conferma (pacchetto
+`sleep` o `battery`).
 
 ![La dose proposta, sulla card](../img/card-dose.png)
 

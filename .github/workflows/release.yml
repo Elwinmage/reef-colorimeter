@@ -44,7 +44,6 @@ jobs:
           merge-multiple: true
       - name: Printed parts
         run: cd cad/exports && zip -r ../../dist/reef-colorimeter-printed-parts.zip stl step
-      - run: cp lovelace/reef-colorimeter-card.js dist/
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
