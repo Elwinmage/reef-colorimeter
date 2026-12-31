@@ -503,6 +503,32 @@ void ReefColorimeter::power_off(const std::string &reason) {
   this->emit_(e);
 }
 
+void ReefColorimeter::on_shutdown() {
+  if (!this->sleep_sent_)
+    return;  // a restart: the camera is started again at once
+  sensor_t *s = esp_camera_sensor_get();
+  if (s == nullptr)
+    return;
+  int error = -1;
+  switch (s->id.PID) {
+    case OV2640_PID:
+      error = s->set_reg(s, 0x109, 0x10, 0x10);  // sensor bank, COM2: standby
+      break;
+    case OV3660_PID:
+    case OV5640_PID:
+      error = s->set_reg(s, 0x3008, 0xFF, 0x42);  // SYSTEM_CTROL0: power down
+      break;
+    default:
+      break;
+  }
+  // The reset made by esp_camera_init() at the next start wakes it up
+  if (error < 0) {
+    ESP_LOGW(TAG, "The camera (0x%04X) stays on during the sleep", s->id.PID);
+  } else {
+    ESP_LOGI(TAG, "Camera in standby");
+  }
+}
+
 void ReefColorimeter::change_settings_(std::function<void(rc::Settings &)> fn) {
   // Before setup() the saved settings are not read yet: they would be overwritten
   if (this->queue_lock_ == nullptr)

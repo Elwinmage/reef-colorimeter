@@ -180,6 +180,9 @@ class ReefColorimeter : public Component,
   // ----------------------------------------------------------- Component
   void setup() override;
   void loop() override;
+  // Last thing before the deep sleep: the camera has its own supply and no
+  // power-down pin, it would go on drawing 20 to 100 mA
+  void on_shutdown() override;
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::LATE; }
 

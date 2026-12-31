@@ -29,6 +29,9 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Fix: the battery was empty in less than two days of sleep.** The camera was
+  left on: it is now put in standby before the deep sleep (OV2640, OV3660 and
+  OV5640).
 - **The lists stop at their ends with the knob**, in the menu and on the home
   screen, instead of starting again (new inputs `down` and `up`). With buttons
   they still start again: it is the only way back with one or two.
