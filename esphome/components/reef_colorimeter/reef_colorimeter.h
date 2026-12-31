@@ -229,6 +229,9 @@ class ReefColorimeter : public Component,
 #ifdef USE_DISPLAY
   // To call from the lambda of a display: draws the current screen
   void draw(display::Display &it, display::BaseFont *small, display::BaseFont *big);
+  // Something changed since the last draw(): the screen follows the knob at
+  // once instead of waiting for its next periodic update
+  bool needs_redraw() const { return this->drawn_revision_ != this->revision_; }
 #endif
 
   // ----------------------------------------------------------- page relayed by Home Assistant (main loop)
@@ -378,6 +381,7 @@ class ReefColorimeter : public Component,
   std::atomic<uint32_t> light_off_at_{0};  // millis, 0 = no pending switch-off
 
   // Main loop state
+  uint32_t drawn_revision_ = 0;
   std::deque<std::shared_ptr<RelayCall>> relays_;  // latest requests of a relayed page
   colorcore::TimerQueue timers_;
   colorcore::Ui ui_;

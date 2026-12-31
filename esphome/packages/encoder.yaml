@@ -41,6 +41,9 @@ sensor:
         input: true
         pullup: true
     resolution: ${encoder_resolution}
+    # The position itself is not used: saving it would write the flash, and
+    # clicks are lost while the flash is being written
+    restore_mode: ALWAYS_ZERO
     on_clockwise:
       - reef_colorimeter.input: {id: colorimeter, input: next}
     on_anticlockwise:

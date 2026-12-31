@@ -1551,6 +1551,7 @@ void ReefColorimeter::draw_menu_(display::Display &it, display::BaseFont *small,
 }
 
 void ReefColorimeter::draw(display::Display &it, display::BaseFont *small, display::BaseFont *big) {
+  this->drawn_revision_ = this->revision_;
   colorcore::UiScreen s = this->ui_.screen(rc::platform::millis64());
   if (!s.menu.empty()) {
     this->draw_menu_(it, small, s);

@@ -22,6 +22,17 @@ font:
     size: 22
     glyphs: " +-./0123456789:<>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
+# The screen is drawn twice a second, for the timers; and at once when a button
+# or the knob changed something, or the choice would seem to skip clicks.
+interval:
+  - interval: 50ms
+    then:
+      - if:
+          condition:
+            lambda: return id(colorimeter).needs_redraw();
+          then:
+            - component.update: screen
+
 esphome:
   on_shutdown:
     - lambda: id(screen).turn_off();

@@ -29,6 +29,9 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Fix: the knob seemed to skip clicks when turned fast.** The screen was only
+  drawn twice a second: it now follows each click. The position of the knob is no
+  longer saved in the flash, clicks were lost during the writing.
 - **Fix: the device restarted when setting the exposure** with a large white
   zone (or reading any large area): the pixels did not fit in the internal
   memory, they now go to the PSRAM.
