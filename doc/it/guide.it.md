@@ -802,6 +802,9 @@ L'elenco dei test termina con **MENU**; **OK** lo apre. Nel menu:
 
 Si chiude da solo dopo un minuto senza pulsanti.
 
+Con la manopola gli elenchi si fermano alla prima e all'ultima riga; con i
+pulsanti ricominciano.
+
 ![Pagine del menu](../img/screen-menu.png)
 
 ```

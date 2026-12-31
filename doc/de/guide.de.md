@@ -797,6 +797,9 @@ Die Liste der Tests endet mit **MENU**; **OK** öffnet es. Im Menü:
 
 Es schließt sich nach einer Minute ohne Taste von selbst.
 
+Mit dem Drehknopf enden die Listen an der ersten und letzten Zeile; mit Tasten
+beginnen sie von vorn.
+
 ![Seiten des Menüs](../img/screen-menu.png)
 
 ```

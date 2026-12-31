@@ -663,6 +663,10 @@ void ReefColorimeter::input(const std::string &name) {
     this->input(UiInput::kNext);
   } else if (name == "previous") {
     this->input(UiInput::kPrevious);
+  } else if (name == "down") {
+    this->input(UiInput::kNext, true);
+  } else if (name == "up") {
+    this->input(UiInput::kPrevious, true);
   } else if (name == "ok") {
     this->input(UiInput::kOk);
   } else if (name == "timer") {
@@ -674,9 +678,9 @@ void ReefColorimeter::input(const std::string &name) {
   }
 }
 
-void ReefColorimeter::input(UiInput in) {
+void ReefColorimeter::input(UiInput in, bool stop) {
   this->touch_();
-  const UiAction action = this->ui_.input(in, rc::platform::millis64());
+  const UiAction action = this->ui_.input(in, rc::platform::millis64(), stop);
   switch (action.kind) {
     case UiAction::kMeasure:
       this->measure(action.test);

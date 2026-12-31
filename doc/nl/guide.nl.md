@@ -788,6 +788,9 @@ De lijst met tests eindigt met **MENU**; **OK** opent het. In het menu:
 
 Het sluit vanzelf na een minuut zonder knop.
 
+Met de draaiknop stoppen de lijsten bij de eerste en de laatste regel; met
+knoppen beginnen ze opnieuw.
+
 ![Pagina's van het menu](../img/screen-menu.png)
 
 ```

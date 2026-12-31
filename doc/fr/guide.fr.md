@@ -812,6 +812,9 @@ La liste des tests se termine par **MENU** ; **OK** l'ouvre. Dans le menu :
 
 Il se ferme seul après une minute sans bouton.
 
+Avec la molette, les listes s'arrêtent à la première et à la dernière ligne ;
+avec des boutons, elles recommencent.
+
 ![Pages du menu](../img/screen-menu.png)
 
 ```

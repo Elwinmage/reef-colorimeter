@@ -29,6 +29,9 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **The lists stop at their ends with the knob**, in the menu and on the home
+  screen, instead of starting again (new inputs `down` and `up`). With buttons
+  they still start again: it is the only way back with one or two.
 - **Fix: the knob seemed to skip clicks when turned fast.** The screen was only
   drawn twice a second: it now follows each click. The position of the knob is no
   longer saved in the flash, clicks were lost during the writing.

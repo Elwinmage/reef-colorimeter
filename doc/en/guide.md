@@ -755,6 +755,9 @@ The list of tests ends with **MENU**; **OK** opens it. In the menu:
 
 It closes by itself after a minute without a button.
 
+With the knob, the lists stop at the first and the last line; with buttons they
+start again.
+
 ![Pages of the menu](../img/screen-menu.png)
 
 ```

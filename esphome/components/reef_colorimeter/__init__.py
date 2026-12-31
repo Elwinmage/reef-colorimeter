@@ -75,7 +75,8 @@ CONF_SD_CARD = "sd_card"
 CONF_CMD_PIN = "cmd_pin"
 CONF_DATA0_PIN = "data0_pin"
 
-INPUTS = ["next", "previous", "ok", "timer", "back"]
+# down / up: next / previous that stop at the ends of the lists (knob)
+INPUTS = ["next", "previous", "down", "up", "ok", "timer", "back"]
 
 ns = cg.esphome_ns.namespace("reef_colorimeter")
 ReefColorimeter = ns.class_("ReefColorimeter", cg.Component)

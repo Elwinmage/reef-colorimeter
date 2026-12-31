@@ -769,6 +769,9 @@ A lista de testes termina em **MENU**; **OK** abre-o. No menu:
 
 Fecha-se sozinho ao fim de um minuto sem botões.
 
+Com o botão rotativo, as listas param na primeira e na última linha; com botões,
+recomeçam.
+
 ![Páginas do menu](../img/screen-menu.png)
 
 ```

@@ -188,7 +188,7 @@ class ReefColorimeter : public Component,
   // the test selected with the buttons
   void measure(const std::string &test);
   // A button, whatever the wiring: next, previous, ok, timer, back
-  void input(colorcore::UiInput in);
+  void input(colorcore::UiInput in, bool stop = false);
   void input(const std::string &name);
   bool select_test(const std::string &test);
   // Starts the reaction timer of a test ("" = the selected one);

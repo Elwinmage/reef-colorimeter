@@ -131,7 +131,9 @@ class Ui {
   void set_info(const UiInfo &info) { this->info_ = info; }
   const UiInfo &info() const { return this->info_; }
 
-  UiAction input(UiInput in, uint64_t now_ms);
+  // `stop`: the lists stop at their ends (knob); otherwise they start again,
+  // the only way back with one or two buttons
+  UiAction input(UiInput in, uint64_t now_ms, bool stop = false);
 
   // What the firmware tells back
   void on_measure_started();
@@ -205,6 +207,9 @@ class Ui {
   const UiTest *test_(const std::string &id) const;
   std::vector<std::string> choices_() const;
   void move_(int step);
+  // Next position in a list of n lines
+  size_t step_(size_t at, int step, size_t n) const;
+  bool stop_{false};
   std::string label_(const std::string &id) const;
 
   std::vector<UiTest> tests_;

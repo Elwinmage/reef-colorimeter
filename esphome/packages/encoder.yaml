@@ -1,10 +1,10 @@
 # Rotary encoder with push button (EC11, KY-040), instead of the buttons:
-#   turn            next / previous test (the list ends with MENU)
+#   turn            next / previous test (from Auto to MENU, stops at the ends)
 #   press           measure / confirm; on MENU: open the menu
 #   long press      start / stop the reaction timer
 #   hold 3 s        back
 # In the menu:
-#   turn            move
+#   turn            move, stops at the first and the last line
 #   press           open / do
 #   long press      one level up
 #   hold 3 s        leave the menu
@@ -45,9 +45,9 @@ sensor:
     # clicks are lost while the flash is being written
     restore_mode: ALWAYS_ZERO
     on_clockwise:
-      - reef_colorimeter.input: {id: colorimeter, input: next}
+      - reef_colorimeter.input: {id: colorimeter, input: down}
     on_anticlockwise:
-      - reef_colorimeter.input: {id: colorimeter, input: previous}
+      - reef_colorimeter.input: {id: colorimeter, input: up}
 
 binary_sensor:
   - platform: gpio

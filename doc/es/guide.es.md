@@ -780,6 +780,9 @@ La lista de tests termina con **MENU**; **OK** lo abre. En el menú:
 
 Se cierra solo tras un minuto sin pulsar.
 
+Con el mando, las listas se detienen en la primera y la última línea; con
+botones vuelven a empezar.
+
 ![Páginas del menú](../img/screen-menu.png)
 
 ```

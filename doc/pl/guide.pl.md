@@ -770,6 +770,9 @@ Lista testów kończy się pozycją **MENU**; **OK** je otwiera. W menu:
 
 Zamyka się samo po minucie bez naciśnięcia.
 
+Z pokrętłem listy zatrzymują się na pierwszym i ostatnim wierszu; z przyciskami
+zaczynają się od nowa.
+
 ![Strony menu](../img/screen-menu.png)
 
 ```

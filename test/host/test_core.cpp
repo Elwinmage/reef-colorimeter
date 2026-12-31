@@ -1011,4 +1011,32 @@ TEST(relay_path_and_base64) {
   CHECK(b64("\xff\xfe\xfd") == "//79");
 }
 
+TEST(ui_lists_stop_at_their_ends_with_the_knob) {
+  Ui ui;
+  ui.set_menu(true);
+  ui.set_tests(ui_tests());
+  // Home: from Auto to MENU
+  const std::string first = ui.screen(0).header;
+  ui.input(UiInput::kPrevious, 0, true);
+  CHECK(ui.screen(0).header == first);
+  for (int i = 0; i < 30; ++i)
+    ui.input(UiInput::kNext, 0, true);
+  ui.input(UiInput::kOk, 0);
+  CHECK(ui.state() == UiState::kMenu);
+  // Menu
+  const int last = static_cast<int>(ui.screen(0).menu.size()) - 1;
+  CHECK(last > 1);
+  ui.input(UiInput::kPrevious, 0, true);
+  CHECK(ui.screen(0).cursor == 0);
+  for (int i = 0; i < 30; ++i)
+    ui.input(UiInput::kNext, 0, true);
+  CHECK(ui.screen(0).cursor == last);
+  ui.input(UiInput::kPrevious, 0, true);
+  CHECK(ui.screen(0).cursor == last - 1);
+  // Buttons: starts again
+  ui.input(UiInput::kNext, 0);
+  ui.input(UiInput::kNext, 0);
+  CHECK(ui.screen(0).cursor == 0);
+}
+
 int main() { return minitest::run_all(); }

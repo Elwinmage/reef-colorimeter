@@ -67,17 +67,22 @@ bool Ui::select(const std::string &id) {
   return true;
 }
 
+size_t Ui::step_(size_t at, int step, size_t n) const {
+  if (step > 0)
+    return at + 1 < n ? at + 1 : (this->stop_ ? n - 1 : 0);
+  return at > 0 ? at - 1 : (this->stop_ ? 0 : n - 1);
+}
+
 void Ui::move_(int step) {
   const std::vector<std::string> c = this->choices_();
   if (c.empty())
     return;
   const auto it = std::find(c.begin(), c.end(), this->selected_);
-  const int n = static_cast<int>(c.size());
-  const int i = it == c.end() ? 0 : (static_cast<int>(it - c.begin()) + step + n) % n;
-  this->selected_ = c[i];
+  this->selected_ = c[it == c.end() ? 0 : this->step_(it - c.begin(), step, c.size())];
 }
 
-UiAction Ui::input(UiInput in, uint64_t now_ms) {
+UiAction Ui::input(UiInput in, uint64_t now_ms, bool stop) {
+  this->stop_ = stop;
   switch (this->state_) {
     case UiState::kMeasuring:
       return {};  // wait for the result
@@ -691,10 +696,10 @@ UiAction Ui::menu_input_(UiInput in, uint64_t now_ms) {
   level.cursor = std::min(level.cursor, n - 1);
   switch (in) {
     case UiInput::kNext:
-      level.cursor = (level.cursor + 1) % n;
+      level.cursor = this->step_(level.cursor, 1, n);
       return {};
     case UiInput::kPrevious:
-      level.cursor = (level.cursor + n - 1) % n;
+      level.cursor = this->step_(level.cursor, -1, n);
       return {};
     case UiInput::kTimer:  // long press: one level up
       this->menu_.pop_back();
