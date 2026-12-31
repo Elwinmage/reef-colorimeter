@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 548" width="826" height="548" font-family="Verdana, DejaVu Sans, Arial, sans-serif" font-size="11.5">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#5b7083"/></marker></defs>
+<rect width="826" height="548" fill="#ffffff"/>
+<path d="M298 76H183" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="240" y="68" text-anchor="middle" fill="#33475a">press on MENU</text>
+<path d="M182 100H298" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="240" y="116" text-anchor="middle" fill="#33475a">close / 1 min</text>
+<path d="M375 134V227" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="368" y="186" text-anchor="end" fill="#33475a">press</text>
+<path d="M330 134C330 190 180 170 140 228" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="226" y="160" text-anchor="end" fill="#33475a">long press</text>
+<path d="M105 324V417" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="112" y="374" text-anchor="start" fill="#33475a">reaction finished</text>
+<path d="M182 466C250 456 220 300 298 286" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="238" y="462" text-anchor="start" fill="#33475a">press</text>
+<path d="M375 324V417" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M452 262H627" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="550" y="254" text-anchor="middle" fill="#33475a">two tests possible</text>
+<path d="M680 324C660 390 520 370 447 422" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="610" y="386" text-anchor="start" fill="#33475a">press</text>
+<path d="M452 456H627" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="540" y="448" text-anchor="middle" fill="#33475a">press, if a dose is due</text>
+<path d="M452 76H627" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="540" y="68" text-anchor="middle" fill="#33475a">Power off, or idle</text>
+<path d="M628 100H454" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="540" y="116" text-anchor="middle" fill="#33475a">press</text>
+<path d="M424 418C478 380 478 180 425 136" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="472" y="200" text-anchor="start" fill="#33475a">any button</text>
+<path d="M782 466H806V16H375V37" fill="none" stroke="#5b7083" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="705" y="532" text-anchor="middle" fill="#33475a">press: applied, other: left as it is</text>
+<rect x="300" y="40" width="150" height="92" rx="8" fill="#101820" stroke="#1d3b53" stroke-width="3"/>
+<text x="310" y="59" fill="#cfe6f5">TEST 2/4</text>
+<text x="375.0" y="92" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">NO3</text>
+<text x="375.0" y="118" text-anchor="middle" fill="#cfe6f5">Nitrate</text>
+<rect x="30" y="40" width="150" height="92" rx="8" fill="#101820" stroke="#1d3b53" stroke-width="3"/>
+<text x="40" y="59" fill="#cfe6f5">MENU</text>
+<text x="105.0" y="92" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">Measure...</text>
+<rect x="30" y="230" width="150" height="92" rx="8" fill="#101820" stroke="#b45f06" stroke-width="3"/>
+<text x="40" y="249" fill="#cfe6f5">TEST 2/4</text>
+<text x="105.0" y="282" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">NO3</text>
+<text x="105.0" y="308" text-anchor="middle" fill="#cfe6f5">8:12 left</text>
+<rect x="30" y="420" width="150" height="92" rx="8" fill="#101820" stroke="#b45f06" stroke-width="3"/>
+<text x="40" y="439" fill="#cfe6f5">TEST 2/4</text>
+<text x="105.0" y="472" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">NO3</text>
+<text x="105.0" y="498" text-anchor="middle" fill="#cfe6f5">ready: OK to read</text>
+<rect x="300" y="230" width="150" height="92" rx="8" fill="#101820" stroke="#1f6fb2" stroke-width="3"/>
+<text x="310" y="249" fill="#cfe6f5">NO3</text>
+<text x="375.0" y="282" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">...</text>
+<text x="375.0" y="308" text-anchor="middle" fill="#cfe6f5">Measuring</text>
+<rect x="630" y="230" width="150" height="92" rx="8" fill="#101820" stroke="#7a3fa0" stroke-width="3"/>
+<text x="640" y="249" fill="#cfe6f5">WHICH TEST?</text>
+<text x="705.0" y="282" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">NO2</text>
+<text x="705.0" y="308" text-anchor="middle" fill="#cfe6f5">OK = confirm</text>
+<rect x="300" y="420" width="150" height="92" rx="8" fill="#101820" stroke="#1b7f4b" stroke-width="3"/>
+<text x="310" y="439" fill="#cfe6f5">NO3 ok</text>
+<text x="375.0" y="472" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">7.4</text>
+<text x="375.0" y="498" text-anchor="middle" fill="#cfe6f5">ppm sent</text>
+<rect x="630" y="420" width="150" height="92" rx="8" fill="#101820" stroke="#7a3fa0" stroke-width="3"/>
+<text x="640" y="439" fill="#cfe6f5">Doser #1</text>
+<text x="705.0" y="472" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">2.5</text>
+<text x="705.0" y="498" text-anchor="middle" fill="#cfe6f5">OK = apply</text>
+<rect x="630" y="40" width="150" height="92" rx="8" fill="#101820" stroke="#5b7083" stroke-width="3"/>
+<text x="640" y="59" fill="#cfe6f5">SLEEP</text>
+<text x="705.0" y="92" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">zzz</text>
+<text x="705.0" y="118" text-anchor="middle" fill="#cfe6f5">press to wake</text>
+</svg>

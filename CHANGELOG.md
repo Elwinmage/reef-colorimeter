@@ -29,6 +29,8 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Drawings of the menu in the guides**: its pages, and how the screens follow each
+  other (`tools/render_menu_map.py`).
 - **Fix: the battery was empty in less than two days of sleep.** The camera was
   left on: it is now put in standby before the deep sleep (OV2640, OV3660 and
   OV5640).

@@ -767,6 +767,10 @@ LED de estado: apagado, nada que hacer; azul, midiendo; amarillo latiendo, un
 vial está listo; morado latiendo, una pregunta: ¿qué test? o ¿aplicar esta
 dosis?; verde, naranja, rojo: resultado `ok`, `warning`, `error`.
 
+![Sucesión de las pantallas](../img/screen-flow.svg)
+
+*Sucesión de las pantallas (con el mando; para los botones, vea la tabla anterior).*
+
 ### El menú
 
 La lista de tests termina con **MENU**; **OK** lo abre. En el menú:
@@ -782,6 +786,10 @@ Se cierra solo tras un minuto sin pulsar.
 
 Con el mando, las listas se detienen en la primera y la última línea; con
 botones vuelven a empezar.
+
+![Mapa del menú](../img/menu-map.svg)
+
+*Las páginas del menú. En verde: actúa y sale del menú. En naranja: actúa y se queda. En gris: solo informa. `*`: con el paquete `sleep` o `battery`. `< Back` sube un nivel.*
 
 ![Páginas del menú](../img/screen-menu.png)
 

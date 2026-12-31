@@ -789,6 +789,10 @@ LED di stato: spento, niente da fare; blu, misura in corso; giallo pulsante,
 una provetta è pronta; viola pulsante, una domanda: quale test? o applicare
 questa dose?; verde, arancione, rosso: risultato `ok`, `warning`, `error`.
 
+![Successione delle schermate](../img/screen-flow.svg)
+
+*La successione delle schermate (con la manopola; per i pulsanti, vedere la tabella sopra).*
+
 ### Il menu
 
 L'elenco dei test termina con **MENU**; **OK** lo apre. Nel menu:
@@ -804,6 +808,10 @@ Si chiude da solo dopo un minuto senza pulsanti.
 
 Con la manopola gli elenchi si fermano alla prima e all'ultima riga; con i
 pulsanti ricominciano.
+
+![Mappa del menu](../img/menu-map.svg)
+
+*Le pagine del menu. In verde: agisce ed esce dal menu. In arancione: agisce e resta. In grigio: solo visualizzazione. `*`: con il pacchetto `sleep` o `battery`. `< Back` risale di un livello.*
 
 ![Pagine del menu](../img/screen-menu.png)
 

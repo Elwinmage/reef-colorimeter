@@ -775,6 +775,10 @@ Status-led: uit, niets te doen; blauw, meting bezig; geel pulserend, een
 buisje is klaar; paars pulserend, een vraag: welke test? of deze dosis
 toepassen?; groen, oranje, rood: resultaat `ok`, `warning`, `error`.
 
+![Volgorde van de schermen](../img/screen-flow.svg)
+
+*De volgorde van de schermen (met de draaiknop; voor knoppen, zie de tabel hierboven).*
+
 ### Het menu
 
 De lijst met tests eindigt met **MENU**; **OK** opent het. In het menu:
@@ -790,6 +794,10 @@ Het sluit vanzelf na een minuut zonder knop.
 
 Met de draaiknop stoppen de lijsten bij de eerste en de laatste regel; met
 knoppen beginnen ze opnieuw.
+
+![Overzicht van het menu](../img/menu-map.svg)
+
+*De pagina's van het menu. Groen: voert uit en verlaat het menu. Oranje: voert uit en blijft. Grijs: alleen weergave. `*`: met het pakket `sleep` of `battery`. `< Back` gaat een niveau omhoog.*
 
 ![Pagina's van het menu](../img/screen-menu.png)
 

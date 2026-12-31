@@ -799,6 +799,10 @@ Assistant. S'il n'y a rien à répondre (`dose 2.1 confirmed`,
 bouton acquitte le résultat comme avant. Les textes de l'écran sont en
 anglais.
 
+![Enchaînement des écrans](../img/screen-flow.svg)
+
+*L'enchaînement des écrans (avec la molette ; pour les boutons, voir le tableau ci-dessus).*
+
 ### Le menu
 
 La liste des tests se termine par **MENU** ; **OK** l'ouvre. Dans le menu :
@@ -814,6 +818,10 @@ Il se ferme seul après une minute sans bouton.
 
 Avec la molette, les listes s'arrêtent à la première et à la dernière ligne ;
 avec des boutons, elles recommencent.
+
+![Carte du menu](../img/menu-map.svg)
+
+*Les pages du menu. En vert : agit et quitte le menu. En orange : agit et y reste. En gris : simple affichage. `*` : avec le paquet `sleep` ou `battery`. `< Back` remonte d'un niveau.*
 
 ![Pages du menu](../img/screen-menu.png)
 

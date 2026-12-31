@@ -784,6 +784,10 @@ Status-LED: aus, nichts zu tun; blau, Messung läuft; gelb pulsierend, eine
 Küvette ist fertig; violett pulsierend, eine Frage: welcher Test? oder diese
 Dosis anwenden?; grün, orange, rot: Ergebnis `ok`, `warning`, `error`.
 
+![Abfolge der Anzeigen](../img/screen-flow.svg)
+
+*Abfolge der Anzeigen (mit dem Drehknopf; für Tasten siehe die Tabelle oben).*
+
 ### Das Menü
 
 Die Liste der Tests endet mit **MENU**; **OK** öffnet es. Im Menü:
@@ -799,6 +803,10 @@ Es schließt sich nach einer Minute ohne Taste von selbst.
 
 Mit dem Drehknopf enden die Listen an der ersten und letzten Zeile; mit Tasten
 beginnen sie von vorn.
+
+![Übersicht des Menüs](../img/menu-map.svg)
+
+*Die Seiten des Menüs. Grün: führt aus und verlässt das Menü. Orange: führt aus und bleibt. Grau: nur Anzeige. `*`: mit dem Paket `sleep` oder `battery`. `< Back` geht eine Ebene zurück.*
 
 ![Seiten des Menüs](../img/screen-menu.png)
 

@@ -756,6 +756,10 @@ LED de estado: apagado, nada a fazer; azul, a medir; amarelo a pulsar, um
 frasco está pronto; roxo a pulsar, uma pergunta: que teste? ou aplicar esta
 dose?; verde, laranja, vermelho: resultado `ok`, `warning`, `error`.
 
+![Sequência dos ecrãs](../img/screen-flow.svg)
+
+*A sequência dos ecrãs (com o botão rotativo; para os botões, ver a tabela acima).*
+
 ### O menu
 
 A lista de testes termina em **MENU**; **OK** abre-o. No menu:
@@ -771,6 +775,10 @@ Fecha-se sozinho ao fim de um minuto sem botões.
 
 Com o botão rotativo, as listas param na primeira e na última linha; com botões,
 recomeçam.
+
+![Mapa do menu](../img/menu-map.svg)
+
+*As páginas do menu. A verde: atua e sai do menu. A laranja: atua e fica. A cinzento: só informação. `*`: com o pacote `sleep` ou `battery`. `< Back` sobe um nível.*
 
 ![Páginas do menu](../img/screen-menu.png)
 

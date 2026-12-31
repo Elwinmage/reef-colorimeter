@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1006 722" width="1006" height="722" font-family="Verdana, DejaVu Sans, Arial, sans-serif" font-size="11.5">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#5b7083"/></marker></defs>
+<rect width="1006" height="722" fill="#ffffff"/>
+<path d="M174 315C200 315 192 237 218 237" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M378 258C404 258 396 31 422 31" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M378 277C404 277 396 139 422 139" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M378 296C404 296 396 247 422 247" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M378 315C404 315 396 374 422 374" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M378 334C404 334 396 558 422 558" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M582 179C608 179 600 31 626 31" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M582 306C608 306 600 127 626 127" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M582 395C608 395 600 223 626 223" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M582 414C608 414 600 319 626 319" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M582 452C608 452 600 415 626 415" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M582 471C608 471 600 511 626 511" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M582 490C608 490 600 626 626 626" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M786 340C812 340 804 319 830 319" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M786 666C812 666 804 636 830 636" fill="none" stroke="#5b7083" stroke-width="1.4" marker-end="url(#a)"/>
+<rect x="16" y="226" width="158" height="105" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M16 247v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="25" y="241" fill="#fff" font-weight="bold">HOME</text>
+<text x="25" y="262" fill="#1b7f4b" font-weight="bold">AUTO</text>
+<text x="25" y="281" fill="#1b7f4b" font-weight="bold">NO3</text>
+<text x="25" y="300" fill="#1b7f4b" font-weight="bold">...</text>
+<text x="25" y="319" fill="#1d3b53">MENU</text>
+<rect x="220" y="226" width="158" height="143" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M220 247v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="229" y="241" fill="#fff" font-weight="bold">MENU vx.y.z</text>
+<text x="229" y="262" fill="#1d3b53">Measure</text>
+<text x="229" y="281" fill="#1d3b53">Timers</text>
+<text x="229" y="300" fill="#1d3b53">Results</text>
+<text x="229" y="319" fill="#1d3b53">Settings</text>
+<text x="229" y="338" fill="#1d3b53">Power off</text>
+<text x="369" y="338" text-anchor="end" fill="#1d3b53">*</text>
+<text x="229" y="357" fill="#5b7083">&lt; Close</text>
+<rect x="424" y="20" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M424 41v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="433" y="35" fill="#fff" font-weight="bold">MEASURE</text>
+<text x="433" y="56" fill="#1b7f4b" font-weight="bold">Auto</text>
+<text x="573" y="56" text-anchor="end" fill="#1b7f4b">colour</text>
+<text x="433" y="75" fill="#1b7f4b" font-weight="bold">NO3, NO2...</text>
+<text x="433" y="94" fill="#5b7083">&lt; Back</text>
+<rect x="424" y="128" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M424 149v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="433" y="143" fill="#fff" font-weight="bold">TIMERS</text>
+<text x="433" y="164" fill="#b45f06" font-weight="bold">NO3</text>
+<text x="573" y="164" text-anchor="end" fill="#b45f06">4:32</text>
+<text x="433" y="183" fill="#1d3b53">Start...</text>
+<text x="433" y="202" fill="#5b7083">&lt; Back</text>
+<rect x="424" y="236" width="158" height="105" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M424 257v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="433" y="251" fill="#fff" font-weight="bold">RESULTS</text>
+<text x="433" y="272" fill="#b45f06" font-weight="bold">Send waiting</text>
+<text x="573" y="272" text-anchor="end" fill="#b45f06">3</text>
+<text x="433" y="291" fill="#1b7f4b" font-weight="bold">Dose to confirm</text>
+<text x="573" y="291" text-anchor="end" fill="#1b7f4b">1</text>
+<text x="433" y="310" fill="#1d3b53">Last values</text>
+<text x="433" y="329" fill="#5b7083">&lt; Back</text>
+<rect x="424" y="363" width="158" height="162" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M424 384v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="433" y="378" fill="#fff" font-weight="bold">SETTINGS</text>
+<text x="433" y="399" fill="#1d3b53">My tests</text>
+<text x="573" y="399" text-anchor="end" fill="#1d3b53">3/3</text>
+<text x="433" y="418" fill="#1d3b53">Calibration</text>
+<text x="433" y="437" fill="#b45f06" font-weight="bold">Sound</text>
+<text x="573" y="437" text-anchor="end" fill="#b45f06">On</text>
+<text x="433" y="456" fill="#1d3b53">Sleep after</text>
+<text x="573" y="456" text-anchor="end" fill="#1d3b53">5 min *</text>
+<text x="433" y="475" fill="#1d3b53">Network</text>
+<text x="433" y="494" fill="#1d3b53">System</text>
+<text x="433" y="513" fill="#5b7083">&lt; Back</text>
+<rect x="424" y="547" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M424 568v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="433" y="562" fill="#fff" font-weight="bold">POWER OFF?</text>
+<text x="433" y="583" fill="#1d3b53">No</text>
+<text x="433" y="602" fill="#1b7f4b" font-weight="bold">Yes</text>
+<text x="433" y="621" fill="#8a949c">Wake: press</text>
+<rect x="628" y="20" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M628 41v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="637" y="35" fill="#fff" font-weight="bold">START TIMER</text>
+<text x="637" y="56" fill="#1b7f4b" font-weight="bold">NO3</text>
+<text x="777" y="56" text-anchor="end" fill="#1b7f4b">9:00</text>
+<text x="637" y="75" fill="#1b7f4b" font-weight="bold">...</text>
+<text x="637" y="94" fill="#5b7083">&lt; Back</text>
+<rect x="628" y="116" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M628 137v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="637" y="131" fill="#fff" font-weight="bold">LAST VALUES</text>
+<text x="637" y="152" fill="#8a949c">NO3</text>
+<text x="777" y="152" text-anchor="end" fill="#8a949c">7.4 2d</text>
+<text x="637" y="171" fill="#8a949c">...</text>
+<text x="637" y="190" fill="#5b7083">&lt; Back</text>
+<rect x="628" y="212" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M628 233v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="637" y="227" fill="#fff" font-weight="bold">MY TESTS</text>
+<text x="637" y="248" fill="#b45f06" font-weight="bold">NO3</text>
+<text x="777" y="248" text-anchor="end" fill="#b45f06">[x]</text>
+<text x="637" y="267" fill="#b45f06" font-weight="bold">...</text>
+<text x="637" y="286" fill="#5b7083">&lt; Back</text>
+<rect x="628" y="308" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M628 329v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="637" y="323" fill="#fff" font-weight="bold">CALIBRATION</text>
+<text x="637" y="344" fill="#1d3b53">NO3</text>
+<text x="777" y="344" text-anchor="end" fill="#1d3b53">2mo</text>
+<text x="637" y="363" fill="#1d3b53">...</text>
+<text x="637" y="382" fill="#5b7083">&lt; Back</text>
+<rect x="628" y="404" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M628 425v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="637" y="419" fill="#fff" font-weight="bold">SLEEP AFTER</text>
+<text x="637" y="440" fill="#b45f06" font-weight="bold">Never</text>
+<text x="637" y="459" fill="#b45f06" font-weight="bold">1 min ... 1 h</text>
+<text x="637" y="478" fill="#5b7083">&lt; Back</text>
+<rect x="628" y="500" width="158" height="105" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M628 521v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="637" y="515" fill="#fff" font-weight="bold">NETWORK</text>
+<text x="637" y="536" fill="#8a949c">IP</text>
+<text x="637" y="555" fill="#8a949c">Wi-Fi</text>
+<text x="637" y="574" fill="#8a949c">Home Assistant</text>
+<text x="637" y="593" fill="#5b7083">&lt; Back</text>
+<rect x="628" y="615" width="158" height="86" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M628 636v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="637" y="630" fill="#fff" font-weight="bold">SYSTEM</text>
+<text x="637" y="651" fill="#8a949c">Version</text>
+<text x="637" y="670" fill="#1d3b53">Restart</text>
+<text x="637" y="689" fill="#5b7083">&lt; Back</text>
+<rect x="832" y="308" width="158" height="48" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M832 329v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="841" y="323" fill="#fff" font-weight="bold">CALIBRATE</text>
+<text x="841" y="344" fill="#8a949c">on 192.168...</text>
+<rect x="832" y="625" width="158" height="67" rx="6" fill="#f4f8fb" stroke="#1d3b53"/>
+<path d="M832 646v-15a6 6 0 0 1 6-6h146a6 6 0 0 1 6 6v15z" fill="#1d3b53"/>
+<text x="841" y="640" fill="#fff" font-weight="bold">RESTART?</text>
+<text x="841" y="661" fill="#1d3b53">No</text>
+<text x="841" y="680" fill="#1b7f4b" font-weight="bold">Yes</text>
+</svg>

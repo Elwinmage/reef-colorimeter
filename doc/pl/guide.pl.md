@@ -757,6 +757,10 @@ Dioda stanu: wyłączona, nic do zrobienia; niebieska, pomiar; pulsująca
 zastosować tę dawkę?; zielona, pomarańczowa, czerwona: wynik `ok`, `warning`,
 `error`.
 
+![Kolejność ekranów](../img/screen-flow.svg)
+
+*Kolejność ekranów (z pokrętłem; dla przycisków zobacz tabelę powyżej).*
+
 ### Menu
 
 Lista testów kończy się pozycją **MENU**; **OK** je otwiera. W menu:
@@ -772,6 +776,10 @@ Zamyka się samo po minucie bez naciśnięcia.
 
 Z pokrętłem listy zatrzymują się na pierwszym i ostatnim wierszu; z przyciskami
 zaczynają się od nowa.
+
+![Mapa menu](../img/menu-map.svg)
+
+*Strony menu. Zielony: wykonuje i wychodzi z menu. Pomarańczowy: wykonuje i zostaje. Szary: tylko informacja. `*`: z pakietem `sleep` lub `battery`. `< Back` wraca o poziom wyżej.*
 
 ![Strony menu](../img/screen-menu.png)
 

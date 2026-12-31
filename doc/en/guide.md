@@ -742,6 +742,10 @@ State LED: off, nothing to do; blue, measuring; pulsing yellow, a vial is
 ready; pulsing purple, a question: which test? or apply this dose?; green,
 orange, red: result `ok`, `warning`, `error`.
 
+![How the screens follow each other](../img/screen-flow.svg)
+
+*How the screens follow each other (with the knob; see the table above for buttons).*
+
 ### The menu
 
 The list of tests ends with **MENU**; **OK** opens it. In the menu:
@@ -757,6 +761,10 @@ It closes by itself after a minute without a button.
 
 With the knob, the lists stop at the first and the last line; with buttons they
 start again.
+
+![Map of the menu](../img/menu-map.svg)
+
+*Pages of the menu. Green: does it and leaves the menu. Orange: does it and stays. Grey: only shown. `*`: with the `sleep` or `battery` package. `< Back` goes up one level.*
 
 ![Pages of the menu](../img/screen-menu.png)
 
