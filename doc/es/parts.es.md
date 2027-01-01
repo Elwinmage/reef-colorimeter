@@ -59,7 +59,7 @@ Todas de 1/4 W, cuerpo de 6,3 mm. Sin sentido de montaje.
 | Cant. | Componente | Marca | A saber |
 |:---:|---|---|---|
 | **1** | **Codificador EC11** con pulsador, vertical, eje de 20 mm | `KNOB` |  |
-| **1** | **Botón** para eje de 6 mm | `KNOB` | 16 mm de diámetro como máximo |
+| **1** | **Capuchón del mando**, se encaja en el eje del codificador (6 mm) | `KNOB` | **a menudo incluido con el codificador**; misma forma de eje (en D o estriado), 16 mm de diámetro como máximo |
 | **1** | **Zumbador magnético pasivo** 12 x 8,5 mm, 16 Ω | `BZ1` | patas a 7,6 mm (algunos tienen 6,5 mm) |
 | **2** | **Conector JST PH**, 2 pines, acodado (S2B-PH-K) | `BATTERY` `LED STRIP` | batería y luz; con un conector con cables para la tira |
 | **1** | **Tira hembra 1 x 4**, 2,54 mm, 8,5 mm de alto | `SCREEN` | para la pantalla |

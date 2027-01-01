@@ -1442,22 +1442,21 @@ PART_COLOURS = {
 
 def style_for_gui(doc, parts):
     """Only the final parts are shown; the primitives and booleans they are
-    built from stay hidden in the tree. Needs the FreeCAD window: a file saved
-    by freecadcmd has no display data at all."""
-    if not App.GuiUp:
-        return
+    built from stay hidden in the tree. Without the FreeCAD window (freecadcmd)
+    only what is shown is saved: no colours."""
     finals = {obj.Name for obj in parts.values()} | set(REFERENCE)
     for obj in doc.Objects:
-        vo = getattr(obj, "ViewObject", None)
-        if vo is None:
-            continue
-        if obj.Name in finals:
-            vo.Visibility = obj.Name not in ("PlateRedSea", "PlateColombo")
+        if obj.Name != "Params":
+            obj.Visibility = obj.Name in finals and obj.Name not in ("PlateRedSea", "PlateColombo")
+        vo = getattr(obj, "ViewObject", None) if App.GuiUp else None
+        if vo is not None and obj.Name in finals:
             vo.ShapeColor = PART_COLOURS.get(obj.Name, (0.8, 0.8, 0.8))
             if obj.Name == "Diffuser":
                 vo.Transparency = 50
-        elif obj.Name != "Params":
-            vo.Visibility = False
+            elif obj.Name in ("TopDeck", "TopPanel") and doc.getObject("RefPcb"):
+                vo.Transparency = 70        # to see the main board through its cover
+    if not App.GuiUp:
+        return
     import FreeCADGui as Gui
 
     Gui.SendMsgToActiveView("ViewFit")

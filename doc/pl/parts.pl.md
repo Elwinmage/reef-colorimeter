@@ -59,7 +59,7 @@ Wszystkie 1/4 W, korpus 6,3 mm. Kierunek dowolny.
 | Szt. | Element | Oznaczenie | Uwagi |
 |:---:|---|---|---|
 | **1** | **Enkoder EC11** z przyciskiem, pionowy, oś 20 mm | `KNOB` |  |
-| **1** | **Gałka** na oś 6 mm | `KNOB` | średnica najwyżej 16 mm |
+| **1** | **Nasadka pokrętła**, wciskana na oś enkodera (6 mm) | `KNOB` | **często w zestawie z enkoderem**; ten sam kształt osi (D lub radełkowana), średnica najwyżej 16 mm |
 | **1** | **Pasywny brzęczyk magnetyczny** 12 x 8,5 mm, 16 Ω | `BZ1` | rozstaw nóżek 7,6 mm (niektóre mają 6,5 mm) |
 | **2** | **Złącze JST PH**, 2 piny, kątowe (S2B-PH-K) | `BATTERY` `LED STRIP` | akumulator i światło; do tego wtyczka z przewodami do taśmy |
 | **1** | **Gniazdo 1 x 4**, 2,54 mm, wysokość 8,5 mm | `SCREEN` | do ekranu |

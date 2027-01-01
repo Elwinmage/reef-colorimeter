@@ -59,7 +59,7 @@ Toutes en 1/4 W, corps de 6,3 mm. Pas de sens de montage.
 | Qté | Composant | Repère | À savoir |
 |:---:|---|---|---|
 | **1** | **Encodeur EC11** à poussoir, vertical, axe de 20 mm | `KNOB` |  |
-| **1** | **Bouton** pour axe de 6 mm | `KNOB` | 16 mm de diamètre au plus |
+| **1** | **Capuchon de molette**, à enfoncer sur l'axe de l'encodeur (6 mm) | `KNOB` | **souvent fourni avec l'encodeur** ; même forme d'axe (en D ou cranté), 16 mm de diamètre au plus |
 | **1** | **Buzzer magnétique passif** 12 x 8,5 mm, 16 Ω | `BZ1` | pattes espacées de 7,6 mm (certains ont 6,5 mm) |
 | **2** | **Connecteur JST PH**, 2 broches, coudé (S2B-PH-K) | `BATTERY` `LED STRIP` | accu et éclairage ; avec une prise câblée pour le ruban |
 | **1** | **Barrette femelle 1 x 4**, 2,54 mm, haute de 8,5 mm | `SCREEN` | pour l'écran |

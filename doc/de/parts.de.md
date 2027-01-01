@@ -59,7 +59,7 @@ Alle 1/4 W, Körper 6,3 mm lang. Keine Einbaurichtung.
 | Anz. | Bauteil | Kennung | Hinweis |
 |:---:|---|---|---|
 | **1** | **Drehgeber EC11** mit Taster, stehend, Achse 20 mm | `KNOB` |  |
-| **1** | **Knopf** für 6-mm-Achse | `KNOB` | höchstens 16 mm Durchmesser |
+| **1** | **Drehknopf-Kappe**, wird auf die Achse des Drehgebers gesteckt (6 mm) | `KNOB` | **oft beim Drehgeber dabei**; gleiche Achsform (D oder gerändelt), höchstens 16 mm Durchmesser |
 | **1** | **Passiver magnetischer Summer** 12 x 8,5 mm, 16 Ω | `BZ1` | Stiftabstand 7,6 mm (manche haben 6,5 mm) |
 | **2** | **JST-PH-Buchse**, 2-polig, gewinkelt (S2B-PH-K) | `BATTERY` `LED STRIP` | Akku und Licht; dazu ein Stecker mit Kabel für den Streifen |
 | **1** | **Buchsenleiste 1 x 4**, 2,54 mm, 8,5 mm hoch | `SCREEN` | für das Display |

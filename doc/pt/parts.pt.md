@@ -59,7 +59,7 @@ Todas de 1/4 W, corpo de 6,3 mm. Sem sentido de montagem.
 | Qtd. | Componente | Marca | A saber |
 |:---:|---|---|---|
 | **1** | **Codificador EC11** com botão, vertical, eixo de 20 mm | `KNOB` |  |
-| **1** | **Botão** para eixo de 6 mm | `KNOB` | 16 mm de diâmetro no máximo |
+| **1** | **Capa do botão rotativo**, encaixa no eixo do codificador (6 mm) | `KNOB` | **muitas vezes fornecida com o codificador**; mesma forma de eixo (em D ou estriado), 16 mm de diâmetro no máximo |
 | **1** | **Besouro magnético passivo** 12 x 8,5 mm, 16 Ω | `BZ1` | pernas a 7,6 mm (alguns têm 6,5 mm) |
 | **2** | **Conector JST PH**, 2 pinos, em ângulo (S2B-PH-K) | `BATTERY` `LED STRIP` | bateria e luz; com uma ficha com fios para a fita |
 | **1** | **Barra fêmea 1 x 4**, 2,54 mm, 8,5 mm de altura | `SCREEN` | para o ecrã |

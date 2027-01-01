@@ -2,6 +2,9 @@
 
 ## 0.4.0 - not released
 
+- **FreeCAD model with the main board in place**:
+  `cad/reef_colorimeter_chamber_main_board.FCStd` (`deck_power` = 2).
+
 - **Parts list of the main board in the 8 languages** (`doc/*/parts*.md`), by
   family, linked from the READMEs and the guides. Made by `pcb/parts_list.py`,
   which stops if it differs from the list of the board.

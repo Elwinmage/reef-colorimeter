@@ -59,7 +59,7 @@ Allemaal 1/4 W, behuizing van 6,3 mm. Geen montagerichting.
 | Aantal | Onderdeel | Merkteken | Goed om te weten |
 |:---:|---|---|---|
 | **1** | **Encoder EC11** met drukknop, staand, as van 20 mm | `KNOB` |  |
-| **1** | **Knop** voor een as van 6 mm | `KNOB` | hoogstens 16 mm doorsnede |
+| **1** | **Dop van de draaiknop**, wordt op de as van de encoder gedrukt (6 mm) | `KNOB` | **vaak bij de encoder geleverd**; zelfde asvorm (D of gekarteld), hoogstens 16 mm doorsnede |
 | **1** | **Passieve magnetische zoemer** 12 x 8,5 mm, 16 Ω | `BZ1` | pootjes 7,6 mm uit elkaar (sommige hebben 6,5 mm) |
 | **2** | **JST PH-connector**, 2 pinnen, haaks (S2B-PH-K) | `BATTERY` `LED STRIP` | accu en licht; met een stekker met draden voor de strip |
 | **1** | **Vrouwelijke header 1 x 4**, 2,54 mm, 8,5 mm hoog | `SCREEN` | voor het scherm |

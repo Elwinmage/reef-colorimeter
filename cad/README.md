@@ -43,6 +43,7 @@ cad/
   generate_chamber.py            builds the model, saves the .FCStd and exports STEP/STL
   validate_chamber.py            geometry, motion, overhang and parametric checks
   reef_colorimeter_chamber.FCStd editable model (spreadsheet "Params" drives everything)
+  reef_colorimeter_chamber_main_board.FCStd  the same with the main board of pcb/ (deck_power = 2)
   exports/stl/                   STL, one per part, already in print orientation
   exports/step/                  STEP, one per part (assembled orientation) + assembly.step
   exports/stl/panels/            the twenty control panels (each screen, 0 to 3 buttons or the knob)
@@ -302,6 +303,15 @@ outer sizes do not fit it. The parts that change are written to
 ```
 CHAMBER_OUT=/tmp/power CHAMBER_PARAMS="deck_power=2" freecadcmd cad/generate_chamber.py
 ```
+
+The model is ready in `reef_colorimeter_chamber_main_board.FCStd` (the
+`reef_colorimeter_chamber.FCStd` made by this command). In its tree, `RefPcb` is
+the board (a reference shape, not to print), `PcbSocle` the part it is screwed
+on, `TopDeck` and `TopPanel` its cover (select them, then
+the space bar hides them). Changing the cell
+`deck_power` in the other file is not enough: the script adds these parts.
+
+![The model in FreeCAD, with the cover and without](../doc/img/power-board-freecad.png)
 
 ![The main board in the case](../doc/img/power-board-case.png)
 

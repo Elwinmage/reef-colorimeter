@@ -59,7 +59,7 @@ Tutte da 1/4 W, corpo di 6,3 mm. Nessun verso di montaggio.
 | Qtà | Componente | Sigla | Da sapere |
 |:---:|---|---|---|
 | **1** | **Encoder EC11** con pulsante, verticale, albero da 20 mm | `KNOB` |  |
-| **1** | **Manopola** per albero da 6 mm | `KNOB` | diametro massimo 16 mm |
+| **1** | **Cappuccio della manopola**, da infilare sull'albero dell'encoder (6 mm) | `KNOB` | **spesso fornito con l'encoder**; stessa forma dell'albero (a D o zigrinato), diametro massimo 16 mm |
 | **1** | **Cicalino magnetico passivo** 12 x 8,5 mm, 16 Ω | `BZ1` | piedini a 7,6 mm (alcuni hanno 6,5 mm) |
 | **2** | **Connettore JST PH**, 2 pin, ad angolo (S2B-PH-K) | `BATTERY` `LED STRIP` | batteria e luce; con una spina cablata per la striscia |
 | **1** | **Strip femmina 1 x 4**, 2,54 mm, alta 8,5 mm | `SCREEN` | per lo schermo |

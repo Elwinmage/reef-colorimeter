@@ -59,7 +59,7 @@ All 1/4 W, body 6.3 mm long. No direction.
 | Qty | Part | Mark | To know |
 |:---:|---|---|---|
 | **1** | **EC11 encoder** with push button, vertical, 20 mm shaft | `KNOB` |  |
-| **1** | **Knob** for a 6 mm shaft | `KNOB` | 16 mm wide at most |
+| **1** | **Knob cap**, pushed on the shaft of the encoder (6 mm) | `KNOB` | **often supplied with the encoder**; same shaft shape (D or splined), 16 mm wide at most |
 | **1** | **Passive magnetic buzzer** 12 x 8.5 mm, 16 Ω | `BZ1` | pins 7.6 mm apart (some have 6.5 mm) |
 | **2** | **JST PH connector**, 2 pins, right angle (S2B-PH-K) | `BATTERY` `LED STRIP` | battery and light; with a wired plug for the strip |
 | **1** | **Female header 1 x 4**, 2.54 mm, 8.5 mm high | `SCREEN` | for the screen |
