@@ -459,28 +459,26 @@ potrzebują wtedy tranzystora.
 16 omów: potrzebuje tranzystora (S8050 lub 2N2222, 1 kΩ w bazie, dioda 1N4148
 równolegle do brzęczyka), a nie bezpośrednio pinu.
 
-**Płytka zasilania** (`deck_power` = 2) zastępuje ładowarkę, przetwornicę,
-przekaźnik, tranzystor brzęczyka i korytko kablowe jedną płytką, razem z
-brzęczykiem (przylutowanym na niej, pod otworami dźwiękowymi pokładu), w
-[`pcb/`](../../pcb/README.md), wyłącznie elementy przewlekane (lutowane
-lutownicą): ładowarka i przetwornica pozostają modułami TP4056 USB-C i
-MT3608, położonymi na płytce i połączonymi krótkimi przewodami. Wpina się na
-piny płytki kamery przez dwa rzędy listew żeńskich i przykręca na czterech
-słupkach (`17`) przyklejonych wokół uchwytu płytki. Żadnych przewodów między
-nią a ESP: dochodzą do niej tylko gniazdo panelowe, akumulator, taśma LED,
-brzęczyk i panel. Akumulator lutuje się na B+ B− modułu ładowarki, który musi
-być wersją z zabezpieczeniem i 6 polami lutowniczymi; ustawić przetwornicę na
-5,1 V przed jej podłączeniem.
+**Płytka główna** (`deck_power` = 2) mieści wszystko na jednej płytce
+100 x 100 mm, w [`pcb/`](../../pcb/README.md): ładowarkę, przetwornicę,
+odcinanie zasilania (po wyłączeniu prawie nic nie pobiera), światło, brzęczyk,
+a także ekran i pokrętło, tuż pod panelem. Wszystko lutuje się lutownicą;
+ładowarka i przetwornica pozostają modułami USB-C TP4056 i MT3608,
+przylutowanymi na pinach. Płytkę kamery wpina się od spodu, a całość przykręca
+na sześciu słupkach (`17`). Przewodami łączy się tylko akumulator i taśmę LED,
+każde na swoim złączu. Ustawić przetwornicę na 5,2 V przed przylutowaniem i
+sprawdzić biegunowość wtyczki akumulatora.
 
-![Płytka zasilania na swoim cokole](../img/power-board-socle.png)
+![Płytka główna w obudowie](../img/power-board-case.png)
 
-*1 słupki cokołu, 2 płytka zasilania, 3 panelowe gniazdo USB-C, 4 akumulator.*
-
-Części tej wersji (`07`, `09`, `11`, `13`, `17`) są w
-`cad/exports/power-board/`: kapelusz nie ma tych samych wygrawerowanych
-obrysów, koszyk akumulatora nie ma już gniazda ładowarki, a górny pokład nie
-ma pierścienia brzęczyka: jego otwory dźwiękowe są nad brzęczykiem płytki.
-Płytka nie ma jeszcze poprowadzonych ścieżek: zobacz
+Firmware: `main-board` zastępuje `battery`, `sleep`, `power-latch` i `light`
+(usunąć je, a także `light-relay`). Poziom akumulatora widać w prawym górnym rogu
+ekranu, w *Settings > System*, w Home Assistant i na karcie; z `led-rgb` dioda
+pokazuje go przy starcie (zielony, pomarańczowy, czerwony, biały na USB), a potem
+miga na czerwono, gdy jest prawie pusty. To wartość szacunkowa. Wydrukować `09`, `10`, `11` i `17` z
+`cad/exports/power-board/`; wydrukowany już kapelusz może zostać, różnią się
+tylko jego wygrawerowane znaczniki. Pliki Gerber i lista elementów są gotowe,
+ale żadna płytka nie została jeszcze wykonana: zobacz
 [`pcb/README.md`](../../pcb/README.md).
 
 **Z XIAO** żadnego modułu: płytka ma własną ładowarkę. Akumulator lutuje się
@@ -820,6 +818,9 @@ robi. Uśpione urządzenie nie jest w sieci: budzi je tylko przycisk A
 Są tam też dwa ustawienia pakietu `sleep`: *Automatic sleep* (wyłączone:
 urządzenie zasypia tylko na żądanie) i *Sleep after*, od 1 do 120 minut bez
 aktywności. Zgadzają się z menu i stroną.
+
+Czujnik *Status* przechodzi na `sleeping` tuż przed uśpieniem i zachowuje tę
+wartość do przebudzenia; urządzenie, które znika bez uśpienia (brak zasilania), staje się *niedostępne*.
 
 **Akcje** (`esphome.<nazwa>_...`): `measure` (test: identyfikator, `auto` lub
 puste dla wybranego testu), `timer_start` (test, seconds: 0 = czas testu),

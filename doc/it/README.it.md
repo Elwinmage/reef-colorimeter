@@ -62,6 +62,18 @@ inglese, anche [in francese](../img/video-fr.webp).
 > per le due schede e la sua logica è provata su computer con una camera
 > simulata; nessun pezzo è ancora stato stampato. Vedere i limiti nella guida.
 
+## La scheda principale
+
+![La scheda principale](../img/main-board-3d.webp)
+
+[**Vista 3D da ruotare**](../3d/main-board.html): scaricare questa pagina e aprirla in un browser; funziona senza rete (viste da sopra e da sotto, esplosa, nella scatola).
+
+Tutto su un'unica scheda: la scheda della fotocamera si innesta da sotto; schermo, manopola, caricatore ed elevatore stanno sopra. I file Gerber, l'elenco dei componenti e i pezzi da stampare sono in [`pcb/`](../../pcb/README.md) e `cad/exports/power-board/`. Nessuna scheda è ancora stata prodotta.
+
+| | |
+|---|---|
+| ![case](../img/power-board-case.png) | ![below](../img/power-board-3d-below.png) |
+
 ## Guida
 
 **[La guida](guide.it.md)**: il montaggio minimo (la camera, una scheda con
@@ -172,7 +184,7 @@ esphome/       il firmware
   builds/      le immagini pronte delle versioni
   reef-colorimeter.yaml          configurazione da copiare e adattare
 dist/          la card di Home Assistant
-pcb/           scheda di alimentazione (caricatore, 5 V, luce, cicalino) che si innesta sulla scheda della fotocamera: progetto KiCad per EasyEDA, non ancora sbrogliato (pcb/README.md)
+pcb/           scheda principale (scheda della fotocamera, schermo, manopola, caricatore, 5 V, interruzione, luce, cicalino): progetto KiCad, file Gerber, elenco dei componenti (pcb/README.md)
 homeassistant/ blueprint: annunciare quale provetta è pronta
 doc/           la guida in otto lingue (doc/<lingua>/), le sue immagini e il video (doc/img)
 test/          test su computer (camera simulata) e test nel browser della pagina e della card

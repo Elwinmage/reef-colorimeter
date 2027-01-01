@@ -209,6 +209,36 @@ try:
         pg.wait_for_timeout(1200)
         check("older firmware: no window offered", card.locator("[data-page]").count() == 0 and card.locator(".head a").count() == 1)
 
+        # The status entity tells that the device sleeps: nothing is asked meanwhile
+        def status(value):
+            pg.evaluate("""(v) => {
+                window.hass = { ...window.hass, states: { "sensor.reef_colorimeter_status": { state: v } } };
+                card.hass = window.hass;
+            }""", value)
+            pg.wait_for_timeout(700)
+
+        pg.goto(url + "&found=1")
+        pg.wait_for_timeout(1000)
+        status("idle")
+        for value, words in (("sleeping", "asleep"), ("unavailable", "the device does no")):
+            status(value)
+            asked = pg.evaluate("asked.length")
+            pg.wait_for_timeout(6500)
+            check(f"{value}: said at once, the device is left alone", words in text_of().lower()
+                  and card.locator("button").count() == 0 and pg.evaluate("asked.length") == asked)
+            status("idle")
+            check(f"back from {value}: at once", card.locator("#go").count() == 1)
+
+        check("no level while the cell is not measured", card.locator(".battery").count() == 0)
+        for state, text, icon, low in (({"battery": 78}, "78 %", "mdi:battery-80", 0), ({"battery": 9}, "9 %", "mdi:battery-10", 1),
+                                       ({"usb": True}, "", "mdi:power-plug", 0)):
+            post("/mock/set", state)
+            pg.evaluate("card._refresh()")
+            pg.wait_for_timeout(900)
+            check(f"level of the cell: {state}", card.locator(".battery").inner_text().strip() == text
+                  and card.locator(".battery ha-icon").get_attribute("icon") == icon and card.locator(".battery.low").count() == low)
+        post("/mock/set", {"battery": None, "usb": False})
+
         pg.goto(url + "&found=2")
         pg.wait_for_timeout(1200)
         check("two colorimeters: a list with their names", card.locator("#device option").all_inner_texts() == ["Second one", "Colorimètre du salon"])

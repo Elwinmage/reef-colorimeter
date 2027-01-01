@@ -403,26 +403,3 @@ if "BoostTray" in meshes:
     label(persp, at((rx, (by + P["relay_y0"]) / 2, z + 6)), 6, (110, 40))
     persp.save(os.path.join(outdir, "power-modules.png"))
     print("wrote power-modules")
-
-
-# The power board of pcb/ (a model generated with deck_power = 2). Left: the socle
-# alone on the lid, around the board holder; right: the camera board, the power
-# board plugged on its pins and screwed on the posts. 1 = posts, 2 = power board,
-# 3 = USB-C socket, 4 = battery.
-if "PcbSocle" in meshes:
-    z = P["lens_z"]
-    centre = (P["outer_x"] / 2 - 4, P["outer_y"] / 2 + 6, z + 8)
-    base = ["Hat", "BoardHolder", "BatteryTray", "BoardClamp", "RefBoard", "battery", "UsbMount", "RefUsbC"]
-    alone, at = render(base + ["PcbSocle"], (40, -66), window=(centre, 150), size=half)
-    for k, (x, y) in enumerate(((P["pcb_hx0"], P["pcb_hy0"]), (P["pcb_hx1"], P["pcb_hy0"]))):
-        label(alone, at((x, y, P["pcbb_z"] - 4)), 1, ((-70, 70), (60, 70))[k])
-    label(alone, at((P["usbc_x"], P["outer_y"], P["usbz"])), 3, (-70, -60))
-    label(alone, at((P["tray_x0"] + 18, P["tray_y0"] + 25, z + 10)), 4, (-60, 80))
-    mounted, at = render(base + ["PcbSocle", "RefPcb"], (40, -66), window=(centre, 150), size=half)
-    label(mounted, at((P["pcb_x0"] + P["pcb_w"] / 2, P["pcb_y0"] + P["pcb_l"] / 2, P["pcbb_z"] + 1.6)), 2, (70, 90))
-    sheet = Image.new("RGB", (W, H), (255, 255, 255))
-    sheet.paste(alone, (0, 0))
-    sheet.paste(mounted, (W // 2, 0))
-    ImageDraw.Draw(sheet).line([(W // 2, 20), (W // 2, H - 20)], fill=(190, 190, 190), width=2)
-    sheet.save(os.path.join(outdir, "power-board-socle.png"))
-    print("wrote power-board-socle")

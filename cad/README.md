@@ -46,7 +46,7 @@ cad/
   exports/stl/                   STL, one per part, already in print orientation
   exports/step/                  STEP, one per part (assembled orientation) + assembly.step
   exports/stl/panels/            the twenty control panels (each screen, 0 to 3 buttons or the knob)
-  exports/power-board/           the parts that differ with the power board of pcb/ (deck_power = 2)
+  exports/power-board/           the parts that differ with the main board of pcb/ (deck_power = 2)
 doc/img/sections_default.png    cross-sections, closed and with the sled pulled out
 doc/img/joints_default.png      close-up of the three sliding joints
 doc/img/top-deck-*.png          the top deck, assembled, exploded and seen from inside
@@ -74,7 +74,7 @@ doc/img/board-holder*.png       the board holder: alone, with the board and its 
 | `14_boost_tray` | any | frame of the 5 V step-up board (MT3608, 30 x 17.5 mm), glued on the lid in front of the camera board |
 | `15_relay_mount` | any | posts of the relay board of the light, a peg in each of its holes, glued on the lid right of the camera board |
 | `16_cable_duct` | any | open channel with retaining tabs, from the charger to the step-up and the relay, glued on the lid |
-| `17_pcb_socle` | any | only with the power board of `pcb/` (`deck_power` = 2, in `exports/power-board/`): four posts and their rails, glued around the board holder |
+| `17_pcb_socle` | any | only with the main board of `pcb/` (`deck_power` = 2, in `exports/power-board/`): six posts and their rails, glued around the board holder, and the wall that closes the back under the charging port |
 
 Stack: hood on the table, diffuser sheet on the hood, hat on top (its rib goes into the
 groove of the hood, the sheet sits in a seat of the hat), board holder glued on the lid.
@@ -288,19 +288,22 @@ part of its own, glued on the lid inside an engraved outline:
   plenum, behind the screw terminal of the relay; `led_cable` = 0 keeps the
   old hole in the back wall of the hat.
 
-With `deck_power` = 2 the power board of [`../pcb/`](../pcb/README.md) takes
-the place of the charger, the step-up, the relay and the duct: it plugs on the
-pins of the camera board and is screwed on four posts (`17_pcb_socle`). Its
-outline, holes and buzzer (`pcb_bz_x`, `pcb_bz_y`: the sound holes of the deck
-are above it, and the deck has no buzzer ring) are the `pcb_*` cells, the height of its female headers
-`hdr_h`; keep them in step with `pcb/generate_pcb.py`. The parts that change
-are written to `exports/power-board/` with:
+With `deck_power` = 2 the main board of [`../pcb/`](../pcb/README.md) takes the
+place of the charger, the step-up, the relay and the duct, and carries the
+screen and the knob: it plugs on the pins of the camera board and is screwed on
+six posts (`17_pcb_socle`). The panel is then a plain plate with a window and
+two holes; the deck has a notch for the charging port, filled below it by a wall
+of the socle, and no buzzer ring. Everything that depends on the board is in the
+`pcb_*` cells, the height of its female headers in `hdr_h`; keep them in step
+with `pcb/generate_pcb.py`. The board is made for the default chamber: other
+outer sizes do not fit it. The parts that change are written to
+`exports/power-board/` with:
 
 ```
 CHAMBER_OUT=/tmp/power CHAMBER_PARAMS="deck_power=2" freecadcmd cad/generate_chamber.py
 ```
 
-![The power board on its socle](../doc/img/power-board-socle.png)
+![The main board in the case](../doc/img/power-board-case.png)
 
 What the deck carries is chosen with ten options, read **when the script is
 run** like `sled_switch` (they add or remove features, a recompute is not
@@ -314,7 +317,7 @@ enough):
 | `deck_leds` | 0, 1 or 3 holes of 5 mm | 1 |
 | `deck_sound` | 0 none, 1 buzzer (12 mm), 2 speaker (28 mm) | 1 |
 | `deck_battery` | 0 none, 1 = battery tray, charger pocket and charger port, 2 = battery tray only (a board with its own charger, like the XIAO) | 1 |
-| `deck_power` | with `deck_battery` = 1: 0 = the charger's own port in the back wall, 1 = step-up frame, relay mount, cable duct, 2 = USB-C panel socket and socle of the power board | 1 |
+| `deck_power` | with `deck_battery` = 1: 0 = the charger's own port in the back wall, 1 = step-up frame, relay mount, cable duct, 2 = socle of the main board, which carries the screen, the knob and the charger | 1 |
 | `usbc_panel` | with `deck_power` = 1: 0 = the socket of the charger board is the port, 1 = USB-C panel socket in its mount | 0 |
 | `relay_holes` | relay board: 4 = a hole in each corner, 2 = two holes at the end of the control pins (slim board with optocoupler) | 4 |
 | `led_cable` | wires of the LED strip: 1 = hole in the lid, into the deck; 0 = hole in the back wall of the hat | 1 |
@@ -567,7 +570,7 @@ Takes about a quarter of an hour (its lines appear as it goes). It checks that:
   `RefPcb` with `deck_power` = 2): each sits on its part and touches nothing else (deck,
   panel, buzzer ring, board holder...); the USB-C socket is stopped by the wall of its
   mount and its flange clears the deck; the relay board rests on its posts and cannot
-  slide off its pegs; the power board rests on its posts and on the pin strips of the
+  slide off its pegs; the main board rests on its posts and on the pin strips of the
   camera board; the hole of the LED wires goes through the lid and nothing covers it;
 - seven parameter variants (bigger vial and taller box, other cards, other board, bigger
   witness, thicker shell, other top deck, other switch and charger) rebuild and pass the same checks after a plain

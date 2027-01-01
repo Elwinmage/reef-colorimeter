@@ -136,7 +136,7 @@ pictures.
    and GND: it keeps the light off while the board starts.
 
 A 5 V relay module instead of the MOSFET works too (`light-relay` package,
-§3.5); and the power board of `pcb/` has its own MOSFET.
+§3.5); and the main board of `pcb/` has its own MOSFET.
 
 Avoid "IRF520" modules: that MOSFET is made for 10 V on its gate, with the
 3.3 V of the board it conducts poorly. Keep the light at 100 %: dimmed, an LED
@@ -450,27 +450,25 @@ their input is high; if yours switches on when it is low, set
 16 ohm: it needs a transistor (an S8050 or a 2N2222, 1 kohm in the base, a
 1N4148 diode across the buzzer), not the pin directly.
 
-**The power board** (`deck_power` = 2) replaces the charger, the step-up, the
-relay, the buzzer transistor and the cable duct with one board, buzzer
-included (soldered on it, under the sound holes of the deck), in
-[`pcb/`](../../pcb/README.md), through-hole parts only (soldered with an
-iron): the charger and the step-up stay the TP4056 USB-C and MT3608 modules,
-laid on the board and joined by short wires. It plugs on the pins of the camera board through
-two rows of female headers, and is screwed on four posts (`17`) glued around
-the board holder. No more wires between it and the ESP: only the panel socket,
-the battery, the LED strip, the buzzer and the panel come to it. The battery
-is soldered on B+ B− of the charger module, which must be the protected
-6-pad one; set the step-up to 5.1 V before wiring it.
+**The main board** (`deck_power` = 2) puts everything on one board of
+100 x 100 mm, in [`pcb/`](../../pcb/README.md): charger, step-up, power switch
+(next to nothing is drawn once off), light, buzzer, and the screen and the
+knob, right under the panel. Parts to solder with an iron; the charger and the
+step-up stay the TP4056 and MT3608 USB-C modules, soldered on pins. The camera
+board plugs under it, and it is screwed on six posts (`17`). Only the battery
+and the LED strip are wired, each on its connector. Set the step-up to 5.2 V
+before soldering it, and check the polarity of the battery plug.
 
-![The power board on its socle](../img/power-board-socle.png)
+![The main board in the case](../img/power-board-case.png)
 
-*1 posts of the socle, 2 power board, 3 USB-C panel socket, 4 battery.*
-
-The parts of this version (`07`, `09`, `11`, `13`, `17`) are in
-`cad/exports/power-board/`: the hat does not have the same engraved outlines,
-the battery tray no longer has the charger pocket, and the top deck has no
-buzzer ring: its sound holes are above the buzzer of the board. The board is not
-routed yet: see [`pcb/README.md`](../../pcb/README.md).
+Firmware: `main-board` stands for `battery`, `sleep`, `power-latch` and `light`
+(remove them, and `light-relay`). The level of the battery shows at the top right
+of the screen, in *Settings > System*, in Home Assistant and on the card; with
+`led-rgb`, the LED gives it at start (green, orange, red, white on USB), then
+flashes red when nearly empty. It is an estimate. Print `09`, `10`, `11` and `17` from
+`cad/exports/power-board/`; a hat already printed can stay, only its engraved
+marks differ. The Gerber files and the parts list are ready, but no board has
+been made yet: see [`pcb/README.md`](../../pcb/README.md).
 
 **With the XIAO**, no module: the board has its own charger. The battery is
 soldered on the `BAT+` and `BAT-` pads under the board and charges through the
@@ -805,6 +803,10 @@ push of the knob) wakes it up, not Home Assistant.
 Two settings of the `sleep` package are there too: *Automatic sleep* (off: the
 device only sleeps when asked) and *Sleep after*, 1 to 120 minutes without any
 activity. They follow the menu and the page.
+
+The *Status* sensor goes to `sleeping` just before the deep sleep and keeps this
+value until the device is back; a device that disappears without going to sleep
+(no more power) becomes *unavailable*.
 
 **Actions** (`esphome.<name>_...`): `measure` (test: an id, `auto`, or empty
 for the selected test), `timer_start` (test, seconds: 0 = the time of the

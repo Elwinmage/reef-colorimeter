@@ -150,7 +150,7 @@ INPUTS = [
     ("deck_leds", 1.0, "OPTION. LED holes in the panel: 0, 1 or 3"),
     ("deck_sound", 1.0, "OPTION. 0 none, 1 = buzzer, 2 = small speaker"),
     ("deck_battery", 1.0, "OPTION. 0 none, 1 = tray for a flat battery, pocket for its charger board and charger port in the back wall, 2 = tray only (board with its own charger)"),
-    ("deck_power", 1.0, "OPTION, with deck_battery = 1. 1 = power and light modules placed on the lid: step-up board, relay of the light, cable duct (and the port: see usbc_panel); 2 = the power board of pcb/ plugged on the camera board, on a socle, and the USB-C panel socket; 0 = none (the charger board's own port, in a notch of the back wall)"),
+    ("deck_power", 1.0, "OPTION, with deck_battery = 1. 1 = power and light modules placed on the lid: step-up board, relay of the light, cable duct (and the port: see usbc_panel); 2 = the main board of pcb/ plugged on the camera board, on a socle, and the USB-C panel socket; 0 = none (the charger board's own port, in a notch of the back wall)"),
     ("usbc_panel", 0.0, "OPTION, with deck_power = 1. 0 = the USB-C socket of the charger board is the port: it sticks out a little past the back face, in a notch of the deck; 1 = a USB-C panel socket in a mount of its own, wired to the charger board"),
     ("led_cable", 1.0, "OPTION. Wires of the LED strip: 1 = through a hole in the lid, into the deck (beside the relay); 0 = through the back wall of the hat, outside"),
     ("deck_wall", 2.0, "Deck wall thickness"),
@@ -244,20 +244,36 @@ INPUTS = [
     ("duct_wall", 1.0, "Cable duct: wall and floor thickness"),
     ("duct_lip", 0.7, "Cable duct: how far its retaining tabs reach over the channel"),
 
-    ("#", "Power board of pcb/ (deck_power = 2): it plugs on the pins of the camera board; keep these in step with pcb/generate_pcb.py"),
-    ("pcb_x0", 30.0, "Power board: X of its left edge (it reaches over the battery)"),
-    ("pcb_y0", 48.0, "Power board: Y of its front edge"),
-    ("pcb_w", 88.0, "Power board: width"),
-    ("pcb_l", 66.0, "Power board: length"),
-    ("pcb_t", 1.6, "Power board: thickness"),
-    ("pcb_hx0", 51.8, "Power board: X of its two left holes (M3)"),
-    ("pcb_hx1", 102.0, "Power board: X of its two right holes"),
-    ("pcb_hy0", 53.0, "Power board: Y of its two front holes"),
-    ("pcb_hy1", 107.0, "Power board: Y of its two back holes"),
-    ("hdr_h", 8.5, "Female headers under the power board: height of their body (8.5 mm for the usual ones; measure yours)"),
-    ("pcb_bz_x", 109.5, "Power board: X of the centre of its buzzer (BUZZER_XY of pcb/generate_pcb.py)"),
-    ("pcb_bz_y", 100.3, "Power board: Y of the centre of its buzzer"),
-    ("socle_post_d", 5.0, "Socle of the power board: diameter of its four posts"),
+    ("#", "Main board of pcb/ (deck_power = 2): it plugs on the pins of the camera board and carries the screen, the knob and the charger; keep these in step with pcb/generate_pcb.py"),
+    ("pcb_x0", 24.0, "Main board: X of its left edge (it reaches over the battery)"),
+    ("pcb_y0", 22.0, "Main board: Y of its front edge (under the control panel)"),
+    ("pcb_w", 100.0, "Main board: width"),
+    ("pcb_l", 100.0, "Main board: length"),
+    ("pcb_t", 1.6, "Main board: thickness"),
+    ("pcb_hx0", 51.8, "Main board: X of its two left holes (M3)"),
+    ("pcb_hx1", 102.0, "Main board: X of its two right holes"),
+    ("pcb_hy0", 53.0, "Main board: Y of its two middle holes"),
+    ("pcb_hy1", 107.0, "Main board: Y of its two back holes"),
+    ("pcb_fx0", 57.0, "Main board: X of its front left hole"),
+    ("pcb_fx1", 119.5, "Main board: X of its front right hole"),
+    ("pcb_fy", 26.5, "Main board: Y of its two front holes"),
+    ("hdr_h", 8.5, "Female headers under the main board: height of their body (8.5 mm for the usual ones; measure yours)"),
+    ("pcb_bz_x", 109.5, "Main board: X of the centre of its buzzer (BUZZER_XY of pcb/generate_pcb.py)"),
+    ("pcb_bz_y", 100.3, "Main board: Y of the centre of its buzzer"),
+    ("pcb_ctl_y", 33.0, "Main board: Y of the centre of the screen board, of the knob and of the state LED"),
+    ("pcb_oled_x", 37.15, "Main board: X of the centre of the screen board"),
+    ("pcb_knob_x", 103.25, "Main board: X of the shaft of the knob"),
+    ("pcb_rgb_x", 69.7, "Main board: X of the state LED"),
+    ("pcb_knob_hole", 18.0, "Main board: hole of the panel the knob itself goes through (knob diameter + 2; 16 mm knob)"),
+    ("pcb_win_play", 0.8, "Main board: the window of the screen is larger by this on each side (the screen is held by its pins)"),
+    ("pcb_win_step", 1.3, "Main board: the upper half of that window is wider still by this on each side, to read the screen from the front"),
+    ("pcb_chg_x", 36.75, "Main board: X of the USB-C socket of the charger module"),
+    ("pcb_chg_w", 13.0, "Main board: width of the notch of the deck for the USB-C plug"),
+    ("pcb_pins", 2.54, "Main board: height of the charger and step-up modules above it (the base of their pins)"),
+    ("pcb_cled_x0", 56.77, "Main board: X of the red charge LED (3 mm)"),
+    ("pcb_cled_x1", 62.77, "Main board: X of the green charge LED"),
+    ("pcb_cled_y", 115.0, "Main board: Y of the two charge LEDs"),
+    ("socle_post_d", 5.0, "Socle of the main board: diameter of its six posts"),
 ]
 
 # Derived values: (alias, formula, comment). Use ";" as FreeCAD argument separator.
@@ -371,7 +387,9 @@ DERIVED = [
     ("dct_by", "boost_y0 + bst_pw + boost_gap", "Cable duct, front arm: Y origin (behind the step-up board)"),
     ("dct_ty", "tray_y0 + tray_y + rim_t + 1.5", "Cable duct, back arm: Y origin (behind the battery tray)"),
     ("dct_tx", "chg_x0 + chg_pw + rim_t + 0.5", "Cable duct, back arm: X origin (beside the charger pocket)"),
-    ("pcbb_z", "pcb_top + 2.54 + hdr_h", "Z of the underside of the power board (its headers sit on the pin strips of the camera board)"),
+    ("pcbb_z", "pcb_top + 2.54 + hdr_h", "Z of the underside of the main board (its headers sit on the pin strips of the camera board)"),
+    ("pcbt_z", "pcbb_z + pcb_t", "Z of the top of the main board"),
+    ("pcb_usbz", "pcbt_z + pcb_pins + 1.2 + 1.6", "Z of the centre of the USB-C socket of the charger module on the main board"),
     ("reed_z0", "floor_t + clr + 1.2", "Bottom of the reed pocket (just above the rebate of the sled floor)"),
     ("mag_y", "panel_t + floor_len - mag_edge - mag_d / 2", "Magnet centre Y (at the back edge of the sled floor)"),
 ]
@@ -612,17 +630,16 @@ def make_sheet(doc, overrides=None):
 
 def power_on(overrides):
     """What goes on the lid for the power: 0 nothing (the charger board's own port), 1 the
-    modules, 2 the power board of pcb/. Only with the battery (deck_battery = 1)."""
+    modules, 2 the main board of pcb/. Only with the battery (deck_battery = 1)."""
     if option(overrides, "deck_battery") != 1:
         return 0
     return option(overrides, "deck_power")
 
 
 def usbc_panel_on(overrides):
-    """A USB-C panel socket in a mount of its own: always with the power board, with the
-    modules when usbc_panel = 1; else the charger board's own socket is the port."""
-    mode = power_on(overrides)
-    return mode == 2 or (mode == 1 and option(overrides, "usbc_panel") == 1)
+    """A USB-C panel socket in a mount of its own: with the modules when usbc_panel = 1;
+    else the socket of the charger module is the port (on the lid, or on the main board)."""
+    return power_on(overrides) == 1 and option(overrides, "usbc_panel") == 1
 
 
 def option(overrides, name):
@@ -651,6 +668,20 @@ def build_panel(b, overrides=None):
     cuts = []
     for i, (sx, sy) in enumerate(PANEL_SCREWS):
         cuts.append(b.cyl("Panel_screw%d" % i, "screw_clear_d / 2", "ctl_t + 2", sx, sy, "deck_z1 - 1"))
+
+    if power_on(overrides) == 2:
+        # the screen, the knob and the LED are on the main board: nothing is fixed on the
+        # panel, it is a plain plate with a window and two holes right above them
+        cuts.append(b.box("Panel_window", "oled096_win_w + 2 * pcb_win_play", "oled096_win_h + 2 * pcb_win_play", "ctl_t + 2",
+                          "pcb_oled_x - oled096_win_w / 2 - pcb_win_play",
+                          "pcb_ctl_y + oled096_win_d - oled096_win_h / 2 - pcb_win_play", "deck_z1 - 1"))
+        cuts.append(b.box("Panel_window_step", "oled096_win_w + 2 * (pcb_win_play + pcb_win_step)",
+                          "oled096_win_h + 2 * (pcb_win_play + pcb_win_step)", "ctl_t", "pcb_oled_x - oled096_win_w / 2 - pcb_win_play - pcb_win_step",
+                          "pcb_ctl_y + oled096_win_d - oled096_win_h / 2 - pcb_win_play - pcb_win_step", "deck_z1 + ctl_t / 2"))
+        cuts.append(b.cyl("Panel_knob", "pcb_knob_hole / 2", "ctl_t + 2", "pcb_knob_x", "pcb_ctl_y", "deck_z1 - 1"))
+        if leds:
+            cuts.append(b.cyl("Panel_led0", "led_d / 2", "ctl_t + 2", "pcb_rgb_x", "pcb_ctl_y", "deck_z1 - 1"))
+        return b.cut("TopPanel", plate, cuts)
 
     screwed = screen == 1 and b.value("oled096_hole_px") > 0
     if screwed:
@@ -745,7 +776,7 @@ def build_deck(b, overrides=None):
     cuts.append(b.box("Deck_usb_notch", "usb_notch + 2", "deck_o + 2", "deck_skirt + 13",
                       "bd_xc - usb_notch / 2 - 1", "outer_y - 1", "deck_z0 - 1"))
     if sound == 1 and power_on(overrides) == 2:
-        # the buzzer is soldered on the power board: no ring, a cluster of holes above it
+        # the buzzer is soldered on the main board: no ring, a cluster of holes above it
         cuts.append(b.cyl("Deck_sound0", "sound_hole_d / 2", "deck_top_t + 2", "pcb_bz_x", "pcb_bz_y", "deck_top_z - 1"))
         for i in range(4):
             dx, dy = math.cos(math.radians(45 + 90 * i)), math.sin(math.radians(45 + 90 * i))
@@ -778,6 +809,13 @@ def build_deck(b, overrides=None):
             cuts.append(b.box("Deck_usbc_notch", "usbc_flange_w + 1", "deck_o + 2",
                               "usbz + usbc_flange_h / 2 + 0.5 - deck_z0 + 1",
                               "usbc_x - usbc_flange_w / 2 - 0.5", "outer_y - 1", "deck_z0 - 1"))
+        elif mode == 2:
+            # the charger is on the main board: a notch open at the bottom, so that the deck can
+            # be lifted off; the wall of the socle fills it below the socket
+            cuts.append(b.box("Deck_pcb_usb_notch", "pcb_chg_w", "deck_o + 2", "pcb_usbz + 3.75 - deck_z0 + 1",
+                              "pcb_chg_x - pcb_chg_w / 2", "outer_y - 1", "deck_z0 - 1"))
+            for k, x in enumerate(("pcb_cled_x0", "pcb_cled_x1")):
+                cuts.append(b.cyl("Deck_charge_led%d" % k, "1.7", "deck_top_t + 2", x, "pcb_cled_y", "deck_top_z - 1"))
         elif battery == 1:
             # charger port: a notch in the back wall, in front of the USB-C socket of the charger board
             cuts.append(b.box("Deck_charger_notch", "chg_w", "deck_o + 2", "chg_h + deck_skirt + 1",
@@ -800,10 +838,10 @@ def build_deck(b, overrides=None):
                 tray_cuts.append(b.box("Chg_usb_wires", "rim_t + 2", "6", "rim_h", "chg_x0 + chg_pw - 1",
                                        "outer_y - 9", "lens_z + rim_h / 2"))
         elif battery == 1:
-            # the charger is on the power board: the wires of the battery leave the tray on its
-            # right, towards the battery connector of the board
-            tray_cuts.append(b.box("Tray_wires", "rim_t + 2", "10", "rim_h + 1", "tray_x0 + tray_x - 1",
-                                   "pcb_y0 + pcb_l / 2 - 5", "lens_z"))
+            # the charger is on the main board: the wires of the battery leave the tray at its
+            # back left corner and go up in front of the left edge of the board, to its connector
+            tray_cuts.append(b.box("Tray_wires", "10", "rim_t + 2", "rim_h + 1", "tray_x0 + 1",
+                                   "tray_y0 + tray_y - 1", "lens_z"))
         if battery == 2:
             tray_cuts.append(b.box("Tray_wires", "rim_t + 2", "10", "rim_h + 1", "tray_x0 + tray_x - 1",
                                    "tray_y0 + tray_y - 14", "lens_z"))
@@ -817,7 +855,7 @@ def build_power(b, mode, panel=True, relay_holes=4):
     """What carries the power, glued on the lid. The mount of the USB-C panel socket (in
     the back face) when there is one (panel). With deck_power = 1: a pocket for the step-up board,
     the mount of the relay board and one cable duct that links them; with
-    deck_power = 2: the socle of the power board of pcb/. The modules or the board
+    deck_power = 2: the socle of the main board of pcb/. The modules or the board
     are drawn too, for reference."""
     z0 = "lens_z"
     parts = {}
@@ -977,42 +1015,69 @@ RELAY4_HOLES = [("relay_x0 + relay_hole_edge", "relay_y0 + relay_hole_edge"),
                 ("relay_x0 + relay_w - relay_hole_edge", "relay_y0 + relay_l - relay_hole_edge")]
 
 
+PCB_HOLES = [("pcb_hx0", "pcb_hy0"), ("pcb_hx1", "pcb_hy0"), ("pcb_hx0", "pcb_hy1"), ("pcb_hx1", "pcb_hy1"),
+             ("pcb_fx0", "pcb_fy"), ("pcb_fx1", "pcb_fy")]
+
+
 def build_pcb_socle(b, group):
-    """Socle of the power board: four posts under its holes (M3 self-tapping screws),
-    joined by low rails beside the board holder and across its front. The board
-    itself is held by its headers on the pins of the camera board; the posts carry
-    it and take the force of plugging the wires."""
+    """Socle of the main board: six posts under its holes (M3 self-tapping screws),
+    joined by low rails around the board holder. The board is held by its headers on
+    the pins of the camera board; the posts carry it and take the force of the knob
+    (front posts) and of the plugs. At the back left, a wall fills the notch of the
+    deck below the charging port."""
     z0 = "lens_z"
     r = "socle_post_d / 2"
     rail_h = "3"
-    front_y = "hold_y0 - 6"
-    solids = []
-    for name, x in (("left", "pcb_hx0"), ("right", "pcb_hx1")):
-        solids.append(b.box("Socle_rail_" + name, "socle_post_d", "pcb_hy1 - (%s)" % front_y, rail_h,
-                            "%s - %s" % (x, r), front_y, z0))
-        for k, y in enumerate(("pcb_hy0", "pcb_hy1")):
-            solids.append(b.cyl("Socle_post_%s%d" % (name, k), r, "pcbb_z - lens_z", x, y, z0))
-    solids.append(b.box("Socle_front", "pcb_hx1 - pcb_hx0 + socle_post_d", "5", rail_h, "pcb_hx0 - %s" % r, front_y, z0))
-    cuts = [b.cyl("Socle_pilot_%d" % k, "screw_pilot_d / 2", "8.5", x, y, "pcbb_z - 8")
-            for k, (x, y) in enumerate((("pcb_hx0", "pcb_hy0"), ("pcb_hx1", "pcb_hy0"), ("pcb_hx0", "pcb_hy1"),
-                                         ("pcb_hx1", "pcb_hy1")))]
+    solids = [b.cyl("Socle_post%d" % k, r, "pcbb_z - lens_z", x, y, z0) for k, (x, y) in enumerate(PCB_HOLES)]
+    front = "pcb_fy - %s" % r
+    solids += [
+        b.box("Socle_rail_left", "socle_post_d", "outer_y - (%s)" % front, rail_h, "pcb_hx0 - %s" % r, front, z0),
+        b.box("Socle_rail_right", "socle_post_d", "pcb_hy1 + %s - (%s)" % (r, front), rail_h, "pcb_hx1 - %s" % r, front, z0),
+        b.box("Socle_front", "pcb_fx1 - pcb_hx0 + socle_post_d", "socle_post_d", rail_h, "pcb_hx0 - %s" % r, front, z0),
+        b.box("Socle_back", "pcb_hx0 + %s - pcb_chg_x + pcb_chg_w / 2 - 0.3" % r, "4", rail_h,
+              "pcb_chg_x - pcb_chg_w / 2 + 0.3", "outer_y - 4", z0),
+        # flush with the back face of the deck; thinner behind the edge of the board
+        b.box("Socle_port_wall", "pcb_chg_w - 0.6", "4 + deck_o", "pcbb_z - 1 - lens_z",
+              "pcb_chg_x - pcb_chg_w / 2 + 0.3", "outer_y - 4", z0),
+        b.box("Socle_port_wall_top", "pcb_chg_w - 0.6", "outer_y + deck_o - pcb_y0 - pcb_l - 0.5", "pcb_usbz - 3.75 - lens_z",
+              "pcb_chg_x - pcb_chg_w / 2 + 0.3", "pcb_y0 + pcb_l + 0.5", z0),
+    ]
+    cuts = [b.cyl("Socle_pilot_%d" % k, "screw_pilot_d / 2", "8.5", x, y, "pcbb_z - 8") for k, (x, y) in enumerate(PCB_HOLES)]
     socle = b.cut("PcbSocle", b.fuse("Socle_solid", solids), cuts)
-    # the board, its two rows of female headers and its tallest parts, for reference
+
+    # the board and everything that stands on it, for reference (the checks make sure that
+    # nothing touches the printed parts)
+    top, mod = "pcbt_z", "pcbt_z + pcb_pins"
     pcb = b.box("Ref_pcb_board_o", "pcb_w", "pcb_l", "pcb_t", "pcb_x0", "pcb_y0", "pcbb_z")
-    holes = [b.cyl("Ref_pcb_hole%d" % k, "1.6", "pcb_t + 2", x, y, "pcbb_z - 1")
-             for k, (x, y) in enumerate((("pcb_hx0", "pcb_hy0"), ("pcb_hx1", "pcb_hy0"), ("pcb_hx0", "pcb_hy1"),
-                                         ("pcb_hx1", "pcb_hy1")))]
-    group("RefPcb", [
+    holes = [b.cyl("Ref_pcb_hole%d" % k, "1.6", "pcb_t + 2", x, y, "pcbb_z - 1") for k, (x, y) in enumerate(PCB_HOLES)]
+    oled_z = "pcbt_z + 8.5 + 2.54"
+    refs = [
         b.cut("Ref_pcb_board", pcb, holes),
         b.box("Ref_pcb_hdr0", "2.54", "50.8", "hdr_h", "bd_xc - 12.7 - 1.27", "bd_y0 + 0.05", "pcbb_z - hdr_h"),
         b.box("Ref_pcb_hdr1", "2.54", "50.8", "hdr_h", "bd_xc + 12.7 - 1.27", "bd_y0 + 0.05", "pcbb_z - hdr_h"),
-        # the charger and step-up modules lying on it, the light MOSFET lying flat, the panel header
-        b.box("Ref_pcb_charger", "17.5", "29", "5", "31", "70", "pcbb_z + pcb_t"),
-        b.box("Ref_pcb_stepup", "17", "36.5", "7", "67", "59", "pcbb_z + pcb_t"),
-        b.box("Ref_pcb_mosfet", "16", "10.5", "4.6", "pcb_x0 + pcb_w - 24", "pcb_y0 + 34.8", "pcbb_z + pcb_t"),
-        b.cyl("Ref_pcb_buzzer", "6", "8.5", "pcb_bz_x", "pcb_bz_y", "pcbb_z + pcb_t"),
-        b.box("Ref_pcb_panel_hdr", "2.6", "23", "2.6", "pcb_x0 + pcb_w - 5.7", "pcb_y0 + 10", "pcbb_z + pcb_t"),
-    ])
+        b.box("Ref_pcb_charger", "17.5", "28", "1.2", "pcb_chg_x - 8.75", "pcb_y0 + 71.4", mod),
+        b.box("Ref_pcb_charger_usb", "9", "7.3", "3.2", "pcb_chg_x - 4.5", "pcb_y0 + 93.7", "pcb_usbz - 1.6"),
+        b.box("Ref_pcb_stepup", "17.5", "30", "5", "pcb_x0 + 43.55", "pcb_y0 + 35", mod),
+        b.box("Ref_pcb_trimmer", "10.2", "10", "6.5", "pcb_x0 + 42.4", "pcb_y0 + 51.5", mod),
+        b.box("Ref_pcb_trimmer_screw", "2.5", "2.5", "4", "pcb_x0 + 40.3", "pcb_y0 + 58.5", "%s + 1.2" % mod),
+        b.box("Ref_pcb_q4", "19.5", "10.4", "4.7", "pcb_x0 + 2.4", "pcb_y0 + 56.3", top),
+        b.box("Ref_pcb_q1", "19.5", "10.4", "4.7", "pcb_x0 + 2.4", "pcb_y0 + 42.8", top),
+        b.box("Ref_pcb_q3", "19.5", "10.4", "4.7", "pcb_x0 + 70.4", "pcb_y0 + 57.8", top),
+        b.cyl("Ref_pcb_c3", "3.2", "11.5", "pcb_x0 + 34.75", "pcb_y0 + 25.5", top),
+        b.cyl("Ref_pcb_c4", "3.2", "11.5", "pcb_x0 + 59.75", "pcb_y0 + 75", top),
+        b.cyl("Ref_pcb_buzzer", "6", "8.5", "pcb_bz_x", "pcb_bz_y", top),
+        b.box("Ref_pcb_battery_plug", "14", "6", "5", "pcb_x0 - 7", "pcb_y0 + 30.5", top),
+        b.box("Ref_pcb_strip_plug", "14", "6", "5", "pcb_x0 + pcb_w - 7", "pcb_y0 + 89", top),
+        # control panel: screen board, its glass, the encoder, its bushing and shaft, a 16 mm knob
+        b.box("Ref_pcb_screen", "oled096_pcb_w", "oled096_pcb_h", "1.2", "pcb_oled_x - oled096_pcb_w / 2",
+              "pcb_ctl_y - oled096_pcb_h / 2", oled_z),
+        b.box("Ref_pcb_screen_glass", "24", "17", "1.5", "pcb_oled_x - 12", "pcb_ctl_y - 8.5 + oled096_win_d", "%s + 1.2" % oled_z),
+        b.box("Ref_pcb_screen_pins", "10.2", "2.6", "11.1", "pcb_oled_x - 5.1", "pcb_ctl_y + 10.2", top),
+        b.box("Ref_pcb_encoder", "enc_body", "13.4", "7", "pcb_knob_x - enc_body / 2", "pcb_ctl_y - 6.7", top),
+        b.cyl("Ref_pcb_bushing", "3.5", "6.6", "pcb_knob_x", "pcb_ctl_y", "pcbt_z + 7"),
+        b.cyl("Ref_pcb_knob", "8", "15", "pcb_knob_x", "pcb_ctl_y", "pcbt_z + 13.6"),
+    ]
+    group("RefPcb", refs)
     return socle
 
 
@@ -1289,9 +1354,12 @@ def build_model(doc, overrides=None):
                     "rly_pl + 2 * rly_t"),
         ]
     elif power_on(overrides) == 2:
-        # the socle: its two rails (the front bar between them is placed by them)
-        h_marks += [outline("Hat_mark_socle%d" % k, "%s - socle_post_d / 2" % x, "hold_y0 - 6", "socle_post_d",
-                            "pcb_hy1 - hold_y0 + 6") for k, x in enumerate(("pcb_hx0", "pcb_hx1"))]
+        # the socle: its two rails (the other bars are placed by them); the left one goes to the
+        # back edge, its outline stops short of it
+        h_marks += [outline("Hat_mark_socle0", "pcb_hx0 - socle_post_d / 2", "pcb_fy - socle_post_d / 2", "socle_post_d",
+                            "outer_y - 4 - pcb_fy + socle_post_d / 2"),
+                    outline("Hat_mark_socle1", "pcb_hx1 - socle_post_d / 2", "pcb_fy - socle_post_d / 2", "socle_post_d",
+                            "pcb_hy1 - pcb_fy + socle_post_d")]
     h_shell = b.cut("Hat_shell", h_outer, [h_open, h_seat, h_cable, h_lens] + h_marks)
     h_rib = b.ring("Hat_rib", "rib_e", "rib_e + rib_w", "rib_h", "frame_z - rib_h")
     t_out = b.cyl("Tub_o", "aperture_d / 2 + 1.6", "frame_h - diff_t", "cx", "cy", "body_h + diff_t")
@@ -1312,7 +1380,7 @@ def build_model(doc, overrides=None):
              "PlateColombo": plate_co, "Diffuser": diffuser, "Hat": hat, "BoardHolder": holder}
     parts.update(build_deck(b, overrides))
     parts["TopPanel"] = build_panel(b, overrides)
-    if option(overrides, "deck_button_type") == 3:
+    if option(overrides, "deck_button_type") == 3 and power_on(overrides) != 2:
         # the rotary encoder under the panel and the screen board on its posts, for
         # reference (the checks make sure nothing inside the deck touches them)
         refs = [b.box("Ref_knob_body", "enc_body", "enc_body", "enc_h", "enc_x - enc_body / 2", "ctl_cy - enc_body / 2",
@@ -1584,26 +1652,33 @@ def check_design(sh):
         if p("chg_board_w") < 14:
             errors.append("chg_board_w under 14 mm: no wall left on each side of the wires of the battery")
         if p("deck_power") == 2:
-            # power board on its socle
+            # main board on its socle
             r = p("socle_post_d") / 2
+            if screen not in (0, 1) or not knob:
+                errors.append("the main board carries a 0.96 in screen and a knob: deck_screen 0 or 1, deck_button_type 3")
             if p("pcb_hx0") - r < p("tray_x0") + p("tray_x") + p("rim_t") + 0.2 or p("pcb_hx0") + r > p("hold_x0") - 0.2:
-                errors.append("the left posts of the socle do not fit between the battery tray and the board holder")
+                errors.append("the left rail of the socle does not fit between the battery tray and the board holder")
             if p("pcb_hx1") - r < p("hold_x0") + 2 * p("hold_hw") + 0.2:
-                errors.append("the right posts of the socle run into the board holder")
-            if p("pcb_hy1") + r > p("usbm_y0") - 0.2 and p("pcb_hx0") - r < p("usbm_x0") + p("usbm_w"):
-                errors.append("a back post of the socle runs into the USB-C mount")
-            if p("hold_y0") - 6 < p("tray_y0") - p("rim_t") and p("pcb_hx0") - r < p("tray_x0") + p("tray_x") + p("rim_t"):
-                errors.append("the front bar of the socle runs into the battery tray")
-            for hx, hy in ((p("pcb_hx0"), p("pcb_hy0")), (p("pcb_hx1"), p("pcb_hy1"))):
+                errors.append("the right rail of the socle runs into the board holder")
+            if p("pcb_fy") + r > p("hold_y0") - 0.5 or p("pcb_fy") - r < p("deck_rest") + 0.5:
+                errors.append("the front bar of the socle does not fit in front of the board holder")
+            for hx, hy in ((p("pcb_hx0"), p("pcb_hy0")), (p("pcb_hx1"), p("pcb_hy1")), (p("pcb_fx0"), p("pcb_fy")),
+                           (p("pcb_fx1"), p("pcb_fy"))):
                 if not (p("pcb_x0") + 3 < hx < p("pcb_x0") + p("pcb_w") - 3 and p("pcb_y0") + 3 < hy < p("pcb_y0") + p("pcb_l") - 3):
-                    errors.append("a hole of the power board is less than 3 mm from its edge")
-            if p("pcbb_z") + p("pcb_t") + 6 > p("deck_top_z"):
-                errors.append("no room for the parts of the power board under the deck top: raise deck_h or lower hdr_h")
+                    errors.append("a hole of the main board is less than 3 mm from its edge")
+            if p("pcbt_z") + 12.5 > p("deck_top_z"):
+                errors.append("no room for the parts of the main board under the deck top: raise deck_h or lower hdr_h")
+            gap = p("deck_z1") - (p("pcbt_z") + 8.5 + 2.54 + 1.2 + 1.5)
+            if not 0.3 <= gap <= 4:
+                errors.append("the screen of the main board is %.1f mm under the panel (0.3 to 4): change deck_h or hdr_h" % gap)
             if p("pcbb_z") < p("clamp_z1") + 2:
-                errors.append("the power board would sit on the clamp of the camera board: hdr_h is too small")
+                errors.append("the main board would sit on the clamp of the camera board: hdr_h is too small")
             if p("pcb_y0") > p("bd_y0") or p("pcb_y0") + p("pcb_l") < p("bd_y1"):
-                errors.append("the power board does not cover the pins of the camera board")
-        panel = p("deck_power") == 2 or (p("deck_power") == 1 and p("usbc_panel") == 1)
+                errors.append("the main board does not cover the pins of the camera board")
+            for name, x, half in (("screen", p("pcb_oled_x"), p("oled096_pcb_w") / 2), ("knob", p("pcb_knob_x"), p("pcb_knob_hole") / 2)):
+                if x - half < p("open_x0") or x + half > p("open_x0") + p("open_w"):
+                    errors.append("the %s of the main board is not under the opening of the deck" % name)
+        panel = p("deck_power") == 1 and p("usbc_panel") == 1
         if int(round(p("usbc_panel"))) not in (0, 1) or int(round(p("relay_holes"))) not in (2, 4):
             errors.append("usbc_panel must be 0 or 1 and relay_holes 2 or 4")
         if p("deck_power") == 1:

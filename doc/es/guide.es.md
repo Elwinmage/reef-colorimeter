@@ -468,29 +468,27 @@ pasivo «12085» de 16 ohmios: necesita un transistor (un S8050 o un 2N2222,
 1 kohmio en la base, un diodo 1N4148 en paralelo con el zumbador), no el pin
 directamente.
 
-**La placa de alimentación** (`deck_power` = 2) sustituye el cargador, el
-elevador, el relé, el transistor del zumbador y la canaleta por una sola
-placa, zumbador incluido (soldado en ella, bajo los agujeros de sonido de la
-bandeja), en [`pcb/`](../../pcb/README.md), solo con componentes pasantes
-(soldados con soldador): el cargador y el elevador siguen siendo los módulos
-TP4056 USB-C y MT3608, tumbados sobre la placa y unidos con cables cortos. Se
-enchufa en los pines de la placa de la cámara con dos filas de conectores
-hembra, y se atornilla sobre cuatro columnas (`17`) pegadas alrededor del
-soporte de placa. Ya no hay cables entre ella y el ESP: solo llegan a ella la
-toma de panel, la batería, la tira LED, el zumbador y el panel. La batería se
-suelda en B+ B− del módulo cargador, que debe ser el protegido de 6
-pastillas; ajuste el elevador a 5,1 V antes de cablearlo.
+**La placa principal** (`deck_power` = 2) reúne todo en una sola placa de
+100 x 100 mm, en [`pcb/`](../../pcb/README.md): cargador, elevador, corte de
+alimentación (casi ningún consumo apagada), luz, zumbador, y también la
+pantalla y el mando giratorio, justo debajo del panel. Todo se suelda con
+soldador; el cargador y el elevador siguen siendo los módulos USB-C TP4056 y
+MT3608, soldados sobre pines. La placa de la cámara se enchufa por debajo, y
+el conjunto se atornilla sobre seis columnas (`17`). Solo se cablean la batería
+y la tira LED, cada una en su conector. Ajuste el elevador a 5,2 V antes de
+soldarlo y compruebe la polaridad del conector de la batería.
 
-![La placa de alimentación sobre su zócalo](../img/power-board-socle.png)
+![La placa principal en la caja](../img/power-board-case.png)
 
-*1 columnas del zócalo, 2 placa de alimentación, 3 toma USB-C de panel,
-4 batería.*
-
-Las piezas de esta versión (`07`, `09`, `11`, `13`, `17`) están en
-`cad/exports/power-board/`: el sombrero no tiene los mismos contornos
-grabados, el soporte de la batería ya no tiene el alojamiento del cargador, y
-la bandeja superior no tiene anillo de zumbador: sus agujeros de sonido están
-sobre el zumbador de la placa. La placa todavía no está rutada: vea
+Firmware: `main-board` sustituye a `battery`, `sleep`, `power-latch` y `light`
+(quítelos, y también `light-relay`). El nivel de la batería aparece arriba a la
+derecha de la pantalla, en *Settings > System*, en Home Assistant y en la
+tarjeta; con `led-rgb`, el LED lo indica al arrancar (verde, naranja, rojo,
+blanco con USB) y luego parpadea en rojo cuando está casi vacía. Es una
+estimación. Imprima `09`, `10`, `11` y `17` desde
+`cad/exports/power-board/`; un sombrero ya impreso puede quedarse, solo cambian
+sus marcas grabadas. Los archivos Gerber y la lista de componentes están
+listos, pero todavía no se ha fabricado ninguna placa: vea
 [`pcb/README.md`](../../pcb/README.md).
 
 **Con la XIAO**, ningún módulo: la placa tiene su propio cargador. La batería
@@ -831,6 +829,9 @@ el botón A (el pulsador del mando) lo despierta, no Home Assistant.
 También están dos ajustes del paquete `sleep`: *Automatic sleep* (apagado: el
 aparato solo entra en reposo si se le pide) y *Sleep after*, de 1 a 120 minutos
 sin actividad. Siguen al menú y a la página.
+
+El sensor *Status* pasa a `sleeping` justo antes del reposo y conserva ese valor
+hasta que el aparato despierta; si desaparece sin dormirse (sin corriente), queda *no disponible*.
 
 **Acciones** (`esphome.<nombre>_...`): `measure` (test: un id, `auto`, o vacío
 para el test seleccionado), `timer_start` (test, seconds: 0 = el tiempo del

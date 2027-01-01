@@ -384,10 +384,10 @@ void ReefColorimeter::emit_(const Event &e) {
 }
 
 std::string ReefColorimeter::state_name() const {
-  // Going to sleep: the "SLEEP" notice is no result. Without this the status LED
-  // would light up (last result, or "error"), and an RGB LED keeps its colour asleep.
+  // Last state sent before the deep sleep: Home Assistant keeps it until the
+  // device is back, and the status LED goes off (an RGB LED keeps its colour asleep)
   if (this->sleep_sent_)
-    return "idle";
+    return "sleeping";
   switch (this->ui_.state()) {
     case UiState::kMeasuring:
       return "measuring";
@@ -503,6 +503,13 @@ void ReefColorimeter::power_off(const std::string &reason) {
   this->emit_(e);
 }
 
+void ReefColorimeter::on_powerdown() {
+#ifdef USE_SWITCH
+  if (this->sleep_sent_ && this->power_hold_ != nullptr)
+    this->power_hold_->turn_off();
+#endif
+}
+
 void ReefColorimeter::on_shutdown() {
   if (!this->sleep_sent_)
     return;  // a restart: the camera is started again at once
@@ -563,6 +570,16 @@ void ReefColorimeter::set_sleep_after_setting(int seconds) {
   this->change_settings_([seconds](rc::Settings &s) { s.sleep_after_s = std::max(seconds, -1); });
 }
 
+void ReefColorimeter::set_battery(float volts) {
+  if (std::isnan(volts) || volts < 0.5f)
+    return;
+  const bool usb = this->on_usb();
+  const int before = this->has_battery() ? this->battery_percent() : -1;
+  this->battery_v_ = volts;
+  if (usb != this->on_usb() || before != this->battery_percent())
+    this->revision_++;
+}
+
 // What the menu shows besides the tests
 void ReefColorimeter::update_ui_info_() {
   colorcore::UiInfo info;
@@ -572,6 +589,11 @@ void ReefColorimeter::update_ui_info_() {
   info.sleep_after_s = static_cast<int>(this->sleep_after());
   info.ha = this->ha_connected_();
   info.version = this->version_;
+  if (this->has_battery()) {
+    info.usb = this->on_usb();
+    info.battery = info.usb ? -1 : this->battery_percent();
+    info.battery_v = this->battery_v_;
+  }
   info.now = rc::platform::epoch();
   char ip[network::IP_ADDRESS_BUFFER_SIZE] = "";
   if (network::is_connected()) {
@@ -706,6 +728,11 @@ void ReefColorimeter::input(const std::string &name) {
 
 void ReefColorimeter::input(UiInput in, bool stop) {
   this->touch_();
+#ifdef USE_SWITCH
+  // The press that switched the device on is still going on: not a command
+  if (this->power_hold_ != nullptr && rc::platform::millis64() < 3000)
+    return;
+#endif
   const UiAction action = this->ui_.input(in, rc::platform::millis64(), stop);
   switch (action.kind) {
     case UiAction::kMeasure:
@@ -1452,6 +1479,11 @@ void ReefColorimeter::state_to_json(JsonObject root, bool compact) {
   root["clock"] = rc::platform::epoch();
   if (this->sled_known_)
     root["sled"] = this->sled_closed_ ? "closed" : "open";
+  if (this->has_battery()) {
+    root["usb"] = this->on_usb();
+    if (!this->on_usb())
+      root["battery"] = this->battery_percent();
+  }
   root["card"] = this->card_ok_;
   root["can_power_off"] = this->sleep_capable_;
   root["sleep_after_s"] = this->sleep_after();
@@ -1543,6 +1575,27 @@ std::string fit(display::BaseFont *font, std::string text, int max_width) {
 
 }  // namespace
 
+int ReefColorimeter::draw_battery_(display::Display &it, int x, int y, Color color) {
+  if (!this->has_battery())
+    return 0;
+  const int w = 14, h = 8, x0 = x - w - 2;
+  const int pct = this->on_usb() ? 100 : this->battery_percent();
+  // Nearly empty: the whole icon blinks
+  if (pct <= 15 && (millis() / 500) % 2 == 0)
+    return w + 2;
+  it.rectangle(x0, y, w, h, color);
+  it.filled_rectangle(x0 + w, y + 2, 2, h - 4, color);
+  if (this->on_usb()) {
+    // A lightning bolt
+    it.line(x0 + 8, y + 1, x0 + 5, y + 4, color);
+    it.line(x0 + 5, y + 4, x0 + 8, y + 4, color);
+    it.line(x0 + 8, y + 4, x0 + 5, y + 7, color);
+  } else {
+    it.filled_rectangle(x0 + 2, y + 2, std::max(1, (w - 4) * pct / 100), h - 4, color);
+  }
+  return w + 2;
+}
+
 // A page of the menu: title, then the lines around the cursor, the one under
 // the cursor in reverse video, values on the right
 void ReefColorimeter::draw_menu_(display::Display &it, display::BaseFont *small, const colorcore::UiScreen &s) {
@@ -1550,8 +1603,10 @@ void ReefColorimeter::draw_menu_(display::Display &it, display::BaseFont *small,
   const int row_h = 12;
   int y0 = 0;
   if (h >= 48) {
-    it.print(0, 0, small, fit(small, s.header, w - 28).c_str());
-    it.print(w, 0, small, display::TextAlign::TOP_RIGHT, s.footer.c_str());
+    const int icon = this->draw_battery_(it, w, 1);
+    const int right = icon > 0 ? w - icon - 4 : w;
+    it.print(0, 0, small, fit(small, s.header, right - 28).c_str());
+    it.print(right, 0, small, display::TextAlign::TOP_RIGHT, s.footer.c_str());
     it.horizontal_line(0, row_h - 1, w);
     y0 = row_h + 1;
   }
@@ -1591,7 +1646,8 @@ void ReefColorimeter::draw(display::Display &it, display::BaseFont *small, displ
   s.big = fit(big, s.big, w);
   if (h >= 48) {
     // 128x64: header, large value, line, timers at the bottom
-    it.print(0, 0, small, fit(small, s.header, w).c_str());
+    const int icon = this->draw_battery_(it, w, 1);
+    it.print(0, 0, small, fit(small, s.header, w - icon - 2).c_str());
     it.print(w / 2, 12, big, display::TextAlign::TOP_CENTER, s.big.c_str());
     it.print(w / 2, 40, small, display::TextAlign::TOP_CENTER, fit(small, s.line, w).c_str());
     s.footer = fit(small, s.footer, w - 2);

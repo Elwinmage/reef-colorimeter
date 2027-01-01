@@ -1,0 +1,22 @@
+# Main board of pcb/: the power side in one line. It stands for battery.yaml
+# (with sleep.yaml), power-latch.yaml and light.yaml: do not list them, nor
+# light-relay.yaml. The screen, the knob (encoder), the buzzer and the LED keep
+# their own packages:
+#
+#   board-freenove-s3-cam, main-board, screen-ssd1306-096, encoder, buzzer, led-rgb
+substitutions:
+  battery_divider: "3.0"   # 200k / 100k
+
+packages:
+  battery: !include battery.yaml
+  power_latch: !include power-latch.yaml
+  light: !include light.yaml
+
+binary_sensor:
+  - platform: template
+    name: USB power
+    device_class: plug
+    entity_category: diagnostic
+    lambda: |-
+      if (!id(colorimeter).has_battery()) return {};
+      return id(colorimeter).on_usb();

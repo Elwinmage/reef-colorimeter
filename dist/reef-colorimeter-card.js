@@ -26,7 +26,7 @@
  */
 // Version of the firmware it goes with, then a number raised at each change of
 // the card: shown in the window of the page, to tell an old copy in the cache
-const VERSION = "0.4.0-5";
+const VERSION = "0.4.0-7";
 
 const TEXT = {
   en: {
@@ -285,6 +285,7 @@ class ReefColorimeterCard extends HTMLElement {
     this._sleepAt = 0;      // when this card put the device to sleep
     this._canSleep = false;
     this._sleepFailed = false;
+    this._away = "";        // "sleeping" or "unavailable", from the status entity
     this._selected = "auto";
     this._busy = false;
   }
@@ -366,6 +367,15 @@ class ReefColorimeterCard extends HTMLElement {
     if (!this._hass || this._refreshing || this._pageOpen) return;
     const device = this._device;
     if (!device) return this._render();
+    // Asleep or unreachable, says its status entity: nothing is asked (each
+    // try would be an error in the log) until that entity changes
+    const status = this._entity && this._hass.states[this._entity];
+    this._away = status && ["sleeping", "unavailable"].includes(status.state) ? status.state : "";
+    if (this._away) {
+      this._state = null;
+      this._sleepAt = 0;
+      return this._render();
+    }
     this._refreshing = true;
     try {
       const answer = await this._hass.callWS({
@@ -475,7 +485,7 @@ class ReefColorimeterCard extends HTMLElement {
     if (!this._device) {
       body = this._hass ? `<div class="note">${esc(t("no_device"))}</div>` : "";
     } else if (!st) {
-      body = `<div class="note">${esc(this._sleepAt ? t("asleep") : this._error ? t(this._canSleep ? "maybe_asleep" : "unavailable") : "…")}</div>`;
+      body = `<div class="note">${esc(this._sleepAt || this._away === "sleeping" ? t("asleep") : this._away ? t("unavailable") : this._error ? t(this._canSleep ? "maybe_asleep" : "unavailable") : "…")}</div>`;
     } else {
       const timers = {};
       (st.timers || []).forEach((x) => (timers[x.test] = x));
@@ -555,6 +565,8 @@ class ReefColorimeterCard extends HTMLElement {
         ha-card { padding: 12px 16px 16px; }
         .head { display: flex; align-items: center; gap: 8px; font-size: 1.2em; font-weight: 500; margin-bottom: 8px; }
         .head .grow, .grow { flex: 1; }
+        .battery { display: inline-flex; align-items: center; gap: 2px; font-size: .75em; font-weight: 400; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
+        .battery.low { color: var(--error-color, #c62828); }
         .head a { text-decoration: none; color: var(--secondary-text-color); font-size: 1.1em; }
         a.open { color: var(--primary-color); }
         table.timers { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
@@ -590,11 +602,21 @@ class ReefColorimeterCard extends HTMLElement {
         .row.end { justify-content: flex-end; }
       </style>
       <ha-card>
-        <div class="head"><span class="grow">${esc(title)}</span>${setup}${link}${power}</div>
+        <div class="head"><span class="grow">${esc(title)}</span>${this._battery(st)}${setup}${link}${power}</div>
         ${choice}
         ${body}
       </ha-card>`;
     this._bind();
+  }
+
+  // Level of the cell, when the device measures it (packages battery, main-board)
+  _battery(st) {
+    if (!st) return "";
+    if (st.usb) return `<span class="battery" title="USB"><ha-icon icon="mdi:power-plug"></ha-icon></span>`;
+    if (typeof st.battery !== "number") return "";
+    const ten = Math.round(st.battery / 10) * 10;
+    const icon = ten >= 100 ? "mdi:battery" : ten <= 0 ? "mdi:battery-outline" : `mdi:battery-${ten}`;
+    return `<span class="battery ${st.battery <= 15 ? "low" : ""}"><ha-icon icon="${icon}"></ha-icon>${Math.round(st.battery)} %</span>`;
   }
 
   // What the last value means: its trend and the dose each dosing pump

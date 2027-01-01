@@ -474,29 +474,27 @@ transistor nodig.
 2N2222, 1 kohm in de basis, een diode 1N4148 over de zoemer), niet de pin
 rechtstreeks.
 
-**De voedingsprint** (`deck_power` = 2) vervangt de lader, de omvormer, het
-relais, de transistor van de zoemer en de kabelgoot door één print, zoemer
-inbegrepen (erop gesoldeerd, onder de geluidsgaten van het dek), in
-[`pcb/`](../../pcb/README.md), uitsluitend doorsteekonderdelen (met de
-soldeerbout gesoldeerd): lader en omvormer blijven de modules TP4056 USB-C en
-MT3608, op de print gelegd en met korte draden verbonden. Ze wordt met twee
-rijen vrouwelijke headers op de pinnen van het camerabord gestoken, en
-vastgeschroefd op vier zuiltjes (`17`) die rond de bordhouder gelijmd zijn.
-Geen draden meer tussen haar en de ESP: alleen de paneelaansluiting, de accu,
-de ledstrip, de zoemer en het paneel komen erop uit. De accu wordt gesoldeerd
-op B+ B− van de lademodule, die de beveiligde uitvoering met 6 soldeervlakken
-moet zijn; stel de omvormer in op 5,1 V voordat u hem bedraadt.
+**De hoofdprint** (`deck_power` = 2) zet alles op één print van 100 x 100 mm,
+in [`pcb/`](../../pcb/README.md): lader, omvormer, uitschakeling (uit
+verbruikt hij vrijwel niets), licht, zoemer, en ook het scherm en de
+draaiknop, vlak onder het paneel. Alles wordt met de soldeerbout gesoldeerd;
+lader en omvormer blijven de USB-C-modules TP4056 en MT3608, op pinnen
+gesoldeerd. Het camerabord wordt er van onderen ingestoken, en het geheel
+wordt op zes zuiltjes (`17`) geschroefd. Alleen de accu en de ledstrip worden
+bedraad, elk op een eigen connector. Stel de omvormer in op 5,2 V voordat u
+hem soldeert, en controleer de polariteit van de accustekker.
 
-![De voedingsprint op zijn sokkel](../img/power-board-socle.png)
+![De hoofdprint in de behuizing](../img/power-board-case.png)
 
-*1 zuiltjes van de sokkel, 2 voedingsprint, 3 USB-C-paneelaansluiting,
-4 accu.*
-
-De onderdelen van deze versie (`07`, `09`, `11`, `13`, `17`) staan in
-`cad/exports/power-board/`: de hoed heeft niet dezelfde gegraveerde omtrekken,
-de accubak heeft geen vak meer voor de lader, en het bovendek heeft geen
-zoemerring: zijn geluidsgaten zitten boven de zoemer van de print. De print is
-nog niet gerouteerd: zie [`pcb/README.md`](../../pcb/README.md).
+Firmware: `main-board` vervangt `battery`, `sleep`, `power-latch` en `light`
+(verwijder die, en ook `light-relay`). Het accuniveau staat rechtsboven op het
+scherm, in *Settings > System*, in Home Assistant en op de kaart; met `led-rgb`
+toont de led het bij het starten (groen, oranje, rood, wit op USB) en knippert
+hij daarna rood als de accu bijna leeg is. Het is een schatting. Print `09`, `10`, `11` en `17` uit
+`cad/exports/power-board/`; een al geprinte hoed kan blijven, alleen de
+gegraveerde markeringen verschillen. De Gerber-bestanden en de onderdelenlijst
+zijn klaar, maar er is nog geen print gemaakt: zie
+[`pcb/README.md`](../../pcb/README.md).
 
 **Met de XIAO** geen module: het bord heeft zijn eigen lader. De accu wordt
 gesoldeerd op de soldeervlakken `BAT+` en `BAT-` onder het bord en laadt via
@@ -838,6 +836,9 @@ alleen knop A (de druk op de draaiknop) wekt het, niet Home Assistant.
 Twee instellingen van het pakket `sleep` staan er ook: *Automatic sleep* (uit:
 het apparaat slaapt alleen op verzoek) en *Sleep after*, 1 tot 120 minuten
 zonder activiteit. Ze volgen het menu en de pagina.
+
+De sensor *Status* gaat vlak voor de slaapstand naar `sleeping` en houdt die
+waarde tot het apparaat terug is; verdwijnt het zonder te slapen (geen stroom), dan wordt het *niet beschikbaar*.
 
 **Acties** (`esphome.<naam>_...`): `measure` (test: een id, `auto`, of leeg
 voor de geselecteerde test), `timer_start` (test, seconds: 0 = de tijd van de

@@ -50,6 +50,9 @@ struct UiInfo {
   std::string network;         // Wi-Fi name, "hotspot", "none"
   bool ha = false;             // Home Assistant connected
   std::string version;
+  int battery = -1;            // percent, -1 = not measured
+  float battery_v = 0;         // volts
+  bool usb = false;            // on USB power: the cell cannot be measured
   uint32_t now = 0;            // UNIX time, 0 = unknown
 };
 
@@ -231,6 +234,10 @@ class Ui {
   uint64_t menu_at_ms_{0};
   uint32_t menu_timeout_s_{60};
 };
+
+// Charge of a Li-ion cell from its voltage under a light load: 0 at 3.35 V (the
+// device switches off), 100 at 4.17 V. Flat in the middle: +-10 % at best.
+int battery_percent(float volts);
 
 // "9d", "3mo", "today"; empty when a time is unknown
 std::string format_age(uint32_t at, uint32_t now);

@@ -62,6 +62,18 @@ Legendas em inglês, também [em francês](../img/video-fr.webp).
 > compila para as duas placas e a sua lógica é testada num computador com uma
 > câmara simulada; ainda nenhuma peça foi impressa. Veja os limites no guia.
 
+## A placa principal
+
+![A placa principal](../img/main-board-3d.webp)
+
+[**Vista 3D para rodar**](../3d/main-board.html): descarregar esta página e abri-la num navegador; funciona sem rede (vistas de cima e de baixo, explodida, na caixa).
+
+Tudo numa só placa: a placa da câmara encaixa por baixo; o ecrã, o botão rotativo, o carregador e o elevador ficam por cima. Os ficheiros Gerber, a lista de componentes e as peças a imprimir estão em [`pcb/`](../../pcb/README.md) e `cad/exports/power-board/`. Ainda não foi fabricada nenhuma placa.
+
+| | |
+|---|---|
+| ![case](../img/power-board-case.png) | ![below](../img/power-board-3d-below.png) |
+
 ## Guia
 
 **[O guia](guide.pt.md)**: a montagem mínima (a câmara, uma placa com câmara
@@ -172,7 +184,7 @@ esphome/       o firmware
   builds/      as imagens prontas das versões
   reef-colorimeter.yaml          configuração para copiar e adaptar
 dist/          o cartão do Home Assistant
-pcb/           placa de alimentação (carregador, 5 V, luz, besouro) que encaixa na placa da câmara: projeto KiCad para EasyEDA, ainda sem pistas (pcb/README.md)
+pcb/           placa principal (placa da câmara, ecrã, botão rotativo, carregador, 5 V, corte, luz, besouro): projeto KiCad, ficheiros Gerber, lista de componentes (pcb/README.md)
 homeassistant/ blueprint: anunciar que frasco está pronto
 doc/           o guia em oito idiomas (doc/<idioma>/), as suas imagens e o vídeo (doc/img)
 test/          testes no computador (câmara simulada) e testes no navegador da página e do cartão

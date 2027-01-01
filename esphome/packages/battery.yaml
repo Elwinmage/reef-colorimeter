@@ -3,6 +3,14 @@
 # It comes with the deep sleep (sleep.yaml): the device sleeps when nothing
 # happens, "Power off" in the menu, button A wakes it up (a buttons-* or
 # encoder package is needed). An empty cell puts it to sleep too.
+#
+# The level shows on the screen (icon at the top right, blinking when nearly
+# empty), in the menu (Settings > System), in Home Assistant, on the card, and
+# with the package led-rgb on the LED: its colour at start, then a red flash
+# every 10 s when nearly empty. It is an estimate: the voltage of a Li-ion cell
+# hardly moves between 30 and 60 %.
+#
+# With the main board of pcb/, take main-board.yaml instead.
 substitutions:
   battery_divider: "2.0"
   # Seconds without any button, page or measurement before sleeping; 0 = never
@@ -13,6 +21,13 @@ substitutions:
 
 packages:
   sleep: !include sleep.yaml
+
+esphome:
+  on_boot:
+    # A first value at once, not after 30 s
+    - priority: -100
+      then:
+        - component.update: battery_voltage
 
 sensor:
   - platform: adc
@@ -28,20 +43,23 @@ sensor:
       - sliding_window_moving_average:
           window_size: 4
           send_every: 1
+    on_value:
+      - lambda: |-
+          id(colorimeter).set_battery(x);
+          // On USB power the cell cannot be measured: the last level stays
+          if (id(colorimeter).has_battery() && !id(colorimeter).on_usb())
+            id(battery_level).publish_state(id(colorimeter).battery_percent());
     on_value_range:
       - below: ${battery_empty}
         then:
           - logger.log: "Battery empty"
           - reef_colorimeter.power_off: colorimeter
   - platform: template
+    id: battery_level
     name: Battery
     unit_of_measurement: "%"
     device_class: battery
+    state_class: measurement
     accuracy_decimals: 0
-    update_interval: 30s
+    update_interval: never
     entity_category: diagnostic
-    lambda: |-
-      if (!id(battery_voltage).has_state()) return NAN;
-      // Li-ion at rest: 4.2 V full, 3.3 V empty (the booster gives up below)
-      float pct = (id(battery_voltage).state - 3.3f) / (4.2f - 3.3f) * 100.0f;
-      return clamp(pct, 0.0f, 100.0f);

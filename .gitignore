@@ -20,3 +20,6 @@ __pycache__/
 
 # Assembly video (tools/video/make_video.py)
 reef-colorimeter-assembly*.mp4
+
+# 3D view (tools/board_3d)
+node_modules/

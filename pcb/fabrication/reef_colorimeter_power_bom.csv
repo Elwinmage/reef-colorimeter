@@ -1,21 +1,33 @@
-Comment,Designator,Footprint,LCSC,Quantity
-"BUZZER_12085","BZ1","Buzzer_12x9.5RM7.6","",1
-"10u","C3,C4","C_Disc_D5.0mm_W2.5mm_P5.00mm","",2
-"100n","C6","C_Disc_D5.0mm_W2.5mm_P5.00mm","",1
-"1N5819","D3,D7,D5","D_DO-41_SOD81_P10.16mm_Horizontal","",3
-"1N4148","D6","D_DO-35_SOD27_P7.62mm_Horizontal","",1
-"USB_IN","J1","JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal","",1
-"LED_STRIP","J3","JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal","",1
-"PANEL","J5","PinHeader_1x09_P2.54mm_Horizontal","",1
-"ESP_ROW_MINUS","J6","PinSocket_1x20_P2.54mm_Vertical","",1
-"ESP_ROW_PLUS","J7","PinSocket_1x20_P2.54mm_Vertical","",1
-"TP4056_IN","P1","PinHeader_1x02_P2.54mm_Vertical","",1
-"TP4056_OUT","P2","PinHeader_1x02_P2.54mm_Vertical","",1
-"MT3608_IN","P3","PinHeader_1x02_P2.54mm_Vertical","",1
-"MT3608_OUT","P4","PinHeader_1x02_P2.54mm_Vertical","",1
-"IRLZ44N","Q2","TO-220-3_Horizontal_TabDown","",1
-"PN2222A","Q3","TO-92_Inline","",1
-"10k","R10","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal","",1
-"100","R7","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal","",1
-"100k","R8,R11,R12","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal","",3
-"1k","R9","R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal","",1
+Quantity,Part,Designator,Note
+2,"JST PH connector S2B-PH-K, 2 pins, right angle","J2 J3","and its plug with wires"
+1,"LED 3 mm red","D1","optional"
+1,"LED 3 mm green","D2","optional"
+3,"Resistor 1k, 1/4 W, 6.3 mm body","R9 R14 R15",""
+2,"Schottky diode 1N5819, DO-41","D3 D6",""
+2,"P-channel MOSFET NDP6020P, TO-220","Q1 Q4","no longer made, old stock; or Q6 and Q7"
+4,"Resistor 10k, 1/4 W, 6.3 mm body","R2 R4 R10 R13",""
+4,"Resistor 100k, 1/4 W, 6.3 mm body","R1 R3 R8 R12",""
+3,"Ceramic disc capacitor 100 nF, 16 V or more, pitch 5 mm","C5 C6 C7",""
+2,"NPN transistor PN2222A, TO-92 (E B C)","Q2 Q5","a P2N2222A has its pins the other way round"
+4,"Diode 1N4148, DO-35","D4 D5 D7 D8","D8 only with D9"
+2,"P-channel MOSFET AO3401A, SOT-23","Q6 Q7","only in place of Q1 and Q4, never both"
+1,"Pin header 1 x 2 and a jumper","JP1","optional: bypass of the power switch"
+1,"Electrolytic capacitor 100 uF, 10 V or more, 6.3 x 11 mm, pitch 2.5 mm","C3",""
+1,"Electrolytic capacitor 220 uF, 10 V, 6.3 x 11 mm, pitch 2.5 mm","C4","11.5 mm high at most"
+1,"N-channel MOSFET IRLZ44N, TO-220","Q3","the L matters: not an IRFZ44N"
+1,"Resistor 100, 1/4 W, 6.3 mm body","R7",""
+1,"Passive magnetic buzzer 12 x 8.5 mm, 16 ohm, pins 7.6 mm apart","BZ1",""
+1,"Resistor 200k, 1/4 W, 6.3 mm body","R11",""
+1,"Female header 1 x 4, pitch 2.54 mm, 8.5 mm high","J5",""
+1,"Rotary encoder EC11 with push button, vertical, 20 mm shaft","SW1","and a knob of 16 mm at most"
+1,"Addressable RGB LED PL9823-F5, 5 mm","D9","optional"
+2,"Female header 1 x 20, pitch 2.54 mm, 8.5 mm high","J6 J7","bottom side"
+1,"Freenove ESP32-S3-WROOM CAM (FNK0085), with its pins","",""
+1,"OLED screen 0.96 in, SSD1306, I2C, pins GND VDD SCK SDA","","24.7 x 27 mm"
+1,"TP4056 USB-C charger module WITH protection (pads OUT and B)","","17.5 x 28 mm, USB-C in the middle of the short side"
+1,"MT3608 step-up module, USB-C version","","17.5 x 30 mm, set to 5.2 V first"
+1,"LiPo cell 3.7 V, 2000 mAh (103450)","","check the polarity of its plug"
+1,"White LED strip, 5 V (COB, high CRI)","","4 pieces in a square"
+1,"Knob for a 6 mm shaft, 16 mm or less","",""
+12,"M3 x 8 self-tapping screw","","6 board, 4 panel, 2 clamp"
+1,"Male pin strip, 2.54 mm, 10 pins","","cut one by one: 6 under the charger, 4 under the step-up"

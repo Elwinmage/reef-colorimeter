@@ -1,0 +1,30 @@
+# Real power off, for a battery that lasts months: a small circuit between the
+# charger and the booster cuts the supply of everything. Add it to sleep.yaml or
+# battery.yaml, nothing else changes: "Power off" and the idle time now cut the
+# supply. Pressing the knob (button A) for about 1.5 s switches on.
+#
+#   OUT+ of the charger --- S  P-MOSFET  D --- VIN+ of the booster
+#   100k from G to S; G to GND through an NPN transistor driven by power_hold_pin
+#   (10k in the base, 100k from base to GND)
+#   button: to GND, 1N4148 from G and 1N4148 from button_a_pin, both cathodes on it
+#
+# Flash this package BEFORE fitting the circuit: without it nothing holds the
+# supply, and the device goes off as soon as the button is released.
+#
+# GPIO46 is free on the Freenove board and low at reset, as the chip wants it.
+substitutions:
+  power_hold_pin: GPIO46
+
+switch:
+  - platform: gpio
+    id: power_hold
+    internal: true
+    restore_mode: ALWAYS_ON
+    pin:
+      number: ${power_hold_pin}
+      ignore_strapping_warning: true
+      # Kept during a restart or an update: the supply must not be cut then
+      hold_state: true
+
+reef_colorimeter:
+  power_hold_id: power_hold

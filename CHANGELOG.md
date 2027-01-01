@@ -2,6 +2,10 @@
 
 ## 0.4.0 - not released
 
+- **3D view of the main board in the documentation.** `doc/3d/main-board.html`,
+  one page that works without network (English, or French in a French
+  browser), and an animated picture in the READMEs. Made by `tools/board_3d/`.
+
 - **Panel for the screen and the knob.** The 0.96" screen board (GM009605,
   24.7 x 27 mm) is screwed by its four holes (20 x 22 mm apart, M2 x 4) on
   posts as high as its glass, the glass against the panel. New
@@ -29,6 +33,23 @@
   in safe mode (no API, no page). The loop task is now taken off the watchdog
   for the format, which happens once.
 
+- **Level of the battery** on the screen (blinks when nearly empty), in the menu
+  (Settings > System), on the card and on the LED, from the real curve of a
+  Li-ion cell instead of a straight line. First value right at start.
+- New package `main-board.yaml`: the power side of the main board in one line.
+- **One main board** (`pcb/`): routed, with its Gerber files and parts list. It
+  carries the camera board, the screen, the knob, the charger and the step-up
+  (soldered on pins), the power switch, the light switch and the buzzer. Never
+  made yet. The former board had a row of the camera board shifted by one pin:
+  do not use it.
+- **Case for the main board** (`cad/exports/power-board/`): new deck, panel and
+  socle; the USB-C panel socket is gone, the charger is the port.
+- **Real power off** (new package `power-latch.yaml`, to add to `sleep.yaml` or
+  `battery.yaml`): with a small circuit, the device cuts its own supply instead
+  of sleeping. Experimental: not tried on a real circuit yet.
+- **Home Assistant knows when the device sleeps**: the *Status* sensor says
+  `sleeping` instead of `idle`. The card shows it at once, and no longer asks
+  anything from a device that is asleep or unavailable.
 - **Drawings of the menu in the guides**: its pages, and how the screens follow each
   other (`tools/render_menu_map.py`).
 - **Fix: the battery was empty in less than two days of sleep.** The camera was

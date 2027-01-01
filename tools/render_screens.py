@@ -38,13 +38,22 @@ def centred(d, x, y, font, text, fill=255):
     d.text((x - font.getlength(text) / 2, y), text, font=font, fill=fill)
 
 
+def battery(d, x, pct=78):
+    """Level of the cell, as ReefColorimeter::draw_battery_(); returns the width taken."""
+    x0 = x - 16
+    d.rectangle([x0, 1, x0 + 13, 8], outline=255)
+    d.rectangle([x0 + 14, 3, x0 + 15, 6], fill=255)
+    d.rectangle([x0 + 2, 3, x0 + 1 + 10 * pct // 100, 6], fill=255)
+    return 16
+
+
 def screen(w, h, header, big, line, footer, side1, side2, alert):
     im = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(im)
     d.fontmode = "1"
     big = fit(BIG, big, w)
     if h >= 48:
-        d.text((0, 0), fit(SMALL, header, w), font=SMALL, fill=255)
+        d.text((0, 0), fit(SMALL, header, w - battery(d, w) - 2), font=SMALL, fill=255)
         centred(d, w / 2, 12, BIG, big)
         centred(d, w / 2, 40, SMALL, fit(SMALL, line, w))
         footer = fit(SMALL, footer, w - 2)
@@ -92,8 +101,9 @@ def menu_screen(w, h, title, footer, lines, cursor):
     d.fontmode = "1"
     row_h, y0 = 12, 0
     if h >= 48:
-        d.text((0, 0), fit(SMALL, title, w - 28), font=SMALL, fill=255)
-        d.text((w - SMALL.getlength(footer), 0), footer, font=SMALL, fill=255)
+        right = w - battery(d, w) - 4
+        d.text((0, 0), fit(SMALL, title, right - 28), font=SMALL, fill=255)
+        d.text((right - SMALL.getlength(footer), 0), footer, font=SMALL, fill=255)
         d.line([0, row_h - 1, w, row_h - 1], fill=255)
         y0 = row_h + 1
     rows = max(1, (h - y0) // row_h)

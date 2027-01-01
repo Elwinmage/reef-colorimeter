@@ -52,6 +52,9 @@
 #ifdef USE_BINARY_SENSOR
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #endif
+#ifdef USE_SWITCH
+#include "esphome/components/switch/switch.h"
+#endif
 
 #include "rc_advice.h"
 #include "rc_catalog.h"
@@ -183,6 +186,12 @@ class ReefColorimeter : public Component,
   // Last thing before the deep sleep: the camera has its own supply and no
   // power-down pin, it would go on drawing 20 to 100 mA
   void on_shutdown() override;
+  // Everything is stopped and saved: with the package power-latch, the supply
+  // is cut here. On USB it is not, and the deep sleep takes over.
+  void on_powerdown() override;
+#ifdef USE_SWITCH
+  void set_power_hold(switch_::Switch *hold) { this->power_hold_ = hold; }
+#endif
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::LATE; }
 
@@ -223,6 +232,12 @@ class ReefColorimeter : public Component,
   // the tests that are not calibrated nor the small screen
   void state_to_json(JsonObject root, bool compact = false);
   std::string state_name() const;
+  // Voltage of the cell (package battery.yaml). Above 4.4 V it is not a cell but
+  // the USB supply, which takes its place on the main board of pcb/.
+  void set_battery(float volts);
+  bool has_battery() const { return this->battery_v_ > 0; }
+  bool on_usb() const { return this->battery_v_ > 4.4f; }
+  int battery_percent() const { return colorcore::battery_percent(this->battery_v_); }
   bool is_busy() const { return this->busy_.load(); }
   // Nothing running and nothing waiting: a battery device may go to sleep
   bool can_sleep() const;
@@ -318,12 +333,15 @@ class ReefColorimeter : public Component,
   void change_settings_(std::function<void(rc::Settings &)> fn);
   void check_sleep_();
 #ifdef USE_DISPLAY
+  // Level of the cell, its right edge at x; returns the width taken (0 = not measured)
+  int draw_battery_(display::Display &it, int x, int y, Color color = display::COLOR_ON);
   void draw_menu_(display::Display &it, display::BaseFont *small, const colorcore::UiScreen &s);
 #endif
   void touch_() { this->last_activity_ms_ = millis(); }
   bool mount_card_();
   bool card_info_(uint64_t &total, uint64_t &free_bytes) const;
   void on_sled_(bool closed);
+  float battery_v_{0};
   bool sled_open_() const { return this->sled_known_ && !this->sled_closed_; }
 
   web_server_base::WebServerBase *base_;
@@ -333,6 +351,9 @@ class ReefColorimeter : public Component,
   std::string username_, password_, default_aquarium_, version_;
 #ifdef USE_LIGHT
   light::LightState *light_{nullptr};
+#ifdef USE_SWITCH
+  switch_::Switch *power_hold_{nullptr};
+#endif
 #endif
 #ifdef USE_SENSOR
   sensor::Sensor *value_sensor_{nullptr};

@@ -60,6 +60,18 @@ Assistant and two dosing pumps taking the dose they propose. Also with
 > boards and its logic is tested on a computer with a simulated chamber; no
 > part has been printed. See the limits in the guide.
 
+## The main board
+
+![The main board](doc/img/main-board-3d.webp)
+
+[**3D view to turn by hand**](doc/3d/main-board.html): download this page and open it in a browser; it works without network (views from above and below, exploded, in the case).
+
+Everything on one board: the camera board plugs under it, the screen, the knob, the charger and the step-up stand on it. Gerber files, parts list and printed parts are in [`pcb/`](pcb/README.md) and `cad/exports/power-board/`. No board has been made yet.
+
+| | |
+|---|---|
+| ![case](doc/img/power-board-case.png) | ![below](doc/img/power-board-3d-below.png) |
+
 ## Guide
 
 **[The guide](doc/en/guide.md)**: the minimal build (the chamber, a camera
@@ -174,7 +186,7 @@ esphome/       the firmware
   builds/      the ready-made images of the releases
   reef-colorimeter.yaml          configuration to copy and adapt
 dist/          the Home Assistant card (notes in lovelace/)
-pcb/           power board (charger, 5 V, light, buzzer) that plugs on the camera board: KiCad project for EasyEDA, not routed yet (pcb/README.md)
+pcb/           main board (camera board, screen, knob, charger, 5 V, power switch, light, buzzer): KiCad project, Gerber files, parts list (pcb/README.md)
 homeassistant/ blueprint: say which vial is ready
 doc/           the guide in eight languages (doc/<language>/), its pictures and the video (doc/img)
 test/          host tests (simulated chamber) and browser tests of the page and of the card

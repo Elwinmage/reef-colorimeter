@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reef colorimeter: main board in 3D</title>
+<style>
+body{margin:0;background:#dfe5e8;color:#121a1f;font:16px/1.45 system-ui,sans-serif;color-scheme:light;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px 16px 4px}h1{font-size:24px;line-height:1.1;margin:0}header p{margin:4px 0 0;font-size:14px;color:#44525a}
+#v{flex:1;min-height:0;position:relative;touch-action:none}canvas{display:block}
+#l span{position:absolute;transform:translate(-50%,-50%);background:#121a1fe0;color:#fff;font-size:13px;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 16px}
+button{flex:1 1 auto;min-height:44px;border:1px solid #121a1f;background:#fff;color:#121a1f;border-radius:6px;font:inherit;font-size:15px;padding:0 12px}
+button[aria-pressed=true]{background:#121a1f;color:#fff}button:focus-visible{outline:3px solid #0a7d55;outline-offset:2px}
+#m{position:absolute;inset:0;display:grid;place-items:center}
+</style></head><body>
+<header><h1 data-fr="Carte principale du colorimètre">Main board of the colorimeter</h1><p data-fr="Glisser pour tourner, pincer ou molette pour zoomer. Modules dessinés d'après leurs cotes, aspect indicatif.">Drag to turn, pinch or scroll to zoom. Modules drawn from their sizes, indicative look.</p></header>
+<div id="v"><div id="m" data-fr="Chargement des pièces…">Loading the parts…</div><div id="l"></div></div>
+<nav><button id="b-top" data-fr="Dessus">Top</button><button id="b-bot" data-fr="Dessous (ESP)">Below (ESP)</button><button id="b-ex" aria-pressed="false" data-fr="Éclater">Explode</button><button id="b-case" aria-pressed="false" data-fr="Boîtier">Case</button><button id="b-lab" aria-pressed="true" data-fr="Noms">Names</button></nav>
+<script>
+if (/^fr/i.test(navigator.language || '')) { document.documentElement.lang = 'fr'; for (const e of document.querySelectorAll('[data-fr]')) e.textContent = e.dataset.fr; }
+const fail = t => { const m = document.getElementById('m'); if (m) m.textContent = /webgl/i.test(t) ? '3D (WebGL) is switched off in this browser.' : 'The 3D view cannot start here: ' + t; };
+addEventListener('error', e => fail(e.message)); addEventListener('unhandledrejection', e => fail(e.reason && e.reason.message || e.reason));
+</script>
+<!-- scene --></body></html>

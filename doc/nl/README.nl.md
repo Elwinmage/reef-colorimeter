@@ -63,6 +63,18 @@ over. Engelse ondertitels, ook [in het Frans](../img/video-fr.webp).
 > een gesimuleerde kamer; er is nog geen onderdeel geprint. Zie de beperkingen
 > in de handleiding.
 
+## De hoofdprint
+
+![De hoofdprint](../img/main-board-3d.webp)
+
+[**3D-weergave om te draaien**](../3d/main-board.html): download deze pagina en open ze in een browser; ze werkt zonder netwerk (van boven en van onder, uit elkaar, in de behuizing).
+
+Alles op één print: het camerabord wordt er van onderen ingestoken; scherm, draaiknop, lader en omvormer staan erop. De Gerber-bestanden, de onderdelenlijst en de te printen delen staan in [`pcb/`](../../pcb/README.md) en `cad/exports/power-board/`. Er is nog geen print gemaakt.
+
+| | |
+|---|---|
+| ![case](../img/power-board-case.png) | ![below](../img/power-board-3d-below.png) |
+
 ## Handleiding
 
 **[De handleiding](guide.nl.md)**: de minimale opbouw (de kamer, een
@@ -173,7 +185,7 @@ esphome/       de firmware
   builds/      de kant-en-klare images van de releases
   reef-colorimeter.yaml          configuratie om te kopiëren en aan te passen
 dist/          de Home Assistant-kaart
-pcb/           voedingsprint (lader, 5 V, licht, zoemer) die op het camerabord wordt gestoken: KiCad-project voor EasyEDA, nog niet gerouteerd (pcb/README.md)
+pcb/           hoofdprint (camerabord, scherm, draaiknop, lader, 5 V, uitschakeling, licht, zoemer): KiCad-project, Gerber-bestanden, onderdelenlijst (pcb/README.md)
 homeassistant/ blueprint: melden welk buisje klaar is
 doc/           de handleiding in acht talen (doc/<taal>/), de afbeeldingen en de video (doc/img)
 test/          tests op de computer (gesimuleerde kamer) en browsertests van de pagina en de kaart

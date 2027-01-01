@@ -1,5 +1,6 @@
 #include "ui.h"
 
+#include <cstdio>
 #include <algorithm>
 
 namespace colorcore {
@@ -625,6 +626,13 @@ std::vector<Ui::Item> Ui::items_(const Level &level, uint64_t now_ms) const {
       break;
     case Page::kSystem:
       info("Version", this->info_.version);
+      if (this->info_.usb) {
+        info("Battery", "on USB");
+      } else if (this->info_.battery >= 0) {
+        char text[24];
+        snprintf(text, sizeof(text), "%.2fV %d%%", this->info_.battery_v, this->info_.battery);
+        info("Battery", text);
+      }
       open("Restart", Page::kConfirmRestart);
       break;
     case Page::kConfirmOff:
@@ -780,6 +788,20 @@ UiAction Ui::menu_input_(UiInput in, uint64_t now_ms) {
       return {UiAction::kPowerOff, ""};
   }
   return {};
+}
+
+int battery_percent(float volts) {
+  static constexpr struct { float v; int pct; } kCurve[] = {
+      {3.35f, 0},  {3.50f, 4},  {3.60f, 8},  {3.68f, 15}, {3.73f, 25}, {3.77f, 35}, {3.80f, 45},
+      {3.84f, 55}, {3.89f, 65}, {3.95f, 74}, {4.02f, 83}, {4.10f, 92}, {4.17f, 100}};
+  if (!(volts > kCurve[0].v))
+    return 0;
+  for (size_t i = 1; i < sizeof(kCurve) / sizeof(kCurve[0]); ++i) {
+    const auto &a = kCurve[i - 1], &b = kCurve[i];
+    if (volts < b.v)
+      return static_cast<int>(a.pct + (volts - a.v) / (b.v - a.v) * (b.pct - a.pct) + 0.5f);
+  }
+  return 100;
 }
 
 }  // namespace colorcore

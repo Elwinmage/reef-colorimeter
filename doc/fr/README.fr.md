@@ -61,6 +61,18 @@ proposent. Existe aussi [sous-titrée en anglais](../img/video-en.webp).
 > pour les deux cartes et sa logique est testée sur ordinateur avec une chambre
 > simulée ; aucune pièce n'a encore été imprimée. Voir les limites dans le guide.
 
+## La carte principale
+
+![La carte principale](../img/main-board-3d.webp)
+
+[**Vue 3D à faire tourner**](../3d/main-board.html) : télécharger cette page et l'ouvrir dans un navigateur ; elle marche sans réseau (vues de dessus et de dessous, éclatée, dans le boîtier).
+
+Tout sur une seule carte : la carte caméra s'enfiche dessous, l'écran, la molette, le chargeur et l'élévateur sont dessus. Les fichiers Gerber, la liste des composants et les pièces à imprimer sont dans [`pcb/`](../../pcb/README.md) et `cad/exports/power-board/`. Aucune carte n'a encore été fabriquée.
+
+| | |
+|---|---|
+| ![case](../img/power-board-case.png) | ![below](../img/power-board-3d-below.png) |
+
 ## Guide
 
 **[Le guide](guide.fr.md)** : le montage minimal (la chambre, une carte caméra
@@ -171,7 +183,7 @@ esphome/       le firmware
   builds/      les images toutes prêtes des versions
   reef-colorimeter.yaml          configuration à copier et adapter
 dist/          la carte Home Assistant
-pcb/           carte d'alimentation (chargeur, 5 V, éclairage, buzzer) qui s'enfiche sur la carte caméra : projet KiCad pour EasyEDA, pas encore routé (pcb/README.md)
+pcb/           carte principale (carte caméra, écran, molette, chargeur, 5 V, coupure, éclairage, buzzer) : projet KiCad, fichiers Gerber, liste des composants (pcb/README.md)
 homeassistant/ blueprint : annoncer quelle fiole est prête
 doc/           le guide en huit langues (doc/<langue>/), ses images et la vidéo (doc/img)
 test/          tests sur ordinateur (chambre simulée) et tests navigateur de la page et de la carte

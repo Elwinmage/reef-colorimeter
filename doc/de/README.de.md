@@ -65,6 +65,18 @@ Untertitel auf Englisch, auch [auf Französisch](../img/video-fr.webp).
 > simulierten Kammer getestet; noch kein Teil wurde gedruckt. Siehe die
 > Grenzen in der Anleitung.
 
+## Die Hauptplatine
+
+![Die Hauptplatine](../img/main-board-3d.webp)
+
+[**3D-Ansicht zum Drehen**](../3d/main-board.html): diese Seite herunterladen und im Browser öffnen; sie funktioniert ohne Netz (Ansicht von oben und unten, zerlegt, im Gehäuse).
+
+Alles auf einer Platine: Das Kamera-Board wird von unten eingesteckt, Display, Drehknopf, Lader und Wandler sitzen darauf. Gerber-Dateien, Stückliste und Druckteile liegen in [`pcb/`](../../pcb/README.md) und `cad/exports/power-board/`. Es wurde noch keine Platine hergestellt.
+
+| | |
+|---|---|
+| ![case](../img/power-board-case.png) | ![below](../img/power-board-3d-below.png) |
+
 ## Anleitung
 
 **[Die Anleitung](guide.de.md)**: der Minimalaufbau (die Kammer, ein
@@ -175,7 +187,7 @@ esphome/       die Firmware
   builds/      die fertigen Images der Releases
   reef-colorimeter.yaml          Konfiguration zum Kopieren und Anpassen
 dist/          die Home-Assistant-Karte
-pcb/           Stromversorgungsplatine (Lader, 5 V, Licht, Summer), die auf das Kamera-Board gesteckt wird: KiCad-Projekt für EasyEDA, noch nicht geroutet (pcb/README.md)
+pcb/           Hauptplatine (Kamera-Board, Display, Drehknopf, Lader, 5 V, Abschaltung, Licht, Summer): KiCad-Projekt, Gerber-Dateien, Stückliste (pcb/README.md)
 homeassistant/ Blueprint: ansagen, welche Küvette fertig ist
 doc/           die Anleitung in acht Sprachen (doc/<Sprache>/), ihre Bilder und das Video (doc/img)
 test/          Tests am Computer (simulierte Kammer) und Browser-Tests der Seite und der Karte

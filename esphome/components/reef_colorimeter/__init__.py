@@ -21,6 +21,7 @@ from esphome.components import (
     esp32_camera,
     light,
     sensor,
+    switch,
     text_sensor,
     web_server_base,
 )
@@ -71,6 +72,7 @@ CONF_ON_TIMER_REMINDER = "on_timer_reminder"
 CONF_ON_SLEEP = "on_sleep"
 CONF_SLEEP_AFTER = "sleep_after"
 CONF_SLED_ID = "sled_id"
+CONF_POWER_HOLD_ID = "power_hold_id"
 CONF_SD_CARD = "sd_card"
 CONF_CMD_PIN = "cmd_pin"
 CONF_DATA0_PIN = "data0_pin"
@@ -187,6 +189,8 @@ CONFIG_SCHEMA = cv.All(
             # Switch that is on while the sled is closed: no measurement with the sled
             # open, and closing it on a vial that is ready starts the measurement
             cv.Optional(CONF_SLED_ID): cv.use_id(binary_sensor.BinarySensor),
+            # Keeps the supply on (package power-latch): released to switch off
+            cv.Optional(CONF_POWER_HOLD_ID): cv.use_id(switch.Switch),
             # Memory card: photos of the calibrations, last measurements of each test
             cv.Optional(CONF_SD_CARD): SD_CARD_SCHEMA,
             # Aquarium of the reeftank integration (can be changed from the page)
@@ -231,6 +235,8 @@ async def to_code(config):
         cg.add(var.set_auth(config[CONF_USERNAME], config[CONF_PASSWORD]))
     if CONF_LIGHT_ID in config:
         cg.add(var.set_light(await cg.get_variable(config[CONF_LIGHT_ID])))
+    if CONF_POWER_HOLD_ID in config:
+        cg.add(var.set_power_hold(await cg.get_variable(config[CONF_POWER_HOLD_ID])))
     if CONF_SLED_ID in config:
         cg.add(var.set_sled(await cg.get_variable(config[CONF_SLED_ID])))
     if card := config.get(CONF_SD_CARD):

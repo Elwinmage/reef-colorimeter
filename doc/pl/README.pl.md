@@ -62,6 +62,18 @@ Napisy po angielsku, także [po francusku](../img/video-fr.webp).
 > symulowaną komorą; żadna część nie została jeszcze wydrukowana. Ograniczenia
 > opisuje instrukcja.
 
+## Płytka główna
+
+![Płytka główna](../img/main-board-3d.webp)
+
+[**Widok 3D do obracania**](../3d/main-board.html): pobierz tę stronę i otwórz ją w przeglądarce; działa bez sieci (widok z góry i z dołu, rozłożony, w obudowie).
+
+Wszystko na jednej płytce: płytkę kamery wpina się od spodu, a ekran, pokrętło, ładowarka i przetwornica są na wierzchu. Pliki Gerber, lista elementów i części do druku są w [`pcb/`](../../pcb/README.md) i `cad/exports/power-board/`. Żadna płytka nie została jeszcze wykonana.
+
+| | |
+|---|---|
+| ![case](../img/power-board-case.png) | ![below](../img/power-board-3d-below.png) |
+
 ## Instrukcja
 
 **[Instrukcja](guide.pl.md)**: minimalny zestaw (komora, płytka z kamerą i
@@ -172,7 +184,7 @@ esphome/       firmware
   builds/      gotowe obrazy wydań
   reef-colorimeter.yaml          konfiguracja do skopiowania i dostosowania
 dist/          karta Home Assistant
-pcb/           płytka zasilania (ładowarka, 5 V, światło, brzęczyk) wpinana w płytkę kamery: projekt KiCad dla EasyEDA, jeszcze bez ścieżek (pcb/README.md)
+pcb/           płytka główna (płytka kamery, ekran, pokrętło, ładowarka, 5 V, odcinanie zasilania, światło, brzęczyk): projekt KiCad, pliki Gerber, lista elementów (pcb/README.md)
 homeassistant/ blueprint: ogłoś, która fiolka jest gotowa
 doc/           instrukcja w ośmiu językach (doc/<język>/), jej obrazy i wideo (doc/img)
 test/          testy na komputerze (symulowana komora) i testy strony oraz karty w przeglądarce

@@ -482,29 +482,27 @@ magnetischer „12085"-Summer mit 16 Ohm: Er braucht einen Transistor (einen
 S8050 oder 2N2222, 1 kOhm in der Basis, eine Diode 1N4148 parallel zum
 Summer), nicht den Pin direkt.
 
-**Die Stromversorgungsplatine** (`deck_power` = 2) ersetzt Lader,
-Aufwärtswandler, Relais, Summertransistor und Kabelkanal durch eine Platine,
-Summer inbegriffen (darauf gelötet, unter den Schalllöchern des Decks), in
-[`pcb/`](../../pcb/README.md), nur bedrahtete Bauteile (mit dem Lötkolben
-gelötet): Lader und Wandler bleiben die Module TP4056 USB-C und MT3608, auf
-die Platine gelegt und mit kurzen Drähten verbunden. Sie wird über zwei
-Buchsenleisten auf die Stifte des Kamera-Boards gesteckt und auf vier Säulen
-(`17`) geschraubt, die um den Board-Halter geklebt sind. Keine Drähte mehr
-zwischen ihr und dem ESP: Nur die Einbaubuchse, der Akku, der LED-Streifen,
-der Summer und die Blende kommen an sie. Der Akku wird an B+ B− des
-Lademoduls gelötet, das die geschützte Ausführung mit 6 Lötflächen sein muss;
-den Wandler vor dem Verdrahten auf 5,1 V einstellen.
+**Die Hauptplatine** (`deck_power` = 2) vereint alles auf einer Platine von
+100 x 100 mm, in [`pcb/`](../../pcb/README.md): Lader, Aufwärtswandler,
+Abschaltung (ausgeschaltet fast kein Verbrauch), Licht, Summer sowie Display
+und Drehknopf, direkt unter der Blende. Alles wird mit dem Lötkolben gelötet;
+Lader und Wandler bleiben die USB-C-Module TP4056 und MT3608, auf Stiften
+angelötet. Das Kamera-Board wird von unten eingesteckt, die Platine auf sechs
+Säulen (`17`) geschraubt. Nur Akku und LED-Streifen werden verdrahtet, jeder
+an seinem Stecker. Den Wandler vor dem Einlöten auf 5,2 V einstellen und die
+Polarität des Akkusteckers prüfen.
 
-![Die Stromversorgungsplatine auf ihrem Sockel](../img/power-board-socle.png)
+![Die Hauptplatine im Gehäuse](../img/power-board-case.png)
 
-*1 Säulen des Sockels, 2 Stromversorgungsplatine, 3 USB-C-Einbaubuchse,
-4 Akku.*
-
-Die Teile dieser Version (`07`, `09`, `11`, `13`, `17`) liegen in
-`cad/exports/power-board/`: Der Hut hat nicht dieselben gravierten Umrisse,
-der Akkuhalter hat keine Tasche mehr für den Lader, und das obere Deck hat
-keinen Summerring: Seine Schalllöcher liegen über dem Summer der Platine. Die
-Platine ist noch nicht geroutet: siehe [`pcb/README.md`](../../pcb/README.md).
+Firmware: `main-board` ersetzt `battery`, `sleep`, `power-latch` und `light`
+(diese und `light-relay` entfernen). Der Akkustand steht oben rechts auf dem
+Display, unter *Settings > System*, in Home Assistant und auf der Karte; mit
+`led-rgb` zeigt ihn die LED beim Start (grün, orange, rot, weiß an USB) und
+blinkt rot, wenn der Akku fast leer ist. Es ist eine Schätzung. `09`, `10`, `11` und `17` aus
+`cad/exports/power-board/` drucken; ein schon gedruckter Hut kann bleiben, nur
+seine gravierten Markierungen sind anders. Gerber-Dateien und Stückliste sind
+fertig, aber es wurde noch keine Platine hergestellt: siehe
+[`pcb/README.md`](../../pcb/README.md).
 
 **Mit dem XIAO** kein Modul: Das Board hat seinen eigenen Lader. Der Akku
 wird an die Lötflächen `BAT+` und `BAT-` unter dem Board gelötet und lädt über
@@ -848,6 +846,10 @@ Assistant.
 Zwei Einstellungen des Pakets `sleep` sind auch da: *Automatic sleep* (aus: das
 Gerät schläft nur auf Anforderung) und *Sleep after*, 1 bis 120 Minuten ohne
 Aktivität. Sie folgen dem Menü und der Seite.
+
+Der Sensor *Status* wechselt kurz vor dem Tiefschlaf auf `sleeping` und behält
+diesen Wert bis zum Aufwachen; verschwindet das Gerät, ohne zu schlafen (kein
+Strom), wird es *nicht verfügbar*.
 
 **Aktionen** (`esphome.<name>_...`): `measure` (test: eine ID, `auto` oder
 leer für den gewählten Test), `timer_start` (test, seconds: 0 = die Zeit des

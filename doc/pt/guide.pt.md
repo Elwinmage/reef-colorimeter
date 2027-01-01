@@ -459,29 +459,26 @@ passivo «12085» de 16 ohms: precisa de um transístor (um S8050 ou um 2N2222,
 1 kohm na base, um díodo 1N4148 em paralelo com o besouro), e não do pino
 diretamente.
 
-**A placa de alimentação** (`deck_power` = 2) substitui o carregador, o
-elevador, o relé, o transístor do besouro e a calha de cabos por uma única
-placa, besouro incluído (soldado nela, sob os furos de som da plataforma), em
-[`pcb/`](../../pcb/README.md), só com componentes de furo passante (soldados
-com ferro de soldar): o carregador e o elevador continuam a ser os módulos
-TP4056 USB-C e MT3608, pousados na placa e ligados por fios curtos. Encaixa
-nos pinos da placa da câmara por duas filas de conectores fêmea, e
-aparafusa-se em quatro colunas (`17`) coladas à volta do suporte da placa. Já
-não há fios entre ela e o ESP: só lhe chegam a ficha de painel, a bateria, a
-fita LED, o besouro e o painel. A bateria solda-se em B+ B− do módulo
-carregador, que tem de ser o protegido de 6 pastilhas; ajuste o elevador para
-5,1 V antes de o ligar.
+**A placa principal** (`deck_power` = 2) reúne tudo numa só placa de
+100 x 100 mm, em [`pcb/`](../../pcb/README.md): carregador, elevador, corte de
+alimentação (quase nenhum consumo quando desligada), luz, besouro, e também o
+ecrã e o botão rotativo, mesmo por baixo do painel. Tudo se solda com ferro de
+soldar; o carregador e o elevador continuam a ser os módulos USB-C TP4056 e
+MT3608, soldados em pinos. A placa da câmara encaixa por baixo, e o conjunto
+aparafusa-se em seis colunas (`17`). Só a bateria e a fita LED levam fios, cada
+uma no seu conector. Ajuste o elevador para 5,2 V antes de o soldar e verifique
+a polaridade da ficha da bateria.
 
-![A placa de alimentação no seu soco](../img/power-board-socle.png)
+![A placa principal na caixa](../img/power-board-case.png)
 
-*1 colunas do soco, 2 placa de alimentação, 3 ficha USB-C de painel,
-4 bateria.*
-
-As peças desta versão (`07`, `09`, `11`, `13`, `17`) estão em
-`cad/exports/power-board/`: o chapéu não tem os mesmos contornos gravados, o
-suporte da bateria já não tem o alojamento do carregador, e a plataforma
-superior não tem anel de besouro: os seus furos de som estão por cima do
-besouro da placa. A placa ainda não tem pistas: veja
+Firmware: `main-board` substitui `battery`, `sleep`, `power-latch` e `light`
+(retire-os, e também `light-relay`). O nível da bateria aparece no canto superior
+direito do ecrã, em *Settings > System*, no Home Assistant e no cartão; com
+`led-rgb`, o LED indica-o no arranque (verde, laranja, vermelho, branco em USB) e
+depois pisca a vermelho quando está quase vazia. É uma estimativa. Imprima `09`, `10`, `11` e `17` a partir de
+`cad/exports/power-board/`; um chapéu já impresso pode ficar, só mudam as suas
+marcas gravadas. Os ficheiros Gerber e a lista de componentes estão prontos,
+mas ainda não foi fabricada nenhuma placa: veja
 [`pcb/README.md`](../../pcb/README.md).
 
 **Com a XIAO**, nenhum módulo: a placa tem o seu próprio carregador. A bateria
@@ -819,6 +816,9 @@ botão A (premir o botão rotativo) o acorda, não o Home Assistant.
 Há também dois ajustes do pacote `sleep`: *Automatic sleep* (desligado: o
 aparelho só entra em repouso a pedido) e *Sleep after*, de 1 a 120 minutos sem
 atividade. Seguem o menu e a página.
+
+O sensor *Status* passa a `sleeping` mesmo antes do repouso e mantém esse valor
+até o aparelho acordar; um aparelho que desaparece sem adormecer (sem corrente) fica *indisponível*.
 
 **Ações** (`esphome.<nome>_...`): `measure` (test: um id, `auto`, ou vazio
 para o teste selecionado), `timer_start` (test, seconds: 0 = o tempo do

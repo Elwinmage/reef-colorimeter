@@ -1,3 +1,4 @@
+#include <cmath>
 // Host tests of the analysis core: g++ only, run by `make -C test/host`.
 #include <algorithm>
 #include <cstdio>
@@ -923,6 +924,45 @@ TEST(ui_menu_timers_results_power) {
   ui.set_info(info);
   ui.input(UiInput::kOk, t);  // still on the menu entry
   CHECK(menu_texts(ui, t) == (std::vector<std::string>{"Measure", "Timers", "Results", "Settings", "< Close"}));
+}
+
+TEST(ui_battery_level) {
+  // Ends, order, and no jump
+  CHECK(battery_percent(0) == 0 && battery_percent(3.35f) == 0 && battery_percent(NAN) == 0);
+  CHECK(battery_percent(4.17f) == 100 && battery_percent(4.7f) == 100);
+  CHECK(battery_percent(3.80f) == 45);
+  int last = 0;
+  for (float v = 3.3f; v < 4.25f; v += 0.005f) {
+    const int p = battery_percent(v);
+    CHECK(p >= last && p - last <= 3);
+    last = p;
+  }
+
+  TimerQueue q;
+  Ui ui;
+  ui.set_timers(&q);
+  ui.set_tests(ui_tests());
+  ui.set_menu(true);
+  UiInfo info;
+  info.version = "1";
+  auto system = [&]() {
+    ui.set_info(info);
+    uint64_t t = 0;
+    while (ui.state() == UiState::kMenu)
+      ui.input(UiInput::kBack, t);
+    for (int i = 0; i < 9 && !ui.on_menu_entry(); ++i)
+      ui.input(UiInput::kNext, t);
+    ui.input(UiInput::kOk, t);
+    menu_pick(ui, "Settings", t);
+    menu_pick(ui, "System", t);
+    return ui.screen(t).menu;
+  };
+  CHECK(system()[1].text == "Restart");  // not measured: no line
+  info.battery = 80;
+  info.battery_v = 3.99f;
+  CHECK(system()[1].text == "Battery" && system()[1].value == "3.99V 80%" && !system()[1].active);
+  info.usb = true;
+  CHECK(system()[1].value == "on USB");
 }
 
 TEST(ui_menu_groups_many_tests_by_brand) {

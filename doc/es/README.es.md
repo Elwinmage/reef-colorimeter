@@ -62,6 +62,18 @@ Subtítulos en inglés, también [en francés](../img/video-fr.webp).
 > las dos placas y su lógica se prueba en un ordenador con una cámara simulada;
 > todavía no se ha impreso ninguna pieza. Vea los límites en la guía.
 
+## La placa principal
+
+![La placa principal](../img/main-board-3d.webp)
+
+[**Vista 3D para girar**](../3d/main-board.html): descargar esta página y abrirla en un navegador; funciona sin red (vistas desde arriba y desde abajo, despiece, en la caja).
+
+Todo en una sola placa: la placa de la cámara se enchufa por debajo; la pantalla, el mando, el cargador y el elevador van encima. Los archivos Gerber, la lista de componentes y las piezas impresas están en [`pcb/`](../../pcb/README.md) y `cad/exports/power-board/`. Todavía no se ha fabricado ninguna placa.
+
+| | |
+|---|---|
+| ![case](../img/power-board-case.png) | ![below](../img/power-board-3d-below.png) |
+
 ## Guía
 
 **[La guía](guide.es.md)**: el montaje mínimo (la cámara, una placa con cámara
@@ -172,7 +184,7 @@ esphome/       el firmware
   builds/      las imágenes listas de las versiones
   reef-colorimeter.yaml          configuración para copiar y adaptar
 dist/          la tarjeta de Home Assistant
-pcb/           placa de alimentación (cargador, 5 V, luz, zumbador) que se enchufa en la placa de la cámara: proyecto KiCad para EasyEDA, aún sin rutar (pcb/README.md)
+pcb/           placa principal (placa de la cámara, pantalla, mando, cargador, 5 V, corte, luz, zumbador): proyecto KiCad, archivos Gerber, lista de componentes (pcb/README.md)
 homeassistant/ blueprint: anunciar qué vial está listo
 doc/           la guía en ocho idiomas (doc/<idioma>/), sus imágenes y el vídeo (doc/img)
 test/          pruebas en ordenador (cámara simulada) y pruebas en navegador de la página y de la tarjeta

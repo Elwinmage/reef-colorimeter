@@ -463,27 +463,28 @@ faut alors un transistor.
 2N2222, 1 kΩ dans la base, une diode 1N4148 aux bornes du buzzer), pas la
 broche en direct.
 
-**La carte d'alimentation** (`deck_power` = 2) remplace le chargeur,
-l'élévateur, le relais, le transistor du buzzer et la goulotte par une seule
-carte, buzzer compris (soudé dessus, sous les trous de son du couvercle), dans [`pcb/`](../../pcb/README.md), en composants traversants
-uniquement (soudure au fer) : le chargeur et l'élévateur y restent les modules
-TP4056 USB-C et MT3608, couchés sur la carte et reliés par de courts fils.
-Elle s'enfiche sur les broches de la
-carte caméra, par deux rangées de connecteurs femelles, et se visse sur quatre
-plots (`17`) collés autour du support de carte. Plus aucun fil entre elle et
-l'ESP : seuls arrivent la prise de façade, l'accu, le ruban LED, le buzzer et
-le panneau. L'accu se soude sur B+ B− du module chargeur, qui doit être le
-modèle protégé à 6 pastilles ; l'élévateur se règle à 5,1 V avant câblage.
+**La carte principale** (`deck_power` = 2) réunit tout sur une seule carte de
+100 x 100 mm, dans [`pcb/`](../../pcb/README.md) : chargeur, élévateur,
+coupure d'alimentation (presque aucune consommation à l'arrêt), éclairage,
+buzzer, ainsi que l'écran et la molette, juste sous le panneau. Tout se soude
+au fer ; le chargeur et l'élévateur restent les modules TP4056 et MT3608
+USB-C, soudés sur des broches. La carte caméra s'enfiche dessous, et
+l'ensemble se visse sur six plots (`17`). Seuls l'accu et le ruban LED se
+câblent, chacun sur son connecteur. Réglez l'élévateur sur 5,2 V avant de le
+souder, et vérifiez la polarité de la prise de l'accu.
 
-![La carte d'alimentation sur son socle](../img/power-board-socle.png)
+![La carte principale dans le boîtier](../img/power-board-case.png)
 
-*1 plots du socle, 2 carte d'alimentation, 3 prise USB-C de façade, 4 accu.*
-
-Les pièces de cette version (`07`, `09`, `11`, `13`, `17`) sont dans
-`cad/exports/power-board/` : le chapeau n'a pas les mêmes contours gravés,
-le bac de l'accu n'a plus la poche du chargeur, et le couvercle du haut
-n'a plus l'anneau du buzzer : ses trous de son sont au-dessus de celui de la carte. La carte n'est pas encore
-routée : voir [`pcb/README.md`](../../pcb/README.md).
+Firmware : `main-board` remplace `battery`, `sleep`, `power-latch` et `light`
+(retirez-les, ainsi que `light-relay`). Le niveau de l'accu s'affiche en haut à
+droite de l'écran, dans *Settings > System*, dans Home Assistant et sur la
+carte ; avec `led-rgb`, la LED le donne au démarrage (vert, orange, rouge, blanc
+sur USB), puis clignote en rouge quand l'accu est presque vide. C'est une
+estimation. Imprimez `09`, `10`, `11` et `17` depuis
+`cad/exports/power-board/` ; un chapeau déjà imprimé peut rester, seuls ses
+repères gravés changent. Les fichiers Gerber et la liste des composants sont
+prêts, mais aucune carte n'a encore été fabriquée : voir
+[`pcb/README.md`](../../pcb/README.md).
 
 **Avec le XIAO**, pas de module : la carte a son chargeur. L'accu se soude sur
 les pastilles `BAT+` et `BAT-` sous la carte, et se recharge par la prise USB-C
@@ -869,6 +870,10 @@ Assistant.
 Deux réglages du paquet `sleep` y sont aussi : *Automatic sleep* (coupé : le
 boîtier ne s'endort que si on le demande) et *Sleep after*, de 1 à 120 minutes
 sans activité. Ils suivent le menu et la page.
+
+Le capteur *Status* passe à `sleeping` juste avant la veille et garde cette
+valeur jusqu'au réveil ; un boîtier qui disparaît sans s'endormir (courant
+coupé) devient *indisponible*.
 
 **Actions** (`esphome.<nom>_...`, le nom du boîtier avec des `_`) :
 `measure` (test : un identifiant, `auto`, ou vide pour le test sélectionné),

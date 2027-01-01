@@ -491,21 +491,37 @@ def check_power(sh, doc, shapes, label):
         # the board rests on the posts and its headers on the pin strips of the camera board
         posts = shapes["PcbSocle"]
         if overlap(pcb.Shape.Solids, [posts], lambda s: s.translate(App.Vector(0, 0, -0.3))) < 1e-3:
-            fail("[%s] the power board does not rest on the posts of its socle" % label)
+            fail("[%s] the main board does not rest on the posts of its socle" % label)
         strips = [s for o in ("Ref_strip0", "Ref_strip1") for s in doc.getObject(o).Shape.Solids]
         if overlap(pcb.Shape.Solids, strips, lambda s: s.translate(App.Vector(0, 0, -0.3))) < 1e-3:
-            fail("[%s] the headers of the power board do not sit on the pin strips of the camera board" % label)
-        top = pcb.Shape.BoundBox.ZMax
-        if top > g("deck_top_z") - 2:
-            fail("[%s] the power board leaves less than 2 mm under the deck top" % label)
+            fail("[%s] the headers of the main board do not sit on the pin strips of the camera board" % label)
+        # room between everything on the board and the deck, the panel; the knob in its hole
+        for n, room in (("TopDeck", 0.4), ("TopPanel", 0.4)):
+            d = min(o.Shape.distToShape(shapes[n])[0] for o in doc.getObject("RefPcb").Links)
+            if d < room:
+                fail("[%s] a part of the main board is %.2f mm from %s" % (label, d, n))
+        # the charging port: a plug goes in, through the notch of the deck
+        bb = doc.getObject("Ref_pcb_charger_usb").Shape.BoundBox
+        if bb.YMax < g("outer_y") - 0.8:
+            fail("[%s] the USB-C socket of the main board is too far inside the deck" % label)
+        plug = Part.makeBox(12.0, 20.0, 6.5, App.Vector(bb.Center.x - 6.0, bb.YMax, bb.Center.z - 3.25))
+        hit = [n for n, s_ in shapes.items() if s_.common(plug).Volume > 1e-3]
+        if hit:
+            fail("[%s] a USB-C plug cannot reach the main board: %s is in the way" % (label, ", ".join(hit)))
+        # the lit area of the screen is seen through the window, the LED through its hole
+        z = g("deck_z1") + g("ctl_t") / 2
+        for dx in (-10.9, 0, 10.9):
+            for dy in (-5.5, 0, 5.5):
+                if shapes["TopPanel"].isInside(App.Vector(g("pcb_oled_x") + dx, g("pcb_ctl_y") + g("oled096_win_d") + dy, z), 1e-6, True):
+                    fail("[%s] the panel hides a part of the screen of the main board" % label)
         if float(sh.get("deck_sound")) == 1:
             # the buzzer of the board: the sound hole of the deck right above it, open
             x, y = g("pcb_bz_x"), g("pcb_bz_y")
             if shapes["TopDeck"].isInside(App.Vector(x, y, g("deck_top_z") - g("deck_top_t") / 2), 1e-6, True):
-                fail("[%s] no sound hole in the deck above the buzzer of the power board" % label)
+                fail("[%s] no sound hole in the deck above the buzzer of the main board" % label)
             gap = g("deck_top_z") - g("deck_top_t") - (g("pcbb_z") + g("pcb_t") + 8.5)
             if gap > 3:
-                fail("[%s] the buzzer of the power board is more than 3 mm under the deck" % label)
+                fail("[%s] the buzzer of the main board is more than 3 mm under the deck" % label)
     if relay is not None:
         # the pegs are in the holes of the board, the board rests on the posts and cannot slide
         for mv in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
@@ -515,7 +531,7 @@ def check_power(sh, doc, shapes, label):
         if overlap(relay.Shape.Solids, [shapes["RelayMount"]], lambda s: s.translate(App.Vector(0, 0, -0.3))) < 1e-3:
             fail("[%s] the relay board does not rest on its posts" % label)
     usb = doc.getObject("RefUsbC") if "UsbMount" in shapes else None
-    if usb is None and "TopDeck" in shapes:
+    if usb is None and pcb is None and "TopDeck" in shapes:
         # the charger board's own socket is the port: a USB-C socket (9 x 3.3 mm, sticking
         # out 0.8 mm past the board) at the back end of the charger board, in its notch
         x, z = g("chg_x"), g("lens_z") + 1.6
@@ -546,8 +562,8 @@ def check_power(sh, doc, shapes, label):
             if any(s.isInside(p, 1e-6, True) for s in others):
                 fail("[%s] the hole of the LED wires is covered at z = %.1f" % (label, z))
     if len(failures) == before and pcb is not None:
-        ok("[%s] power board: USB-C socket in its mount and its flange in the notch of the deck, the board on its "
-           "posts and on the pin strips, touching nothing else, sound hole above its buzzer, LED wires through the lid" % label)
+        ok("[%s] main board: on its six posts and on the pin strips, touching nothing else, a plug reaches its charging "
+           "port, screen and knob in the openings of the panel, sound hole above its buzzer, LED wires through the lid" % label)
     elif len(failures) == before:
         ok("[%s] power modules: USB-C port (%s) reachable, step-up board "
            "and relay board in place and touching nothing else, relay held by its pegs, LED wires through the lid"
@@ -661,7 +677,11 @@ def main():
     ]
     if os.environ.get("CHAMBER_VARIANTS", "1") == "0":
         variants = []
-    keys = sorted({k for _, ov in variants for k in ov})
+    if g("deck_power") == 2:
+        # the main board is a real object, drawn for the default chamber: other outer sizes,
+        # camera boards or deck heights are out of its reach
+        variants = [v for v in variants if v[0] == "other switch"]
+    keys = sorted({k for _, ov in variants for k in ov} | {"lens_height"})
     default_vals = {k: g(k) for k in keys}
     for label, ov in variants:
         for k, v in default_vals.items():

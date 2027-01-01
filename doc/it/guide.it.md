@@ -481,29 +481,26 @@ passivo «12085» da 16 ohm: serve un transistor (un S8050 o un 2N2222, 1 kohm
 sulla base, un diodo 1N4148 in parallelo al cicalino), non il pin
 direttamente.
 
-**La scheda di alimentazione** (`deck_power` = 2) sostituisce il caricatore,
-l'elevatore, il relè, il transistor del cicalino e la canalina con un'unica
-scheda, cicalino compreso (saldato su di essa, sotto i fori del suono del
-ripiano), in [`pcb/`](../../pcb/README.md), solo componenti a foro passante
-(saldati con il saldatore): il caricatore e l'elevatore restano i moduli
-TP4056 USB-C e MT3608, appoggiati sulla scheda e collegati con fili corti. Si
-innesta sui pin della scheda della fotocamera tramite due file di connettori
-femmina, e si avvita su quattro colonnine (`17`) incollate attorno al supporto
-della scheda. Niente più fili tra lei e l'ESP: arrivano a lei solo la presa da
-pannello, la batteria, la striscia LED, il cicalino e il pannello. La batteria
-si salda su B+ B− del modulo caricatore, che deve essere quello protetto a 6
-piazzole; regolare l'elevatore a 5,1 V prima di cablarlo.
+**La scheda principale** (`deck_power` = 2) riunisce tutto su un'unica scheda
+di 100 x 100 mm, in [`pcb/`](../../pcb/README.md): caricatore, elevatore,
+interruzione dell'alimentazione (consumo quasi nullo da spenta), luce,
+cicalino, e anche lo schermo e la manopola, proprio sotto il pannello. Tutto si
+salda con il saldatore; il caricatore e l'elevatore restano i moduli USB-C
+TP4056 e MT3608, saldati su pin. La scheda della fotocamera si innesta da
+sotto, e l'insieme si avvita su sei colonnine (`17`). Si cablano solo la
+batteria e la striscia LED, ciascuna sul suo connettore. Regolare l'elevatore a
+5,2 V prima di saldarlo e verificare la polarità del connettore della batteria.
 
-![La scheda di alimentazione sul suo zoccolo](../img/power-board-socle.png)
+![La scheda principale nella scatola](../img/power-board-case.png)
 
-*1 colonnine dello zoccolo, 2 scheda di alimentazione, 3 presa USB-C da
-pannello, 4 batteria.*
-
-I pezzi di questa versione (`07`, `09`, `11`, `13`, `17`) sono in
-`cad/exports/power-board/`: il cappello non ha gli stessi contorni incisi, il
-vassoio della batteria non ha più l'alloggiamento del caricatore, e il ripiano
-superiore non ha l'anello del cicalino: i suoi fori del suono sono sopra il
-cicalino della scheda. La scheda non è ancora sbrogliata: vedere
+Firmware: `main-board` sostituisce `battery`, `sleep`, `power-latch` e `light`
+(toglierli, insieme a `light-relay`). Il livello della batteria appare in alto a
+destra sullo schermo, in *Settings > System*, in Home Assistant e sulla card; con
+`led-rgb`, il LED lo indica all'avvio (verde, arancione, rosso, bianco su USB) e
+poi lampeggia in rosso quando è quasi scarica. È una stima. Stampare `09`, `10`, `11` e `17` da
+`cad/exports/power-board/`; un cappello già stampato può restare, cambiano solo
+i suoi segni incisi. I file Gerber e l'elenco dei componenti sono pronti, ma
+nessuna scheda è ancora stata prodotta: vedere
 [`pcb/README.md`](../../pcb/README.md).
 
 **Con la XIAO**, nessun modulo: la scheda ha il suo caricatore. La batteria si
@@ -852,6 +849,10 @@ pulsante A (la pressione della manopola) lo risveglia, non Home Assistant.
 Ci sono anche due impostazioni del pacchetto `sleep`: *Automatic sleep* (spento:
 il dispositivo va a riposo solo su richiesta) e *Sleep after*, da 1 a 120 minuti
 senza attività. Seguono il menu e la pagina.
+
+Il sensore *Status* passa a `sleeping` subito prima del riposo e conserva questo
+valore fino al risveglio; un dispositivo che sparisce senza addormentarsi
+(corrente assente) diventa *non disponibile*.
 
 **Azioni** (`esphome.<nome>_...`): `measure` (test: un id, `auto`, o vuoto per
 il test selezionato), `timer_start` (test, seconds: 0 = il tempo del test),
