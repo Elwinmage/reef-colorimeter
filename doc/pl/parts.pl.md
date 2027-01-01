@@ -50,8 +50,7 @@ Wszystkie 1/4 W, korpus 6,3 mm. Kierunek dowolny.
 
 | Szt. | Element | Oznaczenie | Uwagi |
 |:---:|---|---|---|
-| **2** | **NDP6020P**, TO-220 | `Q1` `Q4` | już nieprodukowany, resztki magazynowe; **albo** Q6 i Q7 |
-| **2** | **AO3401A**, SOT-23 | `Q6` `Q7` | spód płytki, **zamiast** Q1 i Q4, nigdy oba naraz |
+| **2** | 2 x **NDP6020P**, TO-220<br>**albo**<br>2 x **AO3401A**, SOT-23 | `Q1` `Q4`<br>**albo**<br>`Q6` `Q7` | **jeden albo drugi, nigdy oba naraz.** NDP6020P: wierzch płytki, łatwy do lutowania, ale już nieprodukowany. AO3401A: spód płytki, maleńki, nadal produkowany |
 | **1** | **IRLZ44N**, TO-220 | `Q3` | z literą L: nie IRFZ44N |
 | **2** | **PN2222A**, TO-92 | `Q2` `Q5` | nie P2N2222A, ma odwrócone nóżki |
 

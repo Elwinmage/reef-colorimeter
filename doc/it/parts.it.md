@@ -50,8 +50,7 @@ Tutte da 1/4 W, corpo di 6,3 mm. Nessun verso di montaggio.
 
 | Qtà | Componente | Sigla | Da sapere |
 |:---:|---|---|---|
-| **2** | **NDP6020P**, TO-220 | `Q1` `Q4` | non più prodotto, fondi di magazzino; **oppure** Q6 e Q7 |
-| **2** | **AO3401A**, SOT-23 | `Q6` `Q7` | lato inferiore, **al posto di** Q1 e Q4, mai entrambi |
+| **2** | 2 x **NDP6020P**, TO-220<br>**oppure**<br>2 x **AO3401A**, SOT-23 | `Q1` `Q4`<br>**oppure**<br>`Q6` `Q7` | **l'uno o l'altro, mai entrambi.** NDP6020P: lato superiore, facile da saldare, ma non più prodotto. AO3401A: lato inferiore, minuscolo, ancora prodotto |
 | **1** | **IRLZ44N**, TO-220 | `Q3` | con la L: non un IRFZ44N |
 | **2** | **PN2222A**, TO-92 | `Q2` `Q5` | non un P2N2222A, i cui piedini sono invertiti |
 

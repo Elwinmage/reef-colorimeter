@@ -50,8 +50,7 @@ Allemaal 1/4 W, behuizing van 6,3 mm. Geen montagerichting.
 
 | Aantal | Onderdeel | Merkteken | Goed om te weten |
 |:---:|---|---|---|
-| **2** | **NDP6020P**, TO-220 | `Q1` `Q4` | niet meer gemaakt, restvoorraad; **of** Q6 en Q7 |
-| **2** | **AO3401A**, SOT-23 | `Q6` `Q7` | onderkant, **in plaats van** Q1 en Q4, nooit beide |
+| **2** | 2 x **NDP6020P**, TO-220<br>**of**<br>2 x **AO3401A**, SOT-23 | `Q1` `Q4`<br>**of**<br>`Q6` `Q7` | **het een of het ander, nooit beide.** NDP6020P: bovenkant, makkelijk te solderen, maar niet meer gemaakt. AO3401A: onderkant, piepklein, nog gemaakt |
 | **1** | **IRLZ44N**, TO-220 | `Q3` | met een L: geen IRFZ44N |
 | **2** | **PN2222A**, TO-92 | `Q2` `Q5` | geen P2N2222A, daarvan zijn de pootjes omgekeerd |
 

@@ -50,8 +50,7 @@ Alle 1/4 W, Körper 6,3 mm lang. Keine Einbaurichtung.
 
 | Anz. | Bauteil | Kennung | Hinweis |
 |:---:|---|---|---|
-| **2** | **NDP6020P**, TO-220 | `Q1` `Q4` | nicht mehr hergestellt, Restbestände; **oder** Q6 und Q7 |
-| **2** | **AO3401A**, SOT-23 | `Q6` `Q7` | Unterseite, **anstelle von** Q1 und Q4, nie beide |
+| **2** | 2 x **NDP6020P**, TO-220<br>**oder**<br>2 x **AO3401A**, SOT-23 | `Q1` `Q4`<br>**oder**<br>`Q6` `Q7` | **entweder oder, nie beide.** NDP6020P: Oberseite, leicht zu löten, aber nicht mehr hergestellt. AO3401A: Unterseite, winzig, noch hergestellt |
 | **1** | **IRLZ44N**, TO-220 | `Q3` | mit L: kein IRFZ44N |
 | **2** | **PN2222A**, TO-92 | `Q2` `Q5` | kein P2N2222A, dessen Beine sind vertauscht |
 

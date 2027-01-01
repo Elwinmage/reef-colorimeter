@@ -50,8 +50,7 @@ All 1/4 W, body 6.3 mm long. No direction.
 
 | Qty | Part | Mark | To know |
 |:---:|---|---|---|
-| **2** | **NDP6020P**, TO-220 | `Q1` `Q4` | no longer made, old stock; **or** Q6 and Q7 |
-| **2** | **AO3401A**, SOT-23 | `Q6` `Q7` | bottom side, **in place of** Q1 and Q4, never both |
+| **2** | 2 x **NDP6020P**, TO-220<br>**or**<br>2 x **AO3401A**, SOT-23 | `Q1` `Q4`<br>**or**<br>`Q6` `Q7` | **one or the other, never both.** NDP6020P: top side, easy to solder, but no longer made. AO3401A: bottom side, tiny, still made |
 | **1** | **IRLZ44N**, TO-220 | `Q3` | with an L: not an IRFZ44N |
 | **2** | **PN2222A**, TO-92 | `Q2` `Q5` | not a P2N2222A, whose pins are reversed |
 

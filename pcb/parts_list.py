@@ -81,10 +81,10 @@ T = {
     "rgb_n": ["optional: state LED", "facultatif : LED d'état", "optional: Status-LED", "opcional: LED de estado", "facoltativo: LED di stato", "optioneel: statusled", "opcjonalnie: LED stanu", "opcional: LED de estado"],
 
     "s_tra": ["Transistors", "Transistors", "Transistoren", "Transistores", "Transistor", "Transistors", "Tranzystory", "Transístores"],
+    "or": ["or", "ou", "oder", "o", "oppure", "of", "albo", "ou"],
     "ndp": ["**NDP6020P**, TO-220"],
-    "ndp_n": ["no longer made, old stock; **or** Q6 and Q7", "plus fabriqué, fins de stock ; **ou bien** Q6 et Q7", "nicht mehr hergestellt, Restbestände; **oder** Q6 und Q7", "ya no se fabrica, restos de serie; **o bien** Q6 y Q7", "non più prodotto, fondi di magazzino; **oppure** Q6 e Q7", "niet meer gemaakt, restvoorraad; **of** Q6 en Q7", "już nieprodukowany, resztki magazynowe; **albo** Q6 i Q7", "já não se fabrica, restos de stock; **ou então** Q6 e Q7"],
     "ao": ["**AO3401A**, SOT-23"],
-    "ao_n": ["bottom side, **in place of** Q1 and Q4, never both", "face de dessous, **à la place de** Q1 et Q4, jamais les deux", "Unterseite, **anstelle von** Q1 und Q4, nie beide", "cara inferior, **en lugar de** Q1 y Q4, nunca ambos", "lato inferiore, **al posto di** Q1 e Q4, mai entrambi", "onderkant, **in plaats van** Q1 en Q4, nooit beide", "spód płytki, **zamiast** Q1 i Q4, nigdy oba naraz", "face inferior, **em vez de** Q1 e Q4, nunca ambos"],
+    "pmos_n": ["**one or the other, never both.** NDP6020P: top side, easy to solder, but no longer made. AO3401A: bottom side, tiny, still made", "**l'un ou l'autre, jamais les deux.** NDP6020P : dessus, facile à souder, mais plus fabriqué. AO3401A : dessous, minuscule, encore fabriqué", "**entweder oder, nie beide.** NDP6020P: Oberseite, leicht zu löten, aber nicht mehr hergestellt. AO3401A: Unterseite, winzig, noch hergestellt", "**uno u otro, nunca ambos.** NDP6020P: cara superior, fácil de soldar, pero ya no se fabrica. AO3401A: cara inferior, diminuto, aún se fabrica", "**l'uno o l'altro, mai entrambi.** NDP6020P: lato superiore, facile da saldare, ma non più prodotto. AO3401A: lato inferiore, minuscolo, ancora prodotto", "**het een of het ander, nooit beide.** NDP6020P: bovenkant, makkelijk te solderen, maar niet meer gemaakt. AO3401A: onderkant, piepklein, nog gemaakt", "**jeden albo drugi, nigdy oba naraz.** NDP6020P: wierzch płytki, łatwy do lutowania, ale już nieprodukowany. AO3401A: spód płytki, maleńki, nadal produkowany", "**um ou outro, nunca ambos.** NDP6020P: face superior, fácil de soldar, mas já não se fabrica. AO3401A: face inferior, minúsculo, ainda se fabrica"],
     "irl": ["**IRLZ44N**, TO-220"],
     "irl_n": ["with an L: not an IRFZ44N", "avec un L : pas un IRFZ44N", "mit L: kein IRFZ44N", "con L: no un IRFZ44N", "con la L: non un IRFZ44N", "met een L: geen IRFZ44N", "z literą L: nie IRFZ44N", "com L: não um IRFZ44N"],
     "npn": ["**PN2222A**, TO-92"],
@@ -117,7 +117,8 @@ PRINTED = {"U1": "TP4056", "U2": "MT3608", "J2": "BATTERY", "J3": "LED STRIP", "
            "JP1": "ALWAYS ON", "J6": "CAMERA BOARD", "J7": "CAMERA BOARD"}
 
 # heading, sentence under it, rows: quantity, part, marks, note, line of the BOM
-# (only for the parts without a mark in the BOM: its first words)
+# (only for the parts without a mark in the BOM: its first words). Two parts and
+# two marks in brackets: one or the other, on a single line
 S = [
     ("s_mod", None, [
         (1, "cam", "J6 J7", "cam_n", "Freenove"), (1, "oled", "J5", "oled_n", "OLED"), (1, "chg", "U1", "chg_n", "TP4056"),
@@ -130,7 +131,7 @@ S = [
         (4, "d4148", "D4 D5 D7 D8", "d4148_n"), (2, "d5819", "D3 D6", "ring"), (1, "red", "D1", "red_n"),
         (1, "green", "D2", "green_n"), (1, "rgb", "D9", "rgb_n")]),
     ("s_tra", None, [
-        (2, "ndp", "Q1 Q4", "ndp_n"), (2, "ao", "Q6 Q7", "ao_n"), (1, "irl", "Q3", "irl_n"), (2, "npn", "Q2 Q5", "npn_n")]),
+        (2, ("ndp", "ao"), ("Q1 Q4", "Q6 Q7"), "pmos_n"), (1, "irl", "Q3", "irl_n"), (2, "npn", "Q2 Q5", "npn_n")]),
     ("s_con", None, [
         (1, "ec", "SW1", None), (1, "cap", "SW1", "cap_n", "Knob"), (1, "bz", "BZ1", "bz_n"), (2, "jst", "J2 J3", "jst_n"),
         (1, "h4", "J5", "h4_n"), (2, "h20", "J6 J7", "h20_n"), (1, "pin", "U1 U2", "pin_n", "Male pin"), (1, "jp", "JP1", "jp_n")]),
@@ -144,10 +145,11 @@ def check():
     left = {(int(r["Quantity"]), r["Designator"] or r["Part"]) for r in bom}
     for _, _, rows in S:
         for qty, part, marks, _, *module in rows:
-            key = next(((q, k) for q, k in left if q == qty and (k.startswith(module[0]) if module else k == marks)), None)
-            if not key:
-                raise SystemExit("not in the BOM: %s x %s %s" % (qty, part, marks))
-            left.remove(key)
+            for mark in marks if isinstance(marks, tuple) else (marks,):
+                key = next(((q, k) for q, k in left if q == qty and (k.startswith(module[0]) if module else k == mark)), None)
+                if not key:
+                    raise SystemExit("not in the BOM: %s x %s %s" % (qty, part, mark))
+                left.remove(key)
     if left:
         raise SystemExit("missing here: %s" % left)
     for key, texts in T.items():
@@ -173,7 +175,12 @@ def page(i, lang):
             out += [t(sentence), ""]
         out += ["| %s | %s | %s | %s |" % tuple(t(k) for k in ("qty", "part", "mark", "note")), "|:---:|---|---|---|"]
         for qty, part, marks, note, *_ in rows:
-            out.append("| **%d** | %s | %s | %s |" % (qty, t(part), names(marks), t(note) if note else ""))
+            if isinstance(part, tuple):
+                either = "<br>**%s**<br>" % t("or")
+                what, where = either.join("%d x %s" % (qty, t(p)) for p in part), either.join(names(m) for m in marks)
+            else:
+                what, where = t(part), names(marks)
+            out.append("| **%d** | %s | %s | %s |" % (qty, what, where, t(note) if note else ""))
         out.append("")
     out += ["## " + t("board"), "", "![%s](../img/power-board-pcb.png)" % t("board"), "", t("sheet").format(**links), "", t("more").format(**links), ""]
     path = ROOT / "doc" / lang / ("parts.md" if lang == "en" else "parts.%s.md" % lang)
