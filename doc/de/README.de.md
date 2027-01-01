@@ -69,6 +69,8 @@ Untertitel auf Englisch, auch [auf Französisch](../img/video-fr.webp).
 
 ![Die Hauptplatine](../img/main-board-3d.webp)
 
+[**Stückliste**](parts.de.md): alles, was für diese Platine zu kaufen ist, nach Gruppen, mit den aufgedruckten Kennungen.
+
 [**3D-Ansicht zum Drehen**](../3d/main-board.html): diese Seite herunterladen und im Browser öffnen; sie funktioniert ohne Netz (Ansicht von oben und unten, zerlegt, im Gehäuse).
 
 Alles auf einer Platine: Das Kamera-Board wird von unten eingesteckt, Display, Drehknopf, Lader und Wandler sitzen darauf. Gerber-Dateien, Stückliste und Druckteile liegen in [`pcb/`](../../pcb/README.md) und `cad/exports/power-board/`. Es wurde noch keine Platine hergestellt.

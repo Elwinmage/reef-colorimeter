@@ -64,6 +64,8 @@ Assistant and two dosing pumps taking the dose they propose. Also with
 
 ![The main board](doc/img/main-board-3d.webp)
 
+[**Parts list**](doc/en/parts.md): everything to buy for this board, by family, with the marks printed on it.
+
 [**3D view to turn by hand**](doc/3d/main-board.html): download this page and open it in a browser; it works without network (views from above and below, exploded, in the case).
 
 Everything on one board: the camera board plugs under it, the screen, the knob, the charger and the step-up stand on it. Gerber files, parts list and printed parts are in [`pcb/`](pcb/README.md) and `cad/exports/power-board/`. No board has been made yet.

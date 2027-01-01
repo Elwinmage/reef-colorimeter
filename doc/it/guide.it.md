@@ -491,6 +491,8 @@ sotto, e l'insieme si avvita su sei colonnine (`17`). Si cablano solo la
 batteria e la striscia LED, ciascuna sul suo connettore. Regolare l'elevatore a
 5,2 V prima di saldarlo e verificare la polarità del connettore della batteria.
 
+[**Elenco dei componenti**](parts.it.md)
+
 ![La scheda principale nella scatola](../img/power-board-case.png)
 
 Firmware: `main-board` sostituisce `battery`, `sleep`, `power-latch` e `light`
@@ -608,6 +610,8 @@ ESPHome avverte che GPIO3 (il cicalino della Freenove) è un pin di strapping:
 innocuo per un'uscita che a riposo è bassa.
 
 ### 3.10 Elenco dei componenti, con riferimenti
+
+Per la scheda principale (`deck_power` = 2), vedere il suo elenco: [**Elenco dei componenti**](parts.it.md).
 
 Riferimenti annotati a dicembre 2026. I componenti senza marca (schermi,
 moduli caricatore, strisce) cambiano da un venditore all'altro: verificarne le

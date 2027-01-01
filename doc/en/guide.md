@@ -459,6 +459,8 @@ board plugs under it, and it is screwed on six posts (`17`). Only the battery
 and the LED strip are wired, each on its connector. Set the step-up to 5.2 V
 before soldering it, and check the polarity of the battery plug.
 
+[**Parts list**](parts.md)
+
 ![The main board in the case](../img/power-board-case.png)
 
 Firmware: `main-board` stands for `battery`, `sleep`, `power-latch` and `light`
@@ -571,6 +573,8 @@ ESPHome warns that GPIO3 (the buzzer of the Freenove) is a strapping pin:
 harmless for an output that idles low.
 
 ### 3.10 Parts list, with references
+
+For the main board (`deck_power` = 2), see its own list: [**Parts list**](parts.md).
 
 References noted in December 2026. Unbranded parts (screens, charger modules,
 strips) change from one seller to the next: check their sizes before

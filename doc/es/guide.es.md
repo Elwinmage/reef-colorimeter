@@ -478,6 +478,8 @@ el conjunto se atornilla sobre seis columnas (`17`). Solo se cablean la batería
 y la tira LED, cada una en su conector. Ajuste el elevador a 5,2 V antes de
 soldarlo y compruebe la polaridad del conector de la batería.
 
+[**Lista de componentes**](parts.es.md)
+
 ![La placa principal en la caja](../img/power-board-case.png)
 
 Firmware: `main-board` sustituye a `battery`, `sleep`, `power-latch` y `light`
@@ -593,6 +595,8 @@ ESPHome avisa de que GPIO3 (el zumbador de la Freenove) es un pin de
 arranque (strapping): inofensivo para una salida que reposa en bajo.
 
 ### 3.10 Lista de piezas, con referencias
+
+Para la placa principal (`deck_power` = 2), vea su propia lista: [**Lista de componentes**](parts.es.md).
 
 Referencias tomadas en diciembre de 2026. Las piezas sin marca (pantallas,
 módulos cargadores, tiras) cambian de un vendedor a otro: compruebe sus medidas

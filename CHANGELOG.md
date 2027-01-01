@@ -2,6 +2,10 @@
 
 ## 0.4.0 - not released
 
+- **Parts list of the main board in the 8 languages** (`doc/*/parts*.md`), by
+  family, linked from the READMEs and the guides. Made by `pcb/parts_list.py`,
+  which stops if it differs from the list of the board.
+
 - **3D view of the main board in the documentation.** `doc/3d/main-board.html`,
   one page that works without network (English, or French in a French
   browser), and an animated picture in the READMEs. Made by `tools/board_3d/`.

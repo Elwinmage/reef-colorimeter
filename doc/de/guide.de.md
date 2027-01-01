@@ -492,6 +492,8 @@ Säulen (`17`) geschraubt. Nur Akku und LED-Streifen werden verdrahtet, jeder
 an seinem Stecker. Den Wandler vor dem Einlöten auf 5,2 V einstellen und die
 Polarität des Akkusteckers prüfen.
 
+[**Stückliste**](parts.de.md)
+
 ![Die Hauptplatine im Gehäuse](../img/power-board-case.png)
 
 Firmware: `main-board` ersetzt `battery`, `sleep`, `power-latch` und `light`
@@ -608,6 +610,8 @@ ESPHome warnt, dass GPIO3 (der Summer des Freenove) ein Strapping-Pin ist:
 harmlos für einen Ausgang, der im Ruhezustand low ist.
 
 ### 3.10 Teileliste, mit Bezugsangaben
+
+Für die Hauptplatine (`deck_power` = 2) gilt eine eigene Liste: [**Stückliste**](parts.de.md).
 
 Bezugsangaben vom Dezember 2026. Markenlose Teile (Displays, Lademodule,
 Streifen) ändern sich von Verkäufer zu Verkäufer: Ihre Maße vor dem Druck

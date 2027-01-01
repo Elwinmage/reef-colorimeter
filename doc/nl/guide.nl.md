@@ -484,6 +484,8 @@ wordt op zes zuiltjes (`17`) geschroefd. Alleen de accu en de ledstrip worden
 bedraad, elk op een eigen connector. Stel de omvormer in op 5,2 V voordat u
 hem soldeert, en controleer de polariteit van de accustekker.
 
+[**Onderdelenlijst**](parts.nl.md)
+
 ![De hoofdprint in de behuizing](../img/power-board-case.png)
 
 Firmware: `main-board` vervangt `battery`, `sleep`, `power-latch` en `light`
@@ -598,6 +600,8 @@ ESPHome waarschuwt dat GPIO3 (de zoemer van de Freenove) een strapping-pin is:
 onschuldig voor een uitgang die in rust laag is.
 
 ### 3.10 Onderdelenlijst, met referenties
+
+Voor de hoofdprint (`deck_power` = 2) is er een eigen lijst: [**Onderdelenlijst**](parts.nl.md).
 
 Referenties genoteerd in december 2026. Merkloze onderdelen (schermen,
 lademodules, strips) veranderen van verkoper tot verkoper: controleer hun maten

@@ -67,6 +67,8 @@ over. Engelse ondertitels, ook [in het Frans](../img/video-fr.webp).
 
 ![De hoofdprint](../img/main-board-3d.webp)
 
+[**Onderdelenlijst**](parts.nl.md): alles wat u voor deze print moet kopen, per soort, met de merktekens die erop staan.
+
 [**3D-weergave om te draaien**](../3d/main-board.html): download deze pagina en open ze in een browser; ze werkt zonder netwerk (van boven en van onder, uit elkaar, in de behuizing).
 
 Alles op één print: het camerabord wordt er van onderen ingestoken; scherm, draaiknop, lader en omvormer staan erop. De Gerber-bestanden, de onderdelenlijst en de te printen delen staan in [`pcb/`](../../pcb/README.md) en `cad/exports/power-board/`. Er is nog geen print gemaakt.

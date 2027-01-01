@@ -24,51 +24,17 @@ fabrication/..._plan_1-1.pdf    the board at 1:1, to print at 100 %
 fabrication/..._bom.csv         bill of materials
 reef_colorimeter_power.kicad_*  KiCad 7 project, routed
 generate_pcb.py, autoroute.py   the source (edit these, not the KiCad files)
+parts_list.py                   the parts list in the 8 languages of doc/
 ```
 
 Order: 2 layers, 100 x 100 mm, 1.6 mm, copper 1 oz, any colour. No assembly.
 
 ## Parts list
 
-Same list in `fabrication/..._bom.csv`.
+**[English](../doc/en/parts.md)** - [Français](../doc/fr/parts.fr.md) - [Deutsch](../doc/de/parts.de.md) - [Español](../doc/es/parts.es.md) - [Italiano](../doc/it/parts.it.md) - [Nederlands](../doc/nl/parts.nl.md) - [Polski](../doc/pl/parts.pl.md) - [Português](../doc/pt/parts.pt.md)
 
-| Qty | Part | On the board | Note |
-|---|---|---|---|
-| 2 | JST PH connector S2B-PH-K, 2 pins, right angle | J2 J3 | and its plug with wires |
-| 1 | LED 3 mm red | D1 | optional |
-| 1 | LED 3 mm green | D2 | optional |
-| 3 | Resistor 1k, 1/4 W, 6.3 mm body | R9 R14 R15 |  |
-| 2 | Schottky diode 1N5819, DO-41 | D3 D6 |  |
-| 2 | P-channel MOSFET NDP6020P, TO-220 | Q1 Q4 | no longer made, old stock; or Q6 and Q7 |
-| 4 | Resistor 10k, 1/4 W, 6.3 mm body | R2 R4 R10 R13 |  |
-| 4 | Resistor 100k, 1/4 W, 6.3 mm body | R1 R3 R8 R12 |  |
-| 3 | Ceramic disc capacitor 100 nF, 16 V or more, pitch 5 mm | C5 C6 C7 |  |
-| 2 | NPN transistor PN2222A, TO-92 (E B C) | Q2 Q5 | a P2N2222A has its pins the other way round |
-| 4 | Diode 1N4148, DO-35 | D4 D5 D7 D8 | D8 only with D9 |
-| 2 | P-channel MOSFET AO3401A, SOT-23 | Q6 Q7 | only in place of Q1 and Q4, never both |
-| 1 | Pin header 1 x 2 and a jumper | JP1 | optional: bypass of the power switch |
-| 1 | Electrolytic capacitor 100 uF, 10 V or more, 6.3 x 11 mm, pitch 2.5 mm | C3 |  |
-| 1 | Electrolytic capacitor 220 uF, 10 V, 6.3 x 11 mm, pitch 2.5 mm | C4 | 11.5 mm high at most |
-| 1 | N-channel MOSFET IRLZ44N, TO-220 | Q3 | the L matters: not an IRFZ44N |
-| 1 | Resistor 100, 1/4 W, 6.3 mm body | R7 |  |
-| 1 | Passive magnetic buzzer 12 x 8.5 mm, 16 ohm, pins 7.6 mm apart | BZ1 |  |
-| 1 | Resistor 200k, 1/4 W, 6.3 mm body | R11 |  |
-| 1 | Female header 1 x 4, pitch 2.54 mm, 8.5 mm high | J5 |  |
-| 1 | Rotary encoder EC11 with push button, vertical, 20 mm shaft | SW1 | and a knob of 16 mm at most |
-| 1 | Addressable RGB LED PL9823-F5, 5 mm | D9 | optional |
-| 2 | Female header 1 x 20, pitch 2.54 mm, 8.5 mm high | J6 J7 | bottom side |
-
-| Qty | Modules and hardware | Note |
-|---|---|---|
-| 1 | Freenove ESP32-S3-WROOM CAM (FNK0085), with its pins |  |
-| 1 | OLED screen 0.96 in, SSD1306, I2C, pins GND VDD SCK SDA | 24.7 x 27 mm |
-| 1 | TP4056 USB-C charger module WITH protection (pads OUT and B) | 17.5 x 28 mm, USB-C in the middle of the short side |
-| 1 | MT3608 step-up module, USB-C version | 17.5 x 30 mm, set to 5.2 V first |
-| 1 | LiPo cell 3.7 V, 2000 mAh (103450) | check the polarity of its plug |
-| 1 | White LED strip, 5 V (COB, high CRI) | 4 pieces in a square |
-| 1 | Knob for a 6 mm shaft, 16 mm or less |  |
-| 12 | M3 x 8 self-tapping screw | 6 board, 4 panel, 2 clamp |
-| 1 | Male pin strip, 2.54 mm, 10 pins | cut one by one: 6 under the charger, 4 under the step-up |
+Everything to buy, by family, with the marks printed on the board. Made by
+`parts_list.py`, which compares it with `fabrication/..._bom.csv`.
 
 ## In place of the NDP6020P
 

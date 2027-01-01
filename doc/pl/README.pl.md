@@ -66,6 +66,8 @@ Napisy po angielsku, także [po francusku](../img/video-fr.webp).
 
 ![Płytka główna](../img/main-board-3d.webp)
 
+[**Lista elementów**](parts.pl.md): wszystko, co trzeba kupić do tej płytki, według rodzajów, z nadrukowanymi oznaczeniami.
+
 [**Widok 3D do obracania**](../3d/main-board.html): pobierz tę stronę i otwórz ją w przeglądarce; działa bez sieci (widok z góry i z dołu, rozłożony, w obudowie).
 
 Wszystko na jednej płytce: płytkę kamery wpina się od spodu, a ekran, pokrętło, ładowarka i przetwornica są na wierzchu. Pliki Gerber, lista elementów i części do druku są w [`pcb/`](../../pcb/README.md) i `cad/exports/power-board/`. Żadna płytka nie została jeszcze wykonana.

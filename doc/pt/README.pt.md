@@ -66,6 +66,8 @@ Legendas em inglês, também [em francês](../img/video-fr.webp).
 
 ![A placa principal](../img/main-board-3d.webp)
 
+[**Lista de componentes**](parts.pt.md): tudo o que é preciso comprar para esta placa, por famílias, com as marcas impressas nela.
+
 [**Vista 3D para rodar**](../3d/main-board.html): descarregar esta página e abri-la num navegador; funciona sem rede (vistas de cima e de baixo, explodida, na caixa).
 
 Tudo numa só placa: a placa da câmara encaixa por baixo; o ecrã, o botão rotativo, o carregador e o elevador ficam por cima. Os ficheiros Gerber, a lista de componentes e as peças a imprimir estão em [`pcb/`](../../pcb/README.md) e `cad/exports/power-board/`. Ainda não foi fabricada nenhuma placa.

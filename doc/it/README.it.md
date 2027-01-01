@@ -66,6 +66,8 @@ inglese, anche [in francese](../img/video-fr.webp).
 
 ![La scheda principale](../img/main-board-3d.webp)
 
+[**Elenco dei componenti**](parts.it.md): tutto ciò che serve acquistare per questa scheda, per famiglie, con le sigle stampate.
+
 [**Vista 3D da ruotare**](../3d/main-board.html): scaricare questa pagina e aprirla in un browser; funziona senza rete (viste da sopra e da sotto, esplosa, nella scatola).
 
 Tutto su un'unica scheda: la scheda della fotocamera si innesta da sotto; schermo, manopola, caricatore ed elevatore stanno sopra. I file Gerber, l'elenco dei componenti e i pezzi da stampare sono in [`pcb/`](../../pcb/README.md) e `cad/exports/power-board/`. Nessuna scheda è ancora stata prodotta.

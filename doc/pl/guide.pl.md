@@ -469,6 +469,8 @@ na sześciu słupkach (`17`). Przewodami łączy się tylko akumulator i taśmę
 każde na swoim złączu. Ustawić przetwornicę na 5,2 V przed przylutowaniem i
 sprawdzić biegunowość wtyczki akumulatora.
 
+[**Lista elementów**](parts.pl.md)
+
 ![Płytka główna w obudowie](../img/power-board-case.png)
 
 Firmware: `main-board` zastępuje `battery`, `sleep`, `power-latch` i `light`
@@ -581,6 +583,8 @@ ESPHome ostrzega, że GPIO3 (brzęczyk Freenove) to pin konfiguracyjny
 (strapping): nieszkodliwe dla wyjścia, które w spoczynku jest w stanie niskim.
 
 ### 3.10 Lista części, z oznaczeniami
+
+Dla płytki głównej (`deck_power` = 2) jest osobna lista: [**Lista elementów**](parts.pl.md).
 
 Oznaczenia zanotowane w grudniu 2026. Części bez marki (ekrany, moduły
 ładowarek, taśmy) zmieniają się w zależności od sprzedawcy: sprawdzić ich

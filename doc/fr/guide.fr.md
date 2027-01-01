@@ -473,6 +473,8 @@ l'ensemble se visse sur six plots (`17`). Seuls l'accu et le ruban LED se
 câblent, chacun sur son connecteur. Réglez l'élévateur sur 5,2 V avant de le
 souder, et vérifiez la polarité de la prise de l'accu.
 
+[**Liste des composants**](parts.fr.md)
+
 ![La carte principale dans le boîtier](../img/power-board-case.png)
 
 Firmware : `main-board` remplace `battery`, `sleep`, `power-latch` et `light`
@@ -590,6 +592,8 @@ ESPHome signale que GPIO3 (le buzzer de la Freenove) est une broche de
 démarrage : sans conséquence pour une sortie au repos à l'état bas.
 
 ### 3.10 Liste du matériel, avec les références
+
+Pour la carte principale (`deck_power` = 2), voir sa propre liste : [**Liste des composants**](parts.fr.md).
 
 Références relevées en décembre 2026. Les pièces sans marque (écrans, modules
 de charge, rubans) changent d'un vendeur à l'autre : vérifiez leurs cotes

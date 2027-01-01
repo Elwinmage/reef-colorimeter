@@ -65,6 +65,8 @@ proposent. Existe aussi [sous-titrée en anglais](../img/video-en.webp).
 
 ![La carte principale](../img/main-board-3d.webp)
 
+[**Liste des composants**](parts.fr.md) : tout ce qu'il faut acheter pour cette carte, par famille, avec les repères imprimés dessus.
+
 [**Vue 3D à faire tourner**](../3d/main-board.html) : télécharger cette page et l'ouvrir dans un navigateur ; elle marche sans réseau (vues de dessus et de dessous, éclatée, dans le boîtier).
 
 Tout sur une seule carte : la carte caméra s'enfiche dessous, l'écran, la molette, le chargeur et l'élévateur sont dessus. Les fichiers Gerber, la liste des composants et les pièces à imprimer sont dans [`pcb/`](../../pcb/README.md) et `cad/exports/power-board/`. Aucune carte n'a encore été fabriquée.
