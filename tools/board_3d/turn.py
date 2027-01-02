@@ -20,6 +20,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 800, "height": 700}, locale="en-US")
     page.goto((ROOT / "doc/3d/main-board.html").as_uri())
     page.wait_for_function("window.ready", timeout=90000)
+    page.add_style_tag(content="#zoom { display: none }")
     frames = []
     for k in range(STEPS):
         page.evaluate(f"turn({k / STEPS})")

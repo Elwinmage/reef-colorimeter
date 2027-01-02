@@ -9,10 +9,11 @@ header{padding:14px 16px 4px}h1{font-size:24px;line-height:1.1;margin:0}header p
 nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 16px}
 button{flex:1 1 auto;min-height:44px;border:1px solid #121a1f;background:#fff;color:#121a1f;border-radius:6px;font:inherit;font-size:15px;padding:0 12px}
 button[aria-pressed=true]{background:#121a1f;color:#fff}button:focus-visible{outline:3px solid #0a7d55;outline-offset:2px}
+#zoom{position:absolute;right:16px;top:8px;display:flex;align-items:center;background:#fff;border:1px solid #121a1f;border-radius:6px}#zoom button{flex:none;width:44px;border:0;background:none;font-size:22px;padding:0}#z{min-width:58px;text-align:center;font-size:15px}
 #m{position:absolute;inset:0;display:grid;place-items:center}
 </style></head><body>
 <header><h1 data-fr="Carte principale du colorimètre">Main board of the colorimeter</h1><p data-fr="Glisser pour tourner, pincer ou molette pour zoomer. Modules dessinés d'après leurs cotes, aspect indicatif.">Drag to turn, pinch or scroll to zoom. Modules drawn from their sizes, indicative look.</p></header>
-<div id="v"><div id="m" data-fr="Chargement des pièces…">Loading the parts…</div><div id="l"></div></div>
+<div id="v"><div id="m" data-fr="Chargement des pièces…">Loading the parts…</div><div id="l"></div><div id="zoom"><button id="b-out" aria-label="Zoom −">−</button><span id="z">100 %</span><button id="b-in" aria-label="Zoom +">+</button></div></div>
 <nav><button id="b-top" data-fr="Dessus">Top</button><button id="b-bot" data-fr="Dessous (ESP)">Below (ESP)</button><button id="b-ex" aria-pressed="false" data-fr="Éclater">Explode</button><button id="b-case" aria-pressed="false" data-fr="Boîtier">Case</button><button id="b-lab" aria-pressed="true" data-fr="Noms">Names</button></nav>
 <script>
 if (/^fr/i.test(navigator.language || '')) { document.documentElement.lang = 'fr'; for (const e of document.querySelectorAll('[data-fr]')) e.textContent = e.dataset.fr; }

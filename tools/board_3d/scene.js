@@ -10,7 +10,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const FR = /^fr/i.test(navigator.language || ''), EN = {"Chargeur USB-C": "USB-C charger", "Élévateur 5 V": "5 V step-up", "Écran OLED": "OLED screen", "Molette EC11": "EC11 knob", "LED d’état": "State LED", "ESP32-S3 + caméra": "ESP32-S3 + camera", "Batterie": "Battery", "Coupure (Q1)": "Power switch (Q1)", "USB / batterie (Q4)": "USB / battery (Q4)", "Éclairage (Q3)": "Light (Q3)", "Ruban LED": "LED strip", "Buzzer": "Buzzer"};
 const $ = id => document.getElementById(id), box = $('v');
 const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(32, 1, 1, 2000); cam.up.set(0, 0, 1);
+const cam = new THREE.PerspectiveCamera(32, 1, 1, 6000); cam.up.set(0, 0, 1);
 const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.toneMapping = THREE.ACESFilmicToneMapping;
 gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -133,7 +133,10 @@ parts.push({ label: 'Buzzer', at: [109.5, 100.3, 11] }, { label: 'Coupure (Q1)',
 for (const p of parts) { p.el = document.createElement('span'); p.el.textContent = FR ? p.label : EN[p.label] || p.label; $('l').append(p.el); }
 
 let ex = 0, exT = 0, fly = null, names = box.clientWidth > 700; $('b-lab').setAttribute('aria-pressed', names);
+// base: distance of the view at 100 %, zoomTo: distance to reach, hold: point that stays in place
+let base = 1, zoomTo = 0, hold = null;
 const view = ([pos, tgt, narrow], now) => { if (narrow && tall()) pos = narrow; const k = Math.max(.86, (tall() ? 1.16 : .98) / cam.aspect), t = new THREE.Vector3(...tgt), p = new THREE.Vector3(...pos).multiplyScalar(k).add(t);
+  base = p.distanceTo(t); zoomTo = 0; ctl.minDistance = base / 8.2; ctl.maxDistance = base * 2.1;
   if (now) { cam.position.copy(p); ctl.target.copy(t); } else fly = { p, t }; };
 const tall = () => cam.aspect < .9;
 const views = { shut: [[-210, -420, 260], [0, -6, -78]], open: [[-150, -350, 360], [2, -6, 48]], back: [[170, 330, 150], [0, 0, 0]],
@@ -143,12 +146,31 @@ new ResizeObserver(size).observe(box); size(); view(views.top, true);
 $('b-top').onclick = () => view(views.top); $('b-bot').onclick = () => view(views.bot);
 $('b-ex').onclick = e => { exT = exT ? 0 : 1; if (closed) view(exT ? views.open : views.shut); e.target.setAttribute('aria-pressed', !!exT); };
 const house = on => { closed = on; shell.visible = on; leads.visible = !on; cell.position.set(...(on ? [34.4, 8.6, -11.2] : [0, 0, 0]));
-  $('b-case').setAttribute('aria-pressed', on); ctl.maxDistance = 1400; };
+  $('b-case').setAttribute('aria-pressed', on); };
 $('b-case').onclick = () => { house(!closed); view(closed ? (exT ? views.open : views.shut) : views.top); };
 $('b-lab').onclick = e => { names = !names; e.target.setAttribute('aria-pressed', names); };
-ctl.addEventListener('start', () => { fly = null; });
+ctl.addEventListener('start', () => { fly = null; zoomTo = 0; }); ctl.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
+// ---- zoom: even steps of our own. The wheel of OrbitControls r160 divides by
+// (devicePixelRatio | 0), which is 0 in a page shown below 100 %: it jumps from one end to the other.
+const STEPS = [50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 800]; // % of the view reached with the buttons
+const dist = () => cam.position.distanceTo(ctl.target), percent = () => 100 * base / (zoomTo || dist());
+const zoom = (pc, at) => { pc = Math.min(STEPS.at(-1), Math.max(STEPS[0], pc)); fly = null; zoomTo = 100 * base / pc; hold = at || ctl.target.clone(); };
+const step = way => { const now = percent(); zoom(way > 0 ? STEPS.find(k => k > now * 1.02) ?? STEPS.at(-1) : STEPS.findLast(k => k < now * .98) ?? STEPS[0]); };
+const spot = e => {                                      // point of the board under the pointer
+  const q = gl.domElement.getBoundingClientRect(), c = new THREE.Raycaster(), p = new THREE.Vector3();
+  c.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam);
+  return c.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), p) && Math.abs(p.x) < 90 && Math.abs(p.y) < 75 ? p : null; };
+box.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation();
+  const d = Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 120 : 1))); // lines, pages or pixels
+  if (d) zoom(percent() * Math.exp(-d * .0018), spot(e)); }, { capture: true, passive: false });
+$('b-in').onclick = () => step(1); $('b-out').onclick = () => step(-1);
+const glide = () => { if (zoomTo) { const k = Math.abs(zoomTo / dist() - 1) < .004 ? zoomTo / dist() : 1 + (zoomTo / dist() - 1) * .25;
+    cam.position.sub(hold).multiplyScalar(k).add(hold); ctl.target.sub(hold).multiplyScalar(k).add(hold); if (Math.abs(zoomTo / dist() - 1) < .001) zoomTo = 0; }
+  const t = Math.round(100 * base / dist()) + ' %'; if ($('z').textContent !== t) $('z').textContent = t; };
+window.zoomed = () => 100 * base / dist();
 const v = new THREE.Vector3();
 const frame = () => {
+  glide();
   ex += (exT - ex) * .12;
   for (const p of parts) if (p.g && p.g !== cell) p.g.position.z = closed ? 0 : p.lift * ex;
   for (const [o, h] of lids) o.position.z = h * ex;

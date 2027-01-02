@@ -2,6 +2,11 @@
 
 ## 0.4.0 - not released
 
+- **3D view of the main board: even zoom.** The wheel jumped from the whole
+  board to the closest view in a browser shown below 100 %. It now moves in
+  steps of about 20 % towards the pointer, and two buttons go from 50 % to
+  800 %, with the value shown.
+
 - **FreeCAD model with the main board in place**:
   `cad/reef_colorimeter_chamber_main_board.FCStd` (`deck_power` = 2).
 
